@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "627259453558",
+    "project_id": "calendar-scheduler-v1",
+    "storage_bucket": "calendar-scheduler-v1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:627259453558:android:f97b3a07bf1d1f433bef57",
+        "android_client_info": {
+          "package_name": "com.example.calendar_scheduler"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCmQz6crRd0vxWz4IwAcstcua0PQatVHJU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
