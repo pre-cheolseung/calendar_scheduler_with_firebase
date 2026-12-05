@@ -33,12 +33,16 @@ dependencies:
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
+  cloud_firestore: ^7.2.0 # 파이어스토어 플러그인
   cupertino_icons: ^1.0.8
   dio: ^5.11.1 # 네트워크 요청을 가능하게 하는 플러그인
   drift: ^2.35.4 # Drift ORM 플러그인
   drift_flutter: ^0.3.1 # SQLite 데이터베이스 플러그인
+  firebase_auth: ^7.1.0 # 파이어베이스 인증 플러그인
+  firebase_core: ^5.2.0 # 파이어베이스 코어(기본) 플러그인
   flutter_secure_storage: ^11.2.0 # 스마트폰 암호화 저장소 접근을 가능하게 하는 플러그인
   get_it: ^9.3.0 # 프로젝트 전역으로 의존성 주입을 가능하게 하는 플러그인
+  google_sign_in: ^7.2.0 # 구글 로그인 플러그인
   intl: ^0.20.3 # 다국어화 기능을 제공하는 플러그인
   path: ^1.9.1 # 경로 관련 기능을 제공하는 플러그인
   path_provider: ^2.1.6 # 경로 관련 기능을 제공하는 플러그인

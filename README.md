@@ -38,11 +38,15 @@ An app for saving and viewing schedules by date and time.
 
 ## Plugin
 
+- cloud_firestore: ^7.2.0
 - dio: ^5.11.1
 - drift: ^2.35.4
 - drift_flutter: ^0.3.1
+- firebase_auth: ^7.1.0
+- firebase_core: ^5.2.0
 - flutter_secure_storage: ^11.2.0
 - get_it: ^9.3.0
+- google_sign_in: ^7.2.0
 - intl: ^0.20.3
 - path: ^1.9.1
 - path_provider: ^2.1.6
@@ -57,6 +61,7 @@ An app for saving and viewing schedules by date and time.
 
 - Sign up and log in
   - JWT
+  - Firebase
   - Email-only keyboard applied
   - Email saving available
   - Automatically log in if you do not log out
@@ -79,6 +84,7 @@ An app for saving and viewing schedules by date and time.
 
 - 회원가입 및 로그인
   - JWT
+  - Firebase
   - 이메일 전용 키보드 적용
   - 이메일 저장 가능
   - 로그아웃을 하지 않으면 자동 로그인
