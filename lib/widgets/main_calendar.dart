@@ -15,7 +15,6 @@ class MainCalendar extends StatelessWidget {
 
   const MainCalendar({
     super.key,
-
     required this.selectedDate,
     required this.onDaySelected,
     this.calendarFormat = CalendarFormat.month,

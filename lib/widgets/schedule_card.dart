@@ -9,12 +9,11 @@ class ScheduleCard extends StatelessWidget {
   final String content;
 
   const ScheduleCard({
-    Key? key,
-
+    super.key,
     required this.startTime,
     required this.endTime,
     required this.content,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -57,11 +56,9 @@ class _Time extends StatelessWidget {
   final int endTime;   // 종료 시간
 
   const _Time({
-    Key? key,
-
     required this.startTime,
     required this.endTime,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -95,10 +92,9 @@ class _Content extends StatelessWidget {
   final String content;   // 내용
 
   const _Content({
-    Key? key,
 
     required this.content,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

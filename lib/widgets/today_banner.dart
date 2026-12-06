@@ -10,7 +10,6 @@ class TodayBanner extends StatelessWidget {
 
   const TodayBanner({
     super.key,
-
     required this.selectedDate,
     required this.count,
   });

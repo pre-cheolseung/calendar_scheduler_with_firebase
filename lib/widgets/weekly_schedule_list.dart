@@ -17,7 +17,6 @@ class WeeklyScheduleList extends StatelessWidget {
 
   const WeeklyScheduleList({
     super.key,
-
     required this.selectedDate,
   });
 

@@ -13,6 +13,12 @@ class AuthProvider extends ChangeNotifier {
 
   String? userEmail;   // 현재 로그인된 사용자 이메일 (필요 시 화면 표시용)
 
+  // 현재 로그인된 사용자가 구글 계정인지 확인
+  bool get isGoogleUser =>
+      authRepository.currentUser?.providerData
+          .any((info) => info.providerId == 'google.com') ??
+      false;
+
   // 생성자 (로그인 전이므로 초기 일정 조회 호출 제외)
   AuthProvider({
     required this.authRepository,

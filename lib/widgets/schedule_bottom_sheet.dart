@@ -19,7 +19,6 @@ class ScheduleBottomSheet extends StatefulWidget {
 
   const ScheduleBottomSheet({
     super.key,
-
     required this.selectedDate,
     this.existingSchedule,
   });

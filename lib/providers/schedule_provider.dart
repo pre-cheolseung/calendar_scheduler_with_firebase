@@ -18,6 +18,9 @@ class ScheduleProvider extends ChangeNotifier {
   final Set<String> _deletingIds = {};   // 현재 서버에서 삭제 진행 중인 일정 ID 목록
   final Set<String> _loadedMonths = {};   // 이미 불러온 연-월 기록 (2026-12)
 
+  DateTime? _lastAutoRefreshTime;   // 자동 새로고침 쿨타임 기록
+  bool isSyncingGoogle = false;   // 중복 동기화 방지
+
   // 생성자
   ScheduleProvider({
     required this.scheduleRepository,
@@ -74,7 +77,7 @@ class ScheduleProvider extends ChangeNotifier {
   }) async {
     final monthKey = '${month.year}-${month.month}';
 
-    // 이미 불러온 달이면 서버에 30번 다시 요청하지 않고 즉시 종료
+    // 이미 불러온 달이면 서버에 다시 요청하지 않고 즉시 종료
     if (!forceRefresh && _loadedMonths.contains(monthKey)) return;
     _loadedMonths.add(monthKey);
 
@@ -136,10 +139,66 @@ class ScheduleProvider extends ChangeNotifier {
             ...googleList,
           ]);
         });
-        notifyListeners();
+
+        notifyListeners();   // 리슨하는 위젯들 업데이트 (HomeScreen 위젯의 build 함수 재실행)
       }
     } catch (_) {
       // 구글 권한 거부 또는 네트워크 오류 시에도 앱 기본 일정은 정상 표시
+    }
+  }
+
+  // 구글 캘린더 일정만 단독으로 새로고침
+  Future<bool> refreshGoogleEventsForMonth(
+    DateTime month, {
+    bool isAuto = false,
+  }) async {
+    if (isSyncingGoogle) return false;
+
+    // 자동 새로고침(isAuto: true)일 때는 10초 쿨타임을 두어 불필요한 중복 호출 방지
+    if (isAuto && _lastAutoRefreshTime != null) {
+      final elapsed = DateTime.now().difference(_lastAutoRefreshTime!);
+      if (elapsed.inSeconds < 10) return false;
+    }
+
+    isSyncingGoogle = true;
+    if (isAuto) _lastAutoRefreshTime = DateTime.now();
+
+    // 한 달 치 구글 캘린더 일정을 조회하여 캐시에 병합
+    try {
+      final firstDay = DateTime.utc(month.year, month.month, 1);
+      final lastDay = DateTime.utc(month.year, month.month + 1, 0);
+
+      final googleEventsMap = await googleCalendarRepository.getEventsForRange(
+        start: firstDay,
+        end: lastDay,
+      );
+
+      for (int day = 1; day <= lastDay.day; day++) {
+        final date = DateTime.utc(firstDay.year, firstDay.month, day);
+        final existing = cache[date] ?? [];
+        // 기존 앱 일정 + 새로운 구글 일정 병합 (중복 ID 제거)
+        final nonGoogle =
+            existing.where((e) => !e.id.startsWith('google_')).toList();
+        final updatedGoogle = googleEventsMap[date] ?? [];
+
+        final merged = RepeatDateHelper.sortSchedules([
+          ...nonGoogle,
+          ...updatedGoogle,
+        ]);
+
+        if (merged.isEmpty) {
+          cache.remove(date);
+        } else {
+          cache[date] = merged;
+        }
+      }
+
+      notifyListeners();
+      return true;
+    } catch (_) {
+      return false;
+    } finally {
+      isSyncingGoogle = false;
     }
   }
 

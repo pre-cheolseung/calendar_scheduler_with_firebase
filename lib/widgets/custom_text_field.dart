@@ -12,7 +12,6 @@ class CustomTextField extends StatelessWidget {
 
   const CustomTextField({
     super.key,
-
     required this.label,
     required this.isTime,
     required this.onSaved,

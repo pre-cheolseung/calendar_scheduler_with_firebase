@@ -16,7 +16,6 @@ class LoginTextField extends StatelessWidget {
 
   const LoginTextField({
     super.key,
-
     required this.onSaved,
     required this.validator,
     this.hintText,

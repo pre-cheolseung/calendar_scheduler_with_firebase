@@ -12,16 +12,17 @@ class HomeTopBar extends StatelessWidget {
   final VoidCallback onFormatToggled;   // 모드 전환 버튼 콜백
   final VoidCallback onSearchPressed;
   final VoidCallback onLogoutPressed;   // 로그아웃 콜백
+  final VoidCallback? onRefreshPressed;   // 구글 새로고침 콜백
 
   const HomeTopBar({
     super.key,
-
     required this.selectedDate,
     required this.calendarFormat,
     required this.onTodayPressed,
     required this.onFormatToggled,
     required this.onSearchPressed,
     required this.onLogoutPressed,
+    this.onRefreshPressed,
   });
 
   @override
@@ -106,9 +107,22 @@ class HomeTopBar extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 4.0),
+          // 구글 새로고침 버튼
+          if (onRefreshPressed != null)
+            IconButton(
+              onPressed: onRefreshPressed,
+              visualDensity: VisualDensity.compact,
+              tooltip: 'Sync Google Calendar',
+              icon: const Icon(
+                Icons.sync_rounded,
+                color: PRIMARY_COLOR,
+                size: 22.0,
+              ),
+            ),
           // 일정 검색 버튼
           IconButton(
             onPressed: onSearchPressed,
+            visualDensity: VisualDensity.compact,
             icon: const Icon(
               Icons.search,
               color: Colors.black87

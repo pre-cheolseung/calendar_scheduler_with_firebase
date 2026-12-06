@@ -6,16 +6,15 @@ class AuthRepository {
 
   // 주소가 잘리지 않도록 정확한 구글 캘린더 읽기 전용 스코프 생성
   static const List<String> _calendarScopes = <String>[
-    'https://www.googleapis.com'
-    '/auth/calendar.readonly',
+    'https://www.googleapis.com/auth/calendar.readonly',
   ];
 
-  // 생성 시점에 캘린더 읽기 전용 스코프를 함께 지정 (네이티브 팝업에서 한 번에 승인)
+  // serverClientId는 생략 (android/app/google-services.json의 설정을 자동 인식)
   final GoogleSignIn _googleSignIn = GoogleSignIn(
     scopes: _calendarScopes,
     // 안드로이드에서 항상 유효한 새 idToken을 발급받도록 웹 클라이언트 ID 명시
-    serverClientId:
-        'https://www.googleusercontent.com',
+    // serverClientId:
+    //     'https://www.googleusercontent.com',
   );
 
   User? get currentUser => _firebaseAuth.currentUser;   // 현재 로그인된 사용자 객체 (자동 로그인 확인용)
