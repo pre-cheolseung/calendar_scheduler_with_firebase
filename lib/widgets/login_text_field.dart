@@ -10,6 +10,9 @@ class LoginTextField extends StatelessWidget {
   final TextInputType? keyboardType;   // 키보드 종류 매개변수
   final TextInputAction? textInputAction;   // 키보드 다음/완료 버튼 설정
   final TextEditingController? controller;   // 이메일 저장 컨트롤러 매개변수
+  final ValueChanged<String>? onFieldSubmitted;   // 엔터 키 콜백
+  final ValueChanged<String>? onChanged;   // 실시간 입력 감지
+  final bool isValid;   // 유효성 통과 여부
 
   const LoginTextField({
     super.key,
@@ -21,23 +24,36 @@ class LoginTextField extends StatelessWidget {
     this.keyboardType,
     this.textInputAction,
     this.controller,
+    this.onFieldSubmitted,
+    this.onChanged,
+    this.isValid = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return TextFormField(
       cursorColor: SECONDARY_COLOR,
+      onChanged: onChanged,
       onSaved: onSaved,   // 텍스트 필드 값을 저장할 때 실행하는 함수
       validator: validator,   // 텍스트 필드 값을 검증할 때 실행하는 함수
       obscureText: obscureText,   // 텍스트 필드에 입력된 값이 true일 경우 보이지 않도록 설정 (비밀번호 텍스트 필드 등에 유용)
       keyboardType: keyboardType,
       textInputAction: textInputAction,
       controller: controller,
+      onFieldSubmitted: onFieldSubmitted,
       decoration: InputDecoration(
         hintText: hintText,   // 텍스트 필드에 아무것도 입력하지 않았을 때 보여주는 힌트 문자
         filled: true,   // 배경색 채우기 활성화
         fillColor: TEXT_FIELD_FILL_COLOR,
-        // 활성화된 상태의 보더
+        // 조건 충족 시 우측 끝에 웜 퍼플 체크 아이콘 표시
+        suffixIcon: isValid
+            ? const Icon(
+                Icons.check_circle_rounded,
+                color: PRIMARY_COLOR,
+                size: 20.0,
+              )
+            : null,
+            // 활성화된 상태의 보더
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12.0),
           borderSide: BorderSide(
