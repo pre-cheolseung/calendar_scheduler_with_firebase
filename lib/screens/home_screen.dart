@@ -113,16 +113,40 @@ class _HomeScreenState extends State<HomeScreen> {
                 },
                 // 로그아웃 실행 후 안내 스낵바 표시 및 로그인 화면(AuthScreen)으로 복귀
                 onLogoutPressed: () async {
+                  final userEmail = context.read<AuthProvider>().userEmail;
                   // 로그아웃 확인 다이얼로그 표시
                   final shouldLogout = await AppDialog.showDanger(
                     context,
                     title: 'Log out',
-                    content: context.read<AuthProvider>().userEmail != null
-                        ? 'Are you sure you want to log out of\n${context.read<AuthProvider>().userEmail}?'
-                        : 'Are you sure you want to log out?',
+                    contentWidget: userEmail != null
+                        ? Text.rich(
+                            TextSpan(
+                              style: const TextStyle(
+                                color: DARK_GREY_COLOR,
+                                fontSize: 14.5,
+                                height: 1.5,
+                              ),
+                              children: [
+                                const TextSpan(
+                                  text: 'Are you sure you want to log out of\n',
+                                ),
+                                TextSpan(
+                                  text: userEmail,
+                                  style: const TextStyle(
+                                    color: PRIMARY_COLOR,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const TextSpan(text: '?'),
+                              ],
+                            ),
+                          )
+                        : null,
+                    content: userEmail == null
+                        ? 'Are you sure you want to log out?'
+                        : null,
                     confirmText: 'Log out',
                   );
-
                   // 사용자가 'Log out'을 눌렀을 때만 실제 로그아웃 진행
                   if (shouldLogout != true || !context.mounted) return;
 

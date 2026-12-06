@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:calendar_scheduler/consts/colors.dart';
 import 'package:calendar_scheduler/providers/auth_provider.dart';
 import 'package:calendar_scheduler/providers/schedule_provider.dart';
+import 'package:calendar_scheduler/widgets/loading_overlay.dart';
 import 'package:calendar_scheduler/screens/home_screen.dart';
 import 'package:calendar_scheduler/screens/sign_up_screen.dart';
 import 'package:calendar_scheduler/widgets/app_snack_bar.dart';
@@ -28,6 +29,7 @@ class _AuthScreenState extends State<AuthScreen> {
   String password = '';   // Form을 저장했을 때 비밀번호를 저장할 프로퍼티
   bool _rememberEmail = true;   // 이메일 저장 체크 상태 (Default: 켜짐)
   bool _autoLogin = true;   // 자동 로그인 체크 상태 (Default: 켜짐)
+  bool _isLoading = false;   // 로딩 상태 (Default: 꺼짐)
 
   @override
   void initState() {
@@ -52,250 +54,259 @@ class _AuthScreenState extends State<AuthScreen> {
   Widget build(BuildContext context) {
     final scheduleProvider = context.read<ScheduleProvider>();
 
-    return Scaffold(
-      backgroundColor: Colors.white,   // 순백색 배경 명시
-      // 레이아웃 오버플로우 에러 방지
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            return SingleChildScrollView(
-              // 깔끔한 디자인을 위한 패딩
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16.0,
-                vertical: 16.0,
-              ),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: constraints.maxHeight - 32.0,
-                ),
-                child: Form(
-                  key: formKey,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,   // 세로로 중앙 배치
-                    crossAxisAlignment: CrossAxisAlignment.stretch,   // 가로는 최대한의 크기로 확장
-                    children: [
-                      // 로고를 화면 너비의 42% 만큼의 크기로 렌더링하고 가운데 정렬
-                      Align(
-                        alignment: Alignment.center,
-                        child: Image.asset(
-                          'assets/img/logo.png',
-                          width: MediaQuery.of(context).size.width * 0.42,
-                        ),
-                      ),
-                      const SizedBox(height: 12.0),
-                      const Text(
-                        'Welcome back!',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: DARK_GREY_COLOR,
-                          fontSize: 15.0,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 24.0),
-                      // 이메일 텍스트 필드
-                      LoginTextField(
-                        controller: _emailController,   // 저장된 이메일 자동 채움
-                        onSaved: (String? value) {
-                          email = value!.trim();   // 앞뒤 공백 제거 후 저장
-                        },
-                        // Form의 validator 함수를 실행하면 입력 값을 확인
-                        validator: (String? value) {
-                          // 이메일이 입력되지 않았다면 에러 메시지를 반환
-                          if (value == null || value.trim().isEmpty) {
-                            return 'Please enter your e-mail!';
-                          }
-                          // 정규표현식을 이용해 앞뒤 공백을 제거(trim)한 상태로 이메일 형식 확인
-                          if (!RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')
-                              .hasMatch(value.trim())) {
-                            return 'Please enter a valid e-mail format!';
-                          }
-                          return null;   // 입력 값에 문제가 없다면 null 반환
-                        },
-                        hintText: 'E-mail',
-                        keyboardType: TextInputType.emailAddress,   // 이메일 전용 키보드
-                        textInputAction: TextInputAction.next,   // 키보드 우측 하단 '다음' 표시
-                      ),
-                      const SizedBox(height: 10.0),
-                      // 비밀번호 텍스트 필드
-                      LoginTextField(
-                        onSaved: (String? value) {
-                          password = value!;   // 입력한 문자열 원본 그대로 저장
-                        },
-                        validator: (String? value) {
-                          // 비밀번호이 입력되지 않았다면 에러 메시지를 반환
-                          if (value == null || value.trim().isEmpty) {
-                            return 'Please enter your password!';
-                          }
-                          return null;   // 입력 값에 문제가 없다면 null 반환
-                        },
-                        obscureText: true,   // 텍스트 필드에 입력된 값이 true일 경우 보이지 않도록 설정
-                        hintText: 'Password',
-                        textInputAction: TextInputAction.done,   // 키보드 우측 하단 '완료' 표시
-                        onFieldSubmitted: (_) => _onLoginPressed(scheduleProvider),   // 즉시 로그인 실행
-                      ),
-                      const SizedBox(height: 10.0),
-                      // 이메일 저장 및 자동 로그인 체크박스 (글자를 눌러도 체크 토글 가능)
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Stack(
+      children: [
+        Scaffold(
+          backgroundColor: Colors.white,   // 순백색 배경 명시
+          // 레이아웃 오버플로우 에러 방지
+          body: SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                return SingleChildScrollView(
+                  // 깔끔한 디자인을 위한 패딩
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16.0,
+                    vertical: 16.0,
+                  ),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight - 32.0,
+                    ),
+                    child: Form(
+                      key: formKey,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,   // 세로로 중앙 배치
+                        crossAxisAlignment: CrossAxisAlignment.stretch,   // 가로는 최대한의 크기로 확장
                         children: [
-                          // 이메일 저장
-                          _CheckOption(
-                            label: 'Remember email',
-                            value: _rememberEmail,
-                            onChanged: (val) => setState(() => _rememberEmail = val),
-                          ),
-                          const SizedBox(width: 16.0),
-                          // 자동 로그인
-                          _CheckOption(
-                            label: 'Auto login',
-                            value: _autoLogin,
-                            onChanged: (val) => setState(() => _autoLogin = val),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 20.0),
-                      // 메인 로그인 버튼
-                      ElevatedButton(
-                        onPressed: () => _onLoginPressed(scheduleProvider),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: SECONDARY_COLOR,
-                          foregroundColor: Colors.white,
-                          elevation: 0,
-                          padding: const EdgeInsets.symmetric(vertical: 15.0),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12.0),
-                          ),
-                        ),
-                        child: const Text(
-                          'Log in',
-                          style: TextStyle(
-                            fontSize: 16.0,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 18.0),
-                      // 구분선 (OR)
-                      Row(
-                        children: [
-                          Expanded(child: Divider(color: Colors.grey.shade300)),
-                          const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 12.0),
-                            child: Text(
-                              'OR',
-                              style: TextStyle(
-                                color: DARK_GREY_COLOR,
-                                fontSize: 12.0,
-                                fontWeight: FontWeight.w600,
-                              ),
+                          // 로고를 화면 너비의 42% 만큼의 크기로 렌더링하고 가운데 정렬
+                          Align(
+                            alignment: Alignment.center,
+                            child: Image.asset(
+                              'assets/img/logo.png',
+                              width: MediaQuery.of(context).size.width * 0.42,
                             ),
                           ),
-                          Expanded(child: Divider(color: Colors.grey.shade300)),
-                        ],
-                      ),
-                      const SizedBox(height: 18.0),
-                      // 구글 소셜 로그인 버튼 (Google 'G' 배지 + 화이트 카드 스타일)
-                      OutlinedButton(
-                        onPressed: _onGoogleLoginPressed,
-                        style: OutlinedButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: Colors.black87,
-                          padding: const EdgeInsets.symmetric(vertical: 14.0),
-                          side: BorderSide(color: Colors.grey.shade300),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12.0),
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            // Google 컬러 포인트 'G' 배지
-                            // Container(
-                            //   width: 22.0,
-                            //   height: 22.0,
-                            //   alignment: Alignment.center,
-                            //   decoration: BoxDecoration(
-                            //     color: const Color(0xFF4285F4).withValues(alpha: 0.12),
-                            //     shape: BoxShape.circle,
-                            //   ),
-                            //   child: const Text(
-                            //     'G',
-                            //     style: TextStyle(
-                            //       color: Color(0xFF4285F4),
-                            //       fontWeight: FontWeight.w900,
-                            //       fontSize: 14.0,
-                            //     ),
-                            //   ),
-                            // ),
-                            Image.asset(
-                              'assets/img/google_logo.png',
-                              width: 20.0,
-                              height: 20.0,
-                            ),
-                            const SizedBox(width: 10.0),
-                            const Text(
-                              'Continue with Google',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w600,
-                                fontSize: 15.0,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 24.0),
-                      // 회원가입 화면으로 이동 링크 (박스 버튼 대신 가벼운 텍스트 버튼으로 배치)
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
+                          const SizedBox(height: 12.0),
                           const Text(
-                            "Don't have an account?",
+                            'Welcome back!',
+                            textAlign: TextAlign.center,
                             style: TextStyle(
                               color: DARK_GREY_COLOR,
-                              fontSize: 14.0,
+                              fontSize: 15.0,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
-                          TextButton(
-                            onPressed: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(builder: (_) => const SignUpScreen()),
-                              );
+                          const SizedBox(height: 24.0),
+                          // 이메일 텍스트 필드
+                          LoginTextField(
+                            controller: _emailController,   // 저장된 이메일 자동 채움
+                            onSaved: (String? value) {
+                              email = value!.trim();   // 앞뒤 공백 제거 후 저장
                             },
-                            style: TextButton.styleFrom(
-                              foregroundColor: PRIMARY_COLOR,
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 6.0),
-                              minimumSize: Size.zero,
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            // Form의 validator 함수를 실행하면 입력 값을 확인
+                            validator: (String? value) {
+                              // 이메일이 입력되지 않았다면 에러 메시지를 반환
+                              if (value == null || value.trim().isEmpty) {
+                                return 'Please enter your e-mail!';
+                              }
+                              // 정규표현식을 이용해 앞뒤 공백을 제거(trim)한 상태로 이메일 형식 확인
+                              if (!RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')
+                                  .hasMatch(value.trim())) {
+                                return 'Please enter a valid e-mail format!';
+                              }
+                              return null;   // 입력 값에 문제가 없다면 null 반환
+                            },
+                            hintText: 'E-mail',
+                            keyboardType: TextInputType.emailAddress,   // 이메일 전용 키보드
+                            textInputAction: TextInputAction.next,   // 키보드 우측 하단 '다음' 표시
+                          ),
+                          const SizedBox(height: 10.0),
+                          // 비밀번호 텍스트 필드
+                          LoginTextField(
+                            onSaved: (String? value) {
+                              password = value!;   // 입력한 문자열 원본 그대로 저장
+                            },
+                            validator: (String? value) {
+                              // 비밀번호이 입력되지 않았다면 에러 메시지를 반환
+                              if (value == null || value.trim().isEmpty) {
+                                return 'Please enter your password!';
+                              }
+                              return null;   // 입력 값에 문제가 없다면 null 반환
+                            },
+                            obscureText: true,   // 텍스트 필드에 입력된 값이 true일 경우 보이지 않도록 설정
+                            hintText: 'Password',
+                            textInputAction: TextInputAction.done,   // 키보드 우측 하단 '완료' 표시
+                            onFieldSubmitted: (_) => _onLoginPressed(scheduleProvider),   // 즉시 로그인 실행
+                          ),
+                          const SizedBox(height: 10.0),
+                          // 이메일 저장 및 자동 로그인 체크박스 (글자를 눌러도 체크 토글 가능)
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              // 이메일 저장
+                              _CheckOption(
+                                label: 'Remember email',
+                                value: _rememberEmail,
+                                onChanged: (val) => setState(() => _rememberEmail = val),
+                              ),
+                              const SizedBox(width: 16.0),
+                              // 자동 로그인
+                              _CheckOption(
+                                label: 'Auto login',
+                                value: _autoLogin,
+                                onChanged: (val) => setState(() => _autoLogin = val),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 20.0),
+                          // 메인 로그인 버튼
+                          ElevatedButton(
+                            onPressed: () => _onLoginPressed(scheduleProvider),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: SECONDARY_COLOR,
+                              foregroundColor: Colors.white,
+                              elevation: 0,
+                              padding: const EdgeInsets.symmetric(vertical: 15.0),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12.0),
+                              ),
                             ),
                             child: const Text(
-                              'Sign up',
+                              'Log in',
                               style: TextStyle(
-                                fontSize: 14.0,
+                                fontSize: 16.0,
                                 fontWeight: FontWeight.w700,
-                                decoration: TextDecoration.underline,
-                                decorationColor: PRIMARY_COLOR,
                               ),
                             ),
                           ),
+                          const SizedBox(height: 18.0),
+                          // 구분선 (OR)
+                          Row(
+                            children: [
+                              Expanded(child: Divider(color: Colors.grey.shade300)),
+                              const Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 12.0),
+                                child: Text(
+                                  'OR',
+                                  style: TextStyle(
+                                    color: DARK_GREY_COLOR,
+                                    fontSize: 12.0,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              Expanded(child: Divider(color: Colors.grey.shade300)),
+                            ],
+                          ),
+                          const SizedBox(height: 18.0),
+                          // 구글 소셜 로그인 버튼 (Google 'G' 배지 + 화이트 카드 스타일)
+                          OutlinedButton(
+                            onPressed: _onGoogleLoginPressed,
+                            style: OutlinedButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              foregroundColor: Colors.black87,
+                              padding: const EdgeInsets.symmetric(vertical: 14.0),
+                              side: BorderSide(color: Colors.grey.shade300),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12.0),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                // Google 컬러 포인트 'G' 배지
+                                // Container(
+                                //   width: 22.0,
+                                //   height: 22.0,
+                                //   alignment: Alignment.center,
+                                //   decoration: BoxDecoration(
+                                //     color: const Color(0xFF4285F4).withValues(alpha: 0.12),
+                                //     shape: BoxShape.circle,
+                                //   ),
+                                //   child: const Text(
+                                //     'G',
+                                //     style: TextStyle(
+                                //       color: Color(0xFF4285F4),
+                                //       fontWeight: FontWeight.w900,
+                                //       fontSize: 14.0,
+                                //     ),
+                                //   ),
+                                // ),
+                                Image.asset(
+                                  'assets/img/google_logo.png',
+                                  width: 20.0,
+                                  height: 20.0,
+                                ),
+                                const SizedBox(width: 10.0),
+                                const Text(
+                                  'Continue with Google',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 15.0,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 24.0),
+                          // 회원가입 화면으로 이동 링크 (박스 버튼 대신 가벼운 텍스트 버튼으로 배치)
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Text(
+                                "Don't have an account?",
+                                style: TextStyle(
+                                  color: DARK_GREY_COLOR,
+                                  fontSize: 14.0,
+                                ),
+                              ),
+                              TextButton(
+                                onPressed: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(builder: (_) => const SignUpScreen()),
+                                  );
+                                },
+                                style: TextButton.styleFrom(
+                                  foregroundColor: PRIMARY_COLOR,
+                                  padding:
+                                      const EdgeInsets.symmetric(horizontal: 6.0),
+                                  minimumSize: Size.zero,
+                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                ),
+                                child: const Text(
+                                  'Sign up',
+                                  style: TextStyle(
+                                    fontSize: 14.0,
+                                    fontWeight: FontWeight.w700,
+                                    decoration: TextDecoration.underline,
+                                    decorationColor: PRIMARY_COLOR,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ],
                       ),
-                    ],
+                    ),
                   ),
-                ),
-              ),
-            );
-          },
+                );
+              },
+            ),
+          ),
         ),
-      ),
+        // 로딩 중일 때 전체 화면 터치 차단 및 중앙 프로그레스 바 표시
+        if (_isLoading) const LoadingOverlay(),
+      ],
     );
   }
 
+  // 이메일 로그인 처리 함수
   Future<void> _onLoginPressed(ScheduleProvider provider) async {
+    if (_isLoading) return;
     if (!formKey.currentState!.validate()) return;
     formKey.currentState!.save();
-
+    
+    setState(() => _isLoading = true);
     String? message;
 
     try {
@@ -305,13 +316,30 @@ class _AuthScreenState extends State<AuthScreen> {
         rememberEmail: _rememberEmail,
         isAutoLogin: _autoLogin,
       );
+
+      if (!mounted) return;
+      AppSnackBar.hide(context);
+      await provider.initTodaySchedule();
+      if (!mounted) return;
+
+      provider.getSchedulesForMonth(provider.selectedDate);
+
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => const HomeScreen()),
+      );
     } on FirebaseAuthException catch (e) {
       message = _mapFirebaseError(e.code);
     } catch (e) {
       message = 'An unknown error has occurred!';
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
 
-    if (!mounted) return;
+    if (message != null && mounted) {
+      AppSnackBar.showError(context, message);
+    }
 
     // 에러 메시지가 있을 경우 스낵바로 알림
     if (message != null) {
@@ -332,6 +360,9 @@ class _AuthScreenState extends State<AuthScreen> {
 
   // 구글 소셜 로그인 처리 함수
   Future<void> _onGoogleLoginPressed() async {
+    if (_isLoading) return;
+    setState(() => _isLoading = true);
+
     final provider = context.read<ScheduleProvider>();
 
     try {
@@ -353,6 +384,10 @@ class _AuthScreenState extends State<AuthScreen> {
       // debugPrint('Google Sign-In Error: $e');   // 실제 에러 내용 출력
       if (!mounted) return;
       AppSnackBar.showError(context, 'Google sign-in failed!');
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 

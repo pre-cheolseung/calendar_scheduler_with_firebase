@@ -213,7 +213,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                   ),
                 ),
                 // 로딩 중일 때 전체 화면 터치 차단 및 중앙 프로그레스 바 표시
-                if (_isLoading) const LoadingOverlay(),
+                if (_isLoading) const LoadingOverlay(message: 'Saving schedules...'),
               ],
             );
           },
