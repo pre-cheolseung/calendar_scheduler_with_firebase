@@ -1,85 +1,80 @@
-import 'dart:convert';
-
-import 'package:dio/dio.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 class AuthRepository {
-  final _dio = Dio();   // Dio 인스턴스 생성
-  //* Emulator *//
-  // Android에서는 10.0.2.2가 localhost에 해당
-  // final _targetUrl = 'http://${Platform.isAndroid ? '10.0.2.2' : 'localhost'}:3000/auth';
-  //* Android 실제 기기 + ADB Reverse *//
-  // 백엔드 서버가 켜진 새 터미널에서 'adb reverse tcp:3000 tcp:3000' 입력하고 성공하면 '3000' 출력
-  final _targetUrl = 'http://localhost:3000/auth';
-  //* iOS 실제 기기 *//
-  // 터미널에서 'ipconfig getifaddr en0' 입력하고 IP 확인
-  // final _targetUrl = 'http://[Mac IP Address]:3000/auth';
+  final FirebaseAuth _firebaseAuth = FirebaseAuth.instance;
+  final GoogleSignIn _googleSignIn = GoogleSignIn.instance;
+  bool _isGoogleInitialized = false;
 
-  // 로그인 로직
-  Future<({String refreshToken, String accessToken})> login({
+  // Firebase 콘솔 → Authentication > Sign-in method > Google 항목 > SDK 구성 > 웹 클라이언트 ID
+  // 또는 google-services.json의 client_type: 3 바로 위에 적힌 "client_id" 값
+  static const String _webClientId = '627259453558-nlpg13i1uqt1ptcc5cffqt43qbc2tfd9.apps.googleusercontent.com';
+
+  User? get currentUser => _firebaseAuth.currentUser;   // 현재 로그인된 사용자 객체 (자동 로그인 확인용)
+
+  // 이메일 로그인
+  Future<User?> loginWithEmail({
     required String email,
     required String password,
   }) async {
-    final emailAndPassword = '$email:$password';   // 이메일:비밀번호 형태의 문자열 타입으로 구성
-    Codec<String, String> stringToBase64 = utf8.fuse(base64);   // utf8 인코딩으로부터 base64로 변환할 수 있는 코덱 생성
-    final encoded = stringToBase64.encode(emailAndPassword);   // emailAndPassword 변술를 base64로 인코딩
-    // 인코딩된 문자열을 헤더에 담아서 로그인 요청
-    final result = await _dio.post(
-      '$_targetUrl/login/email',
-      options: Options(
-        headers: {
-          'authorization': 'Basic $encoded',
-        },
-      ),
+    final credential = await _firebaseAuth.signInWithEmailAndPassword(
+      email: email,
+      password: password,
     );
-
-    // record 타입으로 토큰을 반환
-    return(
-      refreshToken: result.data['refreshToken'] as String, 
-      accessToken: result.data['accessToken'] as String
-    );
+    return credential.user;
   }
 
-  // 회원가입 로직
-  Future<({String refreshToken, String accessToken})> register({
+  // 이메일 회원가입
+  Future<User?> registerWithEmail({
     required String email,
     required String password,
   }) async {
-    // 회원가입 URL에 이메일과 비밀번호를 POST 요청
-    final result = await _dio.post(
-      '$_targetUrl/register/email',
-      data: {
-        'email': email,
-        'password': password,
-      },
+    final credential = await _firebaseAuth.createUserWithEmailAndPassword(
+      email: email,
+      password: password,
     );
-
-    // record 타입으로 토큰을 반환
-    return(
-      refreshToken: result.data['refreshToken'] as String, 
-      accessToken: result.data['accessToken'] as String
-    );
+    return credential.user;
   }
 
-  // 한 번의 호출로 새 RefreshToken과 AccessToken을 동시에 병렬 발급
-  Future<({String refreshToken, String accessToken})> rotateTokens({
-    required String refreshToken,
-  }) async {
-    // 리프레시 토큰을 헤더에 저장
-    final options = Options(
-      headers: {
-        'authorization': 'Bearer $refreshToken',
-      },
-    );
+  // 구글 소셜 로그인
+  Future<User?> signInWithGoogle() async {
+    if (!_isGoogleInitialized) {
+      await _googleSignIn.initialize(
+        serverClientId: _webClientId,   // Android 계정 선택 팝업
+      );
+      _isGoogleInitialized = true;
+    }
 
-    // 두 엔드포인트를 동시에 호출해 각각의 토큰을 받아옴
-    final results = await Future.wait([
-      _dio.post('$_targetUrl/token/refresh', options: options),
-      _dio.post('$_targetUrl/token/access', options: options),
-    ]);
+    try {
+      // 구글 계정 선택 창 열기 (signIn -> authenticate로 변경)
+      final GoogleSignInAccount googleUser = await _googleSignIn.authenticate();
 
-    return (
-      refreshToken: results[0].data['refreshToken'] as String,
-      accessToken: results[1].data['accessToken'] as String,
-    );
+      // 구글 인증 토큰(idToken) 수신
+      final GoogleSignInAuthentication googleAuth = googleUser.authentication;
+      if (googleAuth.idToken == null) return null;
+
+      // Firebase용 자격 증명 생성 후 로그인 (idToken만으로 인증 가능)
+      final OAuthCredential credential = GoogleAuthProvider.credential(
+        idToken: googleAuth.idToken,
+      );
+
+      final userCredential =
+          await _firebaseAuth.signInWithCredential(credential);
+      return userCredential.user;
+    } on GoogleSignInException catch (e) {
+      // 사용자가 창을 닫아 취소한 경우 에러 대신 null 반환
+      if (e.code == GoogleSignInExceptionCode.canceled) {
+        return null;
+      }
+      rethrow;
+    }
+  }
+
+  // 로그아웃 (Firebase + Google 세션 모두 종료)
+  Future<void> signOut() async {
+    await _firebaseAuth.signOut();
+    if (_isGoogleInitialized) {
+      await _googleSignIn.signOut();
+    }
   }
 }

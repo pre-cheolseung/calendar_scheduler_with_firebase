@@ -6,6 +6,7 @@ import 'package:calendar_scheduler/repositories/auth_repository.dart';
 import 'package:calendar_scheduler/repositories/schedule_repository.dart';
 import 'package:calendar_scheduler/utils/repeat_date_helper.dart';
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:uuid/uuid.dart';
 
@@ -15,14 +16,10 @@ class ScheduleProvider extends ChangeNotifier {
   final ScheduleRepository scheduleRepository;
   final FlutterSecureStorage storage = const FlutterSecureStorage();   // 보안 저장소
 
-  static const _refreshTokenKey = 'REFRESH_TOKEN';
-  static const _accessTokenKey = 'ACCESS_TOKEN';
   static const _savedEmailKey = 'SAVED_EMAIL';   // 이메일 저장용 키
+  static const _autoLoginKey = 'AUTO_LOGIN';   // 자동 로그인 여부용 키
 
-  String? userEmail;   // 현재 로그인한 사용자 이메일 (필요 시 화면 표시용)
-
-  String? accessToken;
-  String? refreshToken;
+  String? userEmail;   // 현재 로그인된 사용자 이메일 (필요 시 화면 표시용)
 
   DateTime selectedDate = RepeatDateHelper.normalizeDate(DateTime.now());   // 선택한 날짜
   Map<DateTime, List<ScheduleModel>> cache = {};   // 일정 정보를 저장해 둘 변수
@@ -36,160 +33,110 @@ class ScheduleProvider extends ChangeNotifier {
     required this.scheduleRepository,
   }) : super();
 
-  // 토큰 업데이트 시 메모리 변수 업데이트 후 기기 보안 저장소에 저장
-  Future<void> updateToken({
-    String? refreshToken,
-    String? accessToken,
-    bool isAutoLogin = true,   // 자동 로그인 여부
-  }) async {
-    // 메모리 변수부터 즉시 업데이트 (타이밍 오류 원천 차단)
-    if (refreshToken != null) {
-      this.refreshToken = refreshToken;
-    }
-    if (accessToken != null) {
-      this.accessToken = accessToken;
-    }
-
-    // 자동 로그인 여부에 따라 기기 보안 저장소에 저장 또는 삭제
-    if (refreshToken != null) {
-      if (isAutoLogin) {
-        await storage.write(key: _refreshTokenKey, value: refreshToken);
-      } else {
-        await storage.delete(key: _refreshTokenKey);
-      }
-    }
-
-    // 메모리 변수 업데이트 후 기기 보안 저장소에 영구 저장
-    if (accessToken != null) {
-      if (isAutoLogin) {
-        await storage.write(key: _accessTokenKey, value: accessToken);
-      } else {
-        await storage.delete(key: _accessTokenKey);
-      }
-    }
-
-    notifyListeners();   // 리슨하는 위젯들 업데이트 (HomeScreen 위젯의 build 함수 재실행)
-  }
-
-  // 로그인
+  // 이메일 로그인
   Future<void> login({
     required String email,
     required String password,
     bool rememberEmail = true,
     bool isAutoLogin = true,
   }) async {
-    // AuthRepository에 미리 구현해 둔 login 함수 실행
-    final resp = await authRepository.login(
+    final user = await authRepository.loginWithEmail(
       email: email,
       password: password,
     );
 
-    userEmail = email;
-    if (rememberEmail) {
-      await storage.write(key: _savedEmailKey, value: email);   // 이메일 영구 저장
-    } else {
-      await storage.delete(key: _savedEmailKey);   // 체크 해제 시 저장된 이메일 삭제
-    }
-
-    // 반환받은 토큰을 기반으로 토큰 프로퍼티를 업데이트
-    await updateToken(
-      refreshToken: resp.refreshToken,
-      accessToken: resp.accessToken,
+    await _onLoginSuccess(
+      user: user,
+      rememberEmail: rememberEmail,
       isAutoLogin: isAutoLogin,
     );
   }
 
-  // 회원가입
+  // 이메일 회원가입
   Future<void> register({
     required String email,
     required String password,
     bool rememberEmail = true,
     bool isAutoLogin = true,
   }) async {
-    // AuthRepository에 미리 구현해 둔 register 함수 실행
-    final resp = await authRepository.register(
+    final user = await authRepository.registerWithEmail(
       email: email,
       password: password,
     );
 
-    userEmail = email;
-    if (rememberEmail) {
-      await storage.write(key: _savedEmailKey, value: email);   // 이메일 영구 저장
-    } else {
-      await storage.delete(key: _savedEmailKey);   // 체크 해제 시 저장된 이메일 삭제
-    }
-
-    // 반환받은 토큰을 기반으로 토큰 프로퍼티를 업데이트
-    await updateToken(
-      refreshToken: resp.refreshToken,
-      accessToken: resp.accessToken,
+    await _onLoginSuccess(
+      user: user,
+      rememberEmail: rememberEmail,
       isAutoLogin: isAutoLogin,
     );
   }
 
-  // 로그아웃 (토큰, 캐시, 선택 날짜 초기화) 및 기기 저장소의 토큰도 함께 삭제
+  // 구글 소셜 로그인 (취소 시 false, 성공 시 true 반환)
+  Future<bool> loginWithGoogle({
+    bool isAutoLogin = true,
+  }) async {
+    final user = await authRepository.signInWithGoogle();
+    if (user == null) return false;   // 사용자가 창을 닫아 취소한 경우
+
+    await _onLoginSuccess(
+      user: user,
+      rememberEmail: false,   // 소셜 로그인은 이메일 입력칸에 덮어쓰지 않음 (이메일 저장 체크 상태 사용하지 않음)
+      isAutoLogin: isAutoLogin,
+    );
+    return true;
+  }
+
+  // 공통 로그인 후처리 (이메일 저장 및 자동 로그인 설정 기록)
+  Future<void> _onLoginSuccess({
+    required User? user,
+    required bool rememberEmail,
+    required bool isAutoLogin,
+  }) async {
+    userEmail = user?.email;
+
+    if (rememberEmail && userEmail != null) {
+      await storage.write(key: _savedEmailKey, value: userEmail);
+    } else if (!rememberEmail) {
+      await storage.delete(key: _savedEmailKey);
+    }
+
+    await storage.write(key: _autoLoginKey, value: isAutoLogin.toString());
+    notifyListeners();
+  }
+
+  // 로그아웃
   Future<void> logout() async {
-    // refreshToken과 accessToken을 null로 업데이트해서 로그아웃 상태로 전환
-    refreshToken = null;
-    accessToken = null;
-    // 로그아웃과 동시에 불러온 연-월 기록을 포함한 일정 정보 캐시도 모두 삭제
+    await authRepository.signOut();
+
+    userEmail = null;
     cache.clear();
     _loadedMonths.clear();
-    selectedDate = RepeatDateHelper.normalizeDate(DateTime.now());   // 선택 날짜도 오늘로 초기화
+    selectedDate = RepeatDateHelper.normalizeDate(DateTime.now());
+    await storage.delete(key: _autoLoginKey);
 
-    await storage.delete(key: _refreshTokenKey);
-    await storage.delete(key: _accessTokenKey);
-
-    notifyListeners();   // 리슨하는 위젯들 업데이트 (HomeScreen 위젯의 build 함수 재실행)
+    notifyListeners();
   }
 
-  // 토큰 재발급 (authRepository.rotateTokens 활용)
-  Future<void> rotateToken({
-    required bool isRefreshToken,
-  }) async {
-    if (refreshToken == null) return;
-
-    final tokens = await authRepository.rotateTokens(
-      refreshToken: refreshToken!,
-    );
-
-    if (isRefreshToken) {
-      updateToken(refreshToken: tokens.refreshToken);   // isRefreshToken이 true일 경우 refreshToken 재발급
-    } else {
-      updateToken(accessToken: tokens.accessToken);   // isRefreshToken이 false일 경우 accessToken 재발급
-    }
-  }
-
-
-  // 앱 시작 시 자동 로그인 시도 (성공 시 true, 실패 시 false 반환)
+  // 앱 시작 시 자동 로그인 확인
   Future<bool> autoLogin() async {
-    final savedRefreshToken = await storage.read(key: _refreshTokenKey);
-    // debugPrint('Saved refresh token for auto login: $savedRefreshToken');   // 저장 여부 확인
-    if (savedRefreshToken == null) return false;
+    final isAutoLogin = await storage.read(key: _autoLoginKey);
+    final currentUser = authRepository.currentUser;
 
-    try {
-      // 저장된 리프레시 토큰으로 새 토큰 쌍 발급
-      final tokens = await authRepository.rotateTokens(
-        refreshToken: savedRefreshToken,
-      );
-
-      await updateToken(
-        refreshToken: tokens.refreshToken,
-        accessToken: tokens.accessToken,
-      );
-
-      // 오늘 일정 미리 호출
+    // 자동 로그인 체크가 켜져 있고 Firebase 세션이 살아 있는 경우
+    if (isAutoLogin == 'true' && currentUser != null) {
+      userEmail = currentUser.email;
       await initTodaySchedule();
       return true;
-    } catch (e) {
-      // debugPrint('Causes of auto login failure: $e');   // 정확한 에러 원인 출력
-      // 리프레시 토큰마저 만료된 경우 저장소 정리 후 로그인 화면으로 유도
-      await logout();
-      return false;
     }
+
+    // 자동 로그인을 껐던 상태라면 기존 Firebase 세션 정리
+    if (currentUser != null) {
+      await authRepository.signOut();
+    }
+    return false;
   }
 
-  // 저장된 이메일 불러오기 (AuthScreen에서 사용)
+  // 저장된 이메일 호출 (AuthScreen에서 사용)
   Future<String?> getSavedEmail() async {
     return await storage.read(key: _savedEmailKey);
   }
@@ -207,11 +154,7 @@ class ScheduleProvider extends ChangeNotifier {
   }) async {
     // Cache 키와 100% 일치하도록 DateTime.utc로 날짜 정규화
     final targetDate = RepeatDateHelper.normalizeDate(date);
-    // API 요청
-    final resp = await scheduleRepository.getSchedules(
-      date: targetDate,
-      accessToken: accessToken!,
-    );
+    final resp = await scheduleRepository.getSchedules(date: targetDate);   // API 요청
 
     // 삭제 진행 중인 일정이 서버 응답에 섞여 와도 화면에 다시 나타나지 않게 차단
     final filtered = resp.where((e) => !_deletingIds.contains(e.id)).toList();
@@ -250,8 +193,7 @@ class ScheduleProvider extends ChangeNotifier {
       }
     }
 
-    // 5일씩 묶어서 병렬 조회 (로컬 서버 부하 방지) + 묶음마다 마커 점진적 표시
-    const chunkSize = 10;
+    const chunkSize = 10;   // 10일씩 묶어서 병렬 조회 (로컬 서버 부하 방지) + 묶음마다 마커 점진적 표시
 
     for (int i = 0; i < daysToFetch.length; i += chunkSize) {
       final chunk = daysToFetch.sublist(
@@ -264,10 +206,7 @@ class ScheduleProvider extends ChangeNotifier {
       await Future.wait(
         chunk.map((date) async {
           // API 요청
-          final resp = await scheduleRepository.getSchedules(
-            date: date,
-            accessToken: accessToken!,
-          );
+          final resp = await scheduleRepository.getSchedules(date: date);
           // 삭제 진행 중인 일정이 서버 응답에 섞여 와도 화면에 다시 나타나지 않게 차단
           final filtered = resp.where((e) => !_deletingIds.contains(e.id)).toList();
           final sorted = RepeatDateHelper.sortSchedules(filtered);   // 시작 시간순(같으면 종료 시간순)으로 정렬
@@ -282,7 +221,6 @@ class ScheduleProvider extends ChangeNotifier {
       }
     }
   }
-
 
   // 일정을 생성하는 함수
   Future<void> createSchedule({
@@ -299,8 +237,7 @@ class ScheduleProvider extends ChangeNotifier {
       date: targetDate,   // 정규화된 날짜 적용
     );
 
-    // 긍정적 응답 구간
-    // 서버에서 응답을 받기 전에 캐시를 먼저 업데이트
+    // 긍정적 응답 구간 (서버에서 응답을 받기 전에 캐시를 먼저 업데이트)
     cache.update(
       targetDate,
       (value) => RepeatDateHelper.sortSchedules([...value, newSchedule]),      // 시작 시간순(같으면 종료 시간순)으로 정렬
@@ -313,7 +250,6 @@ class ScheduleProvider extends ChangeNotifier {
       final savedSchedule =
         await scheduleRepository.createSchedule(
           schedule: schedule.copyWith(date: targetDate),
-          accessToken: accessToken!,
         );   // API 요청
       // debugPrint('Server response complete! Issued ID: $savedSchedule');
 
@@ -321,11 +257,7 @@ class ScheduleProvider extends ChangeNotifier {
       cache.update(
         targetDate,
         (value) => value
-          .map((e) => e.id == tempId
-              ? e.copyWith(
-                id: savedSchedule,
-                )
-              : e)
+          .map((e) => e.id == tempId ? e.copyWith(id: savedSchedule) : e)
           .toList(),
       );
     } catch (e) {
@@ -373,8 +305,7 @@ class ScheduleProvider extends ChangeNotifier {
       return (date: normalizedDate, tempId: tempId, tempSchedule: tempSchedule);
     }).toList();
 
-    // 긍정적 응답 구간
-    // 모든 날짜의 캐시를 한 번에 업데이트 후 화면 1회 갱신
+    // 긍정적 응답 구간 (모든 날짜의 캐시를 한 번에 업데이트 후 화면 1회 갱신)
     for (final item in items) {
       cache.update(
         item.date,
@@ -385,8 +316,7 @@ class ScheduleProvider extends ChangeNotifier {
 
     notifyListeners();   // 캐시 업데이트 반영
 
-    // 서버 부하를 막기 위해 5개씩 묶어서 병렬(Future.wait) 전송
-    const chunkSize = 5;
+    const chunkSize = 5;   // 서버 부하를 막기 위해 5개씩 묶어서 병렬(Future.wait) 전송
 
     for (int i = 0; i < items.length; i += chunkSize) {
       final chunk = items.sublist(
@@ -399,7 +329,6 @@ class ScheduleProvider extends ChangeNotifier {
           try {
             final savedId = await scheduleRepository.createSchedule(
               schedule: item.tempSchedule,
-              accessToken: accessToken!,
             );
             // 발급받은 진짜 ID로 교체
             cache.update(
@@ -432,17 +361,14 @@ class ScheduleProvider extends ChangeNotifier {
     final tempId = uuid.v4();
     final tempSchedule = newSchedule.copyWith(id: tempId);
 
-    // 긍정적 응답 구간
-    // 캐시에서 기존 일정을 새 일정으로 즉시 교체 후 정렬
+    // 긍정적 응답 구간 (캐시에서 기존 일정을 새 일정으로 즉시 교체 후 정렬)
     cache.update(
       targetDate,
       // 시작 시간순(같으면 종료 시간순)으로 정렬
       (value) => RepeatDateHelper.sortSchedules(
         value
-          .map((e) => e.id == oldSchedule.id
-            ? tempSchedule
-            : e)
-          .toList(),
+            .map((e) => e.id == oldSchedule.id ? tempSchedule : e)
+            .toList(),
       ),
       ifAbsent: () => [tempSchedule],
     );
@@ -454,23 +380,17 @@ class ScheduleProvider extends ChangeNotifier {
       final savedId = 
         await scheduleRepository.createSchedule(
           schedule: newSchedule.copyWith(date: targetDate),
-          accessToken: accessToken!,
         );   // API 요청
         await scheduleRepository.deleteSchedule(
           id: oldSchedule.id,
-          accessToken: accessToken!,
         );   // API 요청
 
       // 서버에서 발급받은 진짜 ID로 캐시 갱신
       cache.update(
         targetDate,
         (value) => value
-          .map((e) => e.id == tempId
-              ? e.copyWith(
-                id: savedId,
-                )
-              : e)
-          .toList(),
+            .map((e) => e.id == tempId ? e.copyWith(id: savedId) : e)
+            .toList(),
       );
     } catch (e) {
       // 실패 시 원래 일정으로 롤백
@@ -479,10 +399,8 @@ class ScheduleProvider extends ChangeNotifier {
         // 시작 시간순(같으면 종료 시간순)으로 정렬
         (value) => RepeatDateHelper.sortSchedules(
           value
-            .map((e) => e.id == tempId
-                ? oldSchedule
-                : e)
-            .toList(),
+              .map((e) => e.id == tempId ? oldSchedule : e)
+              .toList(),
         ),
       );
     }
@@ -491,8 +409,7 @@ class ScheduleProvider extends ChangeNotifier {
   }
 
 
-  // 일정을 삭제하는 함수
-  // 단일 삭제 시에도 _deletingIds 등록 후 완료되면 해제
+  // 단일 일정을 삭제하는 함수 (_deletingIds 등록 후 완료되면 해제)
   Future<void> deleteSchedule({
     required String id,
     required DateTime date,
@@ -504,8 +421,7 @@ class ScheduleProvider extends ChangeNotifier {
 
     _deletingIds.add(id);   // 삭제 시작 표시
 
-    // 긍정적 응답 구간
-    // 응답 전에 캐시 먼저 업데이트
+    // 긍정적 응답 구간 (응답 전에 캐시 먼저 업데이트)
     cache.update(
       targetDate,
       (value) => value.where((e) => e.id != id).toList(),
@@ -515,10 +431,7 @@ class ScheduleProvider extends ChangeNotifier {
     notifyListeners();   // 캐시 업데이트 반영
 
     try {
-      await scheduleRepository.deleteSchedule(
-        id: id,
-        accessToken: accessToken!,
-      );   // API 요청
+      await scheduleRepository.deleteSchedule(id: id);   // API 요청
     } catch (e) {
       if (targetSchedule != null) {
         cache.update(
@@ -534,7 +447,7 @@ class ScheduleProvider extends ChangeNotifier {
     notifyListeners();   // 리슨하는 위젯들 업데이트 (HomeScreen 위젯의 build 함수 재실행)
   }
 
-  // 캐시에 시간과 내용이 동일한 다른 일정이 2개 이상 있는지 확인
+  // 반복 일정 존재 여부 확인 (캐시에 시간과 내용이 동일한 다른 일정이 2개 이상 있는지 확인)
   bool hasMatchingSchedules(ScheduleModel target) {
     int matchCount = 0;
 
@@ -552,7 +465,7 @@ class ScheduleProvider extends ChangeNotifier {
     return false;
   }
 
-  // 캐시에 있는 동일한 시간·내용의 반복 일정을 모두 삭제
+  // 캐시에 있는 동일한 시간 및 내용의 반복 일정을 모두 삭제
   Future<void> deleteMatchingSchedules(ScheduleModel target) async {
     final List<ScheduleModel> targetsToDelete = [];
 
@@ -569,8 +482,7 @@ class ScheduleProvider extends ChangeNotifier {
 
     if (targetsToDelete.isEmpty) return;
 
-    // 긍정적 응답 구간
-    // 화면 에러 방지를 위해 모든 날짜의 캐시에서 한 번에 먼저 제거
+    // 긍정적 응답 구간 (화면 에러 방지를 위해 모든 날짜의 캐시에서 한 번에 먼저 제거)
     final targetIds = targetsToDelete.map((e) => e.id).toSet();
     _deletingIds.addAll(targetIds);   // 모든 반복 일정 ID를 삭제 중 목록에 등록
 
@@ -583,8 +495,7 @@ class ScheduleProvider extends ChangeNotifier {
 
     notifyListeners();   // 방금 스와이프한 카드도 즉시 제거
 
-    // 5개씩 묶어서 병렬로 서버 삭제 (실패한 항목만 원래 날짜로 복구)
-    const chunkSize = 5;
+    const chunkSize = 5;   // 5개씩 묶어서 병렬로 서버 삭제 (실패한 항목만 원래 날짜로 복구)
 
     for (int i = 0; i < targetsToDelete.length; i += chunkSize) {
       final chunk = targetsToDelete.sublist(
@@ -597,10 +508,7 @@ class ScheduleProvider extends ChangeNotifier {
       await Future.wait(
         chunk.map((item) async {
           try {
-            await scheduleRepository.deleteSchedule(
-              id: item.id,
-              accessToken: accessToken!,
-            );
+            await scheduleRepository.deleteSchedule(id: item.id);
           } catch (e) {
             final normalizedDate = RepeatDateHelper.normalizeDate(item.date);
             cache.update(

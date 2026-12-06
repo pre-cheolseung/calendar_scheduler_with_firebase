@@ -232,10 +232,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
       // debugPrint('content: $content');   // 내용 출력
 
       if (endTime < startTime) {
-        AppSnackBar.showError(
-          context,
-          'End time must be after start time!',
-        );
+        AppSnackBar.showError(context, 'End time must be after start time!');
 
         return;
       }

@@ -105,10 +105,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 await provider.logout();
                 if (!context.mounted) return;
 
-                AppSnackBar.showInfo(
-                  context,
-                  'You have been logged out!',
-                );
+                AppSnackBar.showInfo(context, 'You have been logged out!');
 
                 Navigator.of(context).pushAndRemoveUntil(
                   MaterialPageRoute(builder: (_) => const AuthScreen()),
