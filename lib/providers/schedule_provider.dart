@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:calendar_scheduler/models/repeat_type.dart';
 import 'package:calendar_scheduler/models/schedule_model.dart';
+import 'package:calendar_scheduler/repositories/google_calendar_repository.dart';
 import 'package:calendar_scheduler/repositories/schedule_repository.dart';
 import 'package:calendar_scheduler/utils/repeat_date_helper.dart';
 
@@ -9,6 +10,7 @@ import 'package:uuid/uuid.dart';
 
 class ScheduleProvider extends ChangeNotifier {
   final ScheduleRepository scheduleRepository;   // 일정 저장소
+  final GoogleCalendarRepository googleCalendarRepository;   // 구글 캘린더 저장소
 
   DateTime selectedDate = RepeatDateHelper.normalizeDate(DateTime.now());   // 선택한 날짜
   Map<DateTime, List<ScheduleModel>> cache = {};   // 일정 정보를 저장해 둘 변수
@@ -19,6 +21,7 @@ class ScheduleProvider extends ChangeNotifier {
   // 생성자
   ScheduleProvider({
     required this.scheduleRepository,
+    required this.googleCalendarRepository,
   }) : super();
 
   // 로그아웃 시 일정 캐시 및 선택 날짜 초기화
@@ -48,7 +51,11 @@ class ScheduleProvider extends ChangeNotifier {
 
     // 삭제 진행 중인 일정이 서버 응답에 섞여 와도 화면에 다시 나타나지 않게 차단
     final filtered = resp.where((e) => !_deletingIds.contains(e.id)).toList();
-    final sorted = RepeatDateHelper.sortSchedules(filtered);   // 시작 시간순(같으면 종료 시간순)으로 정렬
+    // 이미 캐시에 합쳐둔 구글 캘린더 일정이 있다면 함께 유지
+    final existingGoogle = (cache[targetDate] ?? [])
+        .where((e) => e.id.startsWith('google_'))
+        .toList();
+    final sorted = RepeatDateHelper.sortSchedules([...filtered, ...existingGoogle]);   // 시작 시간순(같으면 종료 시간순)으로 정렬
 
     // 선택한 날짜의 일정들 업데이트
     cache.update(
@@ -109,6 +116,30 @@ class ScheduleProvider extends ChangeNotifier {
       if (hasNewEvents) {
         notifyListeners();   // 리슨하는 위젯들 업데이트 (HomeScreen 위젯의 build 함수 재실행)
       }
+    }
+
+    // 한 달 치 구글 캘린더 일정도 함께 조회하여 캐시에 병합
+    try {
+      final googleEventsMap = await googleCalendarRepository.getEventsForRange(
+        start: firstDay,
+        end: lastDay,
+      );
+
+      if (googleEventsMap.isNotEmpty) {
+        googleEventsMap.forEach((date, googleList) {
+          final existing = cache[date] ?? [];
+          // 기존 앱 일정 + 새로운 구글 일정 병합 (중복 ID 제거)
+          final nonGoogle =
+              existing.where((e) => !e.id.startsWith('google_')).toList();
+          cache[date] = RepeatDateHelper.sortSchedules([
+            ...nonGoogle,
+            ...googleList,
+          ]);
+        });
+        notifyListeners();
+      }
+    } catch (_) {
+      // 구글 권한 거부 또는 네트워크 오류 시에도 앱 기본 일정은 정상 표시
     }
   }
 

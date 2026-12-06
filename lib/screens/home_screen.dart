@@ -162,8 +162,15 @@ class _HomeScreenState extends State<HomeScreen> {
                       return Dismissible(
                         key: ValueKey(schedule.id),   // 유니크한 키 값
                         direction: DismissDirection.endToStart,   // 밀기 방향 (오른쪽에서 왼쪽)
-                        // 삭제 전 반복 일정 여부 확인
+                        // 삭제 전 구글 일정 여부 및 반복 일정 여부 확인
                         confirmDismiss: (DismissDirection direction) async {
+                          if (schedule.id.startsWith('google_')) {
+                            AppSnackBar.showInfo(
+                              context,
+                              'Google Calendar events are read-only!',
+                            );
+                            return false;   // 카드가 삭제되지 않고 원래 자리로 복귀
+                          }
                           if (!provider.hasMatchingSchedules(schedule)) {
                             deleteAll = false;
                             return true;
@@ -172,7 +179,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           final result = await AppDialog.showThreeOptions<String>(
                             context,
                             title: 'Delete Schedule',
-                            content: 'This looks like a recurring schedule.\n'
+                            content: 'This looks like a recurring schedule!\n'
                                 'How would you like to delete it?',
                             firstOptionText: 'This only',
                             firstOptionValue: 'Single',
@@ -224,6 +231,13 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                           child: GestureDetector(
                             onTap: () {
+                              if (schedule.id.startsWith('google_')) {
+                                AppSnackBar.showInfo(
+                                  context,
+                                  'Google Calendar events are read-only!',
+                                );
+                                return;
+                              }
                               showModalBottomSheet(
                                 context: context,
                                 backgroundColor: Colors.transparent,

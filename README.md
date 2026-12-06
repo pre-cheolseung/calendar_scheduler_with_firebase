@@ -47,6 +47,7 @@ An app for saving and viewing schedules by date and time.
 - flutter_secure_storage: ^11.2.0
 - get_it: ^9.3.0
 - google_sign_in: ^7.2.0
+- http: ^1.6.0
 - intl: ^0.20.3
 - path: ^1.9.1
 - path_provider: ^2.1.6
@@ -62,6 +63,7 @@ An app for saving and viewing schedules by date and time.
 - Sign up and log in
   - JWT
   - Firebase
+    - Google social login
   - Email-only keyboard applied
   - Email saving available
   - Automatically log in if you do not log out
@@ -85,6 +87,7 @@ An app for saving and viewing schedules by date and time.
 - 회원가입 및 로그인
   - JWT
   - Firebase
+    - 구글 소셜 로그인
   - 이메일 전용 키보드 적용
   - 이메일 저장 가능
   - 로그아웃을 하지 않으면 자동 로그인

@@ -5,6 +5,7 @@ import 'package:calendar_scheduler/firebase_options.dart';
 import 'package:calendar_scheduler/providers/auth_provider.dart';
 import 'package:calendar_scheduler/providers/schedule_provider.dart';
 import 'package:calendar_scheduler/repositories/auth_repository.dart';
+import 'package:calendar_scheduler/repositories/google_calendar_repository.dart';
 import 'package:calendar_scheduler/repositories/schedule_repository.dart';
 import 'package:calendar_scheduler/screens/splash_screen.dart';
 
@@ -35,19 +36,24 @@ void main() async {
 
   await initializeDateFormatting();   // intl 패키지 초기화 (다국어화)
 
+  final authRepository = AuthRepository();   // AuthRepository 인스턴스를 딱 한 번만 생성해서 두 곳에서 공유
+
   runApp(
     MultiProvider(
       providers: [
         // Provider 하위 위젯에 제공
         ChangeNotifierProvider(
           create: (_) => AuthProvider(
-            authRepository: AuthRepository(),
+            authRepository: authRepository,   // 위에서 만든 동일한 변수 전달
           ),
         ),
         // Provider 하위 위젯에 제공
         ChangeNotifierProvider(
           create: (_) => ScheduleProvider(
             scheduleRepository: ScheduleRepository(),
+            googleCalendarRepository: GoogleCalendarRepository(
+              authRepository: authRepository,   // 같은 변수 공유
+            ),
           ),
         ),
       ],

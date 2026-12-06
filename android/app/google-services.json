@@ -12,7 +12,20 @@
           "package_name": "com.example.calendar_scheduler"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "627259453558-62p1deen03te01kp0i134kvbvgcqf89l.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.calendar_scheduler",
+            "certificate_hash": "b45db7f0d90e1fe65a8039aaf6d8a68b92c10c32"
+          }
+        },
+        {
+          "client_id": "627259453558-nlpg13i1uqt1ptcc5cffqt43qbc2tfd9.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCmQz6crRd0vxWz4IwAcstcua0PQatVHJU"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "627259453558-nlpg13i1uqt1ptcc5cffqt43qbc2tfd9.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "627259453558-ojhe5fksl71u0pd3tdmbjimpkqp5ukr6.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.calendarScheduler"
+              }
+            }
+          ]
         }
       }
     }

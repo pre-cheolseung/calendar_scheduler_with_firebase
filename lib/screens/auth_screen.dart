@@ -350,6 +350,7 @@ class _AuthScreenState extends State<AuthScreen> {
         MaterialPageRoute(builder: (_) => const HomeScreen()),
       );
     } catch (e) {
+      // debugPrint('Google Sign-In Error: $e');   // 실제 에러 내용 출력
       if (!mounted) return;
       AppSnackBar.showError(context, 'Google sign-in failed!');
     }
