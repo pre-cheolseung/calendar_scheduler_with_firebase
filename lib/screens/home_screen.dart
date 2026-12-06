@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:calendar_scheduler/consts/colors.dart';
+import 'package:calendar_scheduler/providers/auth_provider.dart';
 import 'package:calendar_scheduler/providers/schedule_provider.dart';
 import 'package:calendar_scheduler/screens/auth_screen.dart';
 import 'package:calendar_scheduler/utils/repeat_date_helper.dart';
@@ -93,8 +94,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 final shouldLogout = await AppDialog.showDanger(
                   context,
                   title: 'Log out',
-                  content: provider.userEmail != null
-                      ? 'Are you sure you want to log out of\n${provider.userEmail}?'
+                  content: context.read<AuthProvider>().userEmail != null
+                      ? 'Are you sure you want to log out of\n${context.read<AuthProvider>().userEmail}?'
                       : 'Are you sure you want to log out?',
                   confirmText: 'Log out',
                 );
@@ -102,8 +103,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 // 사용자가 'Log out'을 눌렀을 때만 실제 로그아웃 진행
                 if (shouldLogout != true || !context.mounted) return;
 
-                await provider.logout();
+                // 로그아웃 실행 시 두 프로바이더 모두 정리
+                await context.read<AuthProvider>().logout();
                 if (!context.mounted) return;
+                context.read<ScheduleProvider>().clearCache();
 
                 AppSnackBar.showInfo(context, 'You have been logged out!');
 

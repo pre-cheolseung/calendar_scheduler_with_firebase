@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
 import 'package:calendar_scheduler/consts/colors.dart';
+import 'package:calendar_scheduler/providers/auth_provider.dart';
 import 'package:calendar_scheduler/providers/schedule_provider.dart';
 import 'package:calendar_scheduler/screens/home_screen.dart';
 import 'package:calendar_scheduler/widgets/app_snack_bar.dart';
 import 'package:calendar_scheduler/widgets/login_text_field.dart';
 
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_auth/firebase_auth.dart' hide AuthProvider;
 import 'package:provider/provider.dart';
 
 class SignUpScreen extends StatefulWidget {
@@ -42,6 +43,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   @override
   void dispose() {
     _passwordController.dispose();
+    _confirmController.dispose(); 
     super.dispose();
   }
 
@@ -162,6 +164,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       const SizedBox(height: 10.0),
                       // 비밀번호 확인 텍스트 필드
                       LoginTextField(
+                        controller: _confirmController, 
                         isValid: _isConfirmValid,
                         onChanged: (val) {
                           setState(() => _isConfirmValid = _isValidConfirm(val));
@@ -255,7 +258,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
     String? message;   // 에러가 있을 경우 값을 이 변수에 저장
 
     try {
-      await provider.register(
+      await context.read<AuthProvider>().register(
         email: email,
         password: password,
       );
@@ -275,7 +278,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
     } else {
       AppSnackBar.showSuccess(context, 'Sign up complete! Welcome!');
       // 오늘 하루 일정만 먼저 받아온 뒤 완성된 홈 화면으로 이동
-      await provider.initTodaySchedule();
+      await context.read<ScheduleProvider>().initTodaySchedule();
       if (!mounted) return;
 
       // 나머지 이번 달 달력 마커는 기다리지 않고 백그라운드에서 빠르게 로딩

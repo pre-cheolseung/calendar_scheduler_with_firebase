@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:calendar_scheduler/firebase_options.dart'; 
+import 'package:calendar_scheduler/providers/auth_provider.dart';
 import 'package:calendar_scheduler/providers/schedule_provider.dart';
 import 'package:calendar_scheduler/repositories/auth_repository.dart';
 import 'package:calendar_scheduler/repositories/schedule_repository.dart';
@@ -34,18 +35,23 @@ void main() async {
 
   await initializeDateFormatting();   // intl 패키지 초기화 (다국어화)
 
-  final scheduleRepository = ScheduleRepository();
-  final authRepository = AuthRepository();
-  final scheduleProvider = ScheduleProvider(
-    authRepository: authRepository,
-    scheduleRepository: scheduleRepository,
-  );
-
   runApp(
-    // Provider 하위 위젯에 제공
-    ChangeNotifierProvider(
-      create: (_) => scheduleProvider,
-      child: MaterialApp(
+    MultiProvider(
+      providers: [
+        // Provider 하위 위젯에 제공
+        ChangeNotifierProvider(
+          create: (_) => AuthProvider(
+            authRepository: AuthRepository(),
+          ),
+        ),
+        // Provider 하위 위젯에 제공
+        ChangeNotifierProvider(
+          create: (_) => ScheduleProvider(
+            scheduleRepository: ScheduleRepository(),
+          ),
+        ),
+      ],
+      child: const MaterialApp(
         debugShowCheckedModeBanner: false,   // 우측 상단 DEBUG 빨간색 배너 삭제
         home: SplashScreen(),   // 초기 화면 SplashScreen
       ),

@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 
 import 'package:calendar_scheduler/consts/colors.dart';
+import 'package:calendar_scheduler/providers/auth_provider.dart';
 import 'package:calendar_scheduler/providers/schedule_provider.dart';
 import 'package:calendar_scheduler/screens/home_screen.dart';
 import 'package:calendar_scheduler/screens/sign_up_screen.dart';
 import 'package:calendar_scheduler/widgets/app_snack_bar.dart';
 import 'package:calendar_scheduler/widgets/login_text_field.dart';
 
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_auth/firebase_auth.dart' hide AuthProvider;
 import 'package:provider/provider.dart';
 
 class AuthScreen extends StatefulWidget {
@@ -35,7 +36,7 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   Future<void> _loadSavedEmail() async {
-    final savedEmail = await context.read<ScheduleProvider>().getSavedEmail();
+    final savedEmail = await context.read<AuthProvider>().getSavedEmail();
     if (savedEmail != null && mounted) {
       _emailController.text = savedEmail;
     }
@@ -49,7 +50,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = context.read<ScheduleProvider>();
+    final scheduleProvider = context.read<ScheduleProvider>();
 
     return Scaffold(
       backgroundColor: Colors.white,   // 순백색 배경 명시
@@ -131,7 +132,7 @@ class _AuthScreenState extends State<AuthScreen> {
                         obscureText: true,   // 텍스트 필드에 입력된 값이 true일 경우 보이지 않도록 설정
                         hintText: 'Password',
                         textInputAction: TextInputAction.done,   // 키보드 우측 하단 '완료' 표시
-                        onFieldSubmitted: (_) => _onLoginPressed(provider),   // 즉시 로그인 실행
+                        onFieldSubmitted: (_) => _onLoginPressed(scheduleProvider),   // 즉시 로그인 실행
                       ),
                       const SizedBox(height: 10.0),
                       // 이메일 저장 및 자동 로그인 체크박스 (글자를 눌러도 체크 토글 가능)
@@ -156,7 +157,7 @@ class _AuthScreenState extends State<AuthScreen> {
                       const SizedBox(height: 20.0),
                       // 메인 로그인 버튼
                       ElevatedButton(
-                        onPressed: () => _onLoginPressed(provider),
+                        onPressed: () => _onLoginPressed(scheduleProvider),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: SECONDARY_COLOR,
                           foregroundColor: Colors.white,
@@ -258,9 +259,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           TextButton(
                             onPressed: () {
                               Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) => const SignUpScreen(),
-                                ),
+                                MaterialPageRoute(builder: (_) => const SignUpScreen()),
                               );
                             },
                             style: TextButton.styleFrom(
@@ -300,7 +299,7 @@ class _AuthScreenState extends State<AuthScreen> {
     String? message;
 
     try {
-      await provider.login(
+      await context.read<AuthProvider>().login(
         email: email,
         password: password,
         rememberEmail: _rememberEmail,
@@ -336,7 +335,7 @@ class _AuthScreenState extends State<AuthScreen> {
     final provider = context.read<ScheduleProvider>();
 
     try {
-      final success = await provider.loginWithGoogle(
+      final success = await context.read<AuthProvider>().loginWithGoogle(
         isAutoLogin: _autoLogin,
       );
       if (!success || !mounted) return;   // 창을 닫아 취소한 경우 무시
@@ -347,10 +346,8 @@ class _AuthScreenState extends State<AuthScreen> {
 
       provider.getSchedulesForMonth(provider.selectedDate);
 
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => const HomeScreen(),
-        ),
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => const HomeScreen()),
       );
     } catch (e) {
       if (!mounted) return;
