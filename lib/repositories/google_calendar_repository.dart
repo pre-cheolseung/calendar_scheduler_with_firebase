@@ -88,12 +88,21 @@ class GoogleCalendarRepository {
         continue;
       }
 
+      final rawLocation = (map['location'] as String?)?.trim();   // 구글 장소 자동 연결
+      final rawDescription = (map['description'] as String?)?.trim();   // 구글 메모 자동 연결
+
       final schedule = ScheduleModel(
         id: 'google_$id',
         content: content,
         date: eventDate,
         startTime: startHour,
         endTime: endHour,
+        location: (rawLocation != null && rawLocation.isNotEmpty)
+            ? rawLocation
+            : null,
+        memo: (rawDescription != null && rawDescription.isNotEmpty)
+            ? rawDescription
+            : null,
       );
 
       result.update(

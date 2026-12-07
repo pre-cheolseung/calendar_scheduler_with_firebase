@@ -9,6 +9,7 @@ import 'package:calendar_scheduler/widgets/custom_text_field.dart';
 import 'package:calendar_scheduler/widgets/custom_time_picker.dart';
 import 'package:calendar_scheduler/widgets/loading_overlay.dart';
 import 'package:calendar_scheduler/widgets/repeat_selector.dart';
+import 'package:calendar_scheduler/widgets/schedule_extra_fields.dart';
 
 import 'package:provider/provider.dart';
 
@@ -35,6 +36,8 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
   String? content;   // 일정 내용 저장 변수
   RepeatType _repeatType = RepeatType.none;   // 선택된 일정 반복 주기
   late DateTime _repeatEndDate;   // 일정 반복 종료 날짜
+  final TextEditingController _locationController = TextEditingController();   // 장소 (선택 사항)
+  final TextEditingController _memoController = TextEditingController();   // 상세 메모 (선택 사항)
   bool _isLoading = false;   // 저장 중 로딩 상태 변수
 
   @override
@@ -46,6 +49,9 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
       startTime = widget.existingSchedule!.startTime;
       endTime = widget.existingSchedule!.endTime;
       content = widget.existingSchedule!.content;
+      // 수정 모드일 경우 기존 장소 및 메모를 불러오고, 새 일정이면 빈 칸('')으로 시작
+      _locationController.text = widget.existingSchedule?.location ?? '';
+      _memoController.text = widget.existingSchedule?.memo ?? '';
     }
 
     // 기본 일정 반복 종료일은 시작일로부터 7일 뒤로 초기화
@@ -54,6 +60,14 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
       widget.selectedDate.month,
       widget.selectedDate.day + 7,
     );
+  }
+
+  // 메모리 누수 방지
+  @override
+  void dispose() {
+    _locationController.dispose();
+    _memoController.dispose();
+    super.dispose();
   }
 
   @override
@@ -176,7 +190,13 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                       validator: contentValidator,   // 검증 함수
                                     ),
                                   ),
-                                  const SizedBox(height: 8.0),
+                                  const SizedBox(height: 12.0),
+                                  // 장소 및 메모 선택 입력 위젯
+                                  ScheduleExtraFields(
+                                    locationController: _locationController,
+                                    memoController: _memoController,
+                                  ),
+                                  const SizedBox(height: 12.0),
                                   // 저장 및 수정 버튼 (로딩 중 중복 클릭 방지)
                                   SizedBox(
                                     width: double.infinity,
@@ -236,6 +256,12 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
         return;
       }
 
+      // 입력된 장소와 메모 정리 (비어 있으면 null 처리)
+      final rawLocation = _locationController.text.trim();
+      final rawMemo = _memoController.text.trim();
+      final locationValue = rawLocation.isEmpty ? null : rawLocation;
+      final memoValue = rawMemo.isEmpty ? null : rawMemo;
+
       // 로딩 시작 (터치 차단 및 프로그레스 바 표시)
       setState(() {
         _isLoading = true;
@@ -253,6 +279,8 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                 startTime: startTime,
                 endTime: endTime,
                 content: content!,
+                location: locationValue,
+                memo: memoValue,
               ),
             );
           } else {
@@ -268,6 +296,8 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                 startTime: startTime,
                 endTime: endTime,
                 content: content!,
+                location: locationValue,
+                memo: memoValue,
               ),
               repeatType: _repeatType,
               endDate: _repeatEndDate,
@@ -282,6 +312,8 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
               startTime: startTime,
               endTime: endTime,
               content: content!,
+              location: locationValue,
+              memo: memoValue,
             ),
             repeatType: _repeatType,
             endDate: _repeatEndDate,

@@ -308,6 +308,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                     startTime: schedule.startTime,
                                     endTime: schedule.endTime,
                                     content: schedule.content,
+                                    location: schedule.location,
+                                    memo: schedule.memo,
                                   ),
                                 ),
                               ),

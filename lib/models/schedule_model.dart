@@ -1,9 +1,13 @@
+const Object _sentinel = Object();
+
 class ScheduleModel {
   final String id;
   final DateTime date;
   final int startTime;
   final int endTime;
   final String content;
+  final String? location;   // 장소 (선택 사항)
+  final String? memo;   // 상세 메모 (선택 사항)
 
   ScheduleModel({
     required this.id,
@@ -11,6 +15,8 @@ class ScheduleModel {
     required this.startTime,
     required this.endTime,
     required this.content,
+    this.location,
+    this.memo,
   });
 
   // JSON으로부터 모델을 만들어내는 생성자
@@ -20,7 +26,9 @@ class ScheduleModel {
       date = DateTime.parse(json['date']),
       startTime = json['startTime'],
       endTime = json['endTime'],
-      content = json['content'];
+      content = json['content'],
+      location = json['location'],
+      memo = json['memo'];
 
   // 모델을 다시 JSON으로 변환
   Map<String, dynamic> toJson() {
@@ -30,6 +38,8 @@ class ScheduleModel {
       'startTime': startTime,
       'endTime': endTime,
       'content': content,
+      if (location != null && location!.isNotEmpty) 'location': location,
+      if (memo != null && memo!.isNotEmpty) 'memo': memo,
     };
   }
 
@@ -41,6 +51,8 @@ class ScheduleModel {
     int? startTime,
     int? endTime,
     String? content,
+    Object? location = _sentinel,
+    Object? memo = _sentinel,
   }) {
     return ScheduleModel(
       id: id ?? this.id,
@@ -48,6 +60,8 @@ class ScheduleModel {
       startTime: startTime ?? this.startTime,
       endTime: endTime ?? this.endTime,
       content: content ?? this.content,
+      location: identical(location, _sentinel) ? this.location : location as String?,
+      memo: identical(memo, _sentinel) ? this.memo : memo as String?,
     );
   }
 }

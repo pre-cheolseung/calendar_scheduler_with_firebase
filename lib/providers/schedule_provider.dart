@@ -503,7 +503,9 @@ class ScheduleProvider extends ChangeNotifier {
 
     for (final schedules in cache.values) {
       for (final item in schedules) {
-        if (item.content.toLowerCase().contains(trimmed)) {
+        if (item.content.toLowerCase().contains(trimmed) ||
+            (item.location?.toLowerCase().contains(trimmed) ?? false) ||
+            (item.memo?.toLowerCase().contains(trimmed) ?? false)) {
           results.add(item);
         }
       }
