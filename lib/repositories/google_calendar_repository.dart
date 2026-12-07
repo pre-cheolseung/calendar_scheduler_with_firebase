@@ -56,8 +56,8 @@ class GoogleCalendarRepository {
       final id = map['id'] as String? ?? '';
       final summary = (map['summary'] as String?)?.trim();
       final content = (summary != null && summary.isNotEmpty)
-          ? '[Google] $summary'
-          : '[Google] (No title)';
+          ? summary
+          : '(No title)';
 
       final startMap = map['start'] as Map<String, dynamic>?;
       final endMap = map['end'] as Map<String, dynamic>?;

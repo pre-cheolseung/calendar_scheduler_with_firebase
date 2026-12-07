@@ -310,6 +310,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                     content: schedule.content,
                                     location: schedule.location,
                                     memo: schedule.memo,
+                                    tagColor: schedule.id.startsWith('google_')
+                                        ? googleEventColor
+                                        : hexToColor(schedule.colorHex),
+                                    isGoogleEvent: schedule.id.startsWith('google_'),
                                   ),
                                 ),
                               ),

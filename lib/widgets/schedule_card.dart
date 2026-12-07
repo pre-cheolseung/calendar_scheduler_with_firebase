@@ -9,6 +9,8 @@ class ScheduleCard extends StatelessWidget {
   final String content;
   final String? location;   // 장소 필드
   final String? memo;   // 메모 필드
+  final Color tagColor;   // 일정 색상 태그
+  final bool isGoogleEvent;   // 구글 일정 여부
 
   const ScheduleCard({
     super.key,
@@ -17,6 +19,8 @@ class ScheduleCard extends StatelessWidget {
     required this.content,
     this.location,
     this.memo,
+    this.tagColor = primaryColor,   // Default: 기본 색상
+    this.isGoogleEvent = false,
   });
 
   @override
@@ -24,7 +28,7 @@ class ScheduleCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         border: Border.all(
-          color: primaryColor,
+          color: tagColor.withValues(alpha: 0.4),   // 카드 외곽선도 태그 색상에 맞춰 은은하게 통일
           width: 1.0,
         ),
         borderRadius: BorderRadius.circular(8.0),
@@ -36,17 +40,28 @@ class ScheduleCard extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // 시작과 종료 시간을 보여주는 위젯
+              // 카드 왼쪽 색상 태그 바
+              Container(
+                width: 4.0,
+                decoration: BoxDecoration(
+                  color: tagColor,
+                  borderRadius: BorderRadius.circular(4.0),
+                ),
+              ),
+              const SizedBox(width: 12.0),
+              // 시작과 종료 시간을 보여주는 위젯 (시간 글자 색도 tagColor로 통일)
               _Time(
                 startTime: startTime,
-                endTime: endTime
+                endTime: endTime,
+                color: tagColor,
               ),
               const SizedBox(width: 16.0),
-              // 일정 내용을 보여주는 위젯
+              // 일정 내용, 장소, 메모를 보여주는 위젯
               _Content(
                 content: content,
                 location: location,
                 memo: memo,
+                isGoogleEvent: isGoogleEvent,
               ),
             ],
           ),
@@ -60,16 +75,18 @@ class ScheduleCard extends StatelessWidget {
 class _Time extends StatelessWidget {
   final int startTime;   // 시작 시간
   final int endTime;   // 종료 시간
+  final Color color;   // 시간 글자 색
 
   const _Time({
     required this.startTime,
     required this.endTime,
+    required this.color,
   });
 
   @override
   Widget build(BuildContext context) {
     final textStyle = TextStyle(
-      color: primaryColor,
+      color: color,   // 전달받은 tagColor 사용
       fontSize: 16.0,
       fontWeight: FontWeight.w600,
     );
@@ -98,11 +115,13 @@ class _Content extends StatelessWidget {
   final String content;   // 내용
   final String? location;   // 장소 (선택)
   final String? memo;   // 메모 (선택)
+  final bool isGoogleEvent;   // 구글 일정 여부
 
   const _Content({
     required this.content,
     this.location,
     this.memo,
+    this.isGoogleEvent = false,
   });
 
   @override
@@ -116,16 +135,30 @@ class _Content extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,   // 세로 중앙 정렬
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 일정 내용
-          Text(
-            content,
-            style: const TextStyle(
-              color: Colors.black87,
-              fontWeight: FontWeight.w500,
-            ),
+          Row(
+            children: [
+              if (isGoogleEvent) ...[   // 조건이 참일 때만 실행하는 스프레드 연산자
+                // Google 컬러 포인트 'G' 배지
+                Image.asset(
+                  'assets/img/google_logo.png',
+                  width: 16.0,
+                  height: 16.0,
+                ),
+                const SizedBox(width: 6.0),
+              ],
+              Expanded(
+                child: Text(
+                  content,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w500,
+                    color: Colors.black87,
+                  ),
+                ),
+              ),
+            ],
           ),
           // 장소가 있을 때만 핀 아이콘 + 한 줄 요약 표시
-          if (hasLocation) ...[
+          if (hasLocation) ...[   // 조건이 참일 때만 실행하는 스프레드 연산자
             const SizedBox(height: 4.0),
             Row(
               children: [
@@ -150,7 +183,7 @@ class _Content extends StatelessWidget {
             ),
           ],
           // 메모가 있을 때만 메모 아이콘 + 한 줄 요약 표시
-          if (hasMemo) ...[
+          if (hasMemo) ...[   // 조건이 참일 때만 실행하는 스프레드 연산자
             const SizedBox(height: 3.0),
             Row(
               children: [

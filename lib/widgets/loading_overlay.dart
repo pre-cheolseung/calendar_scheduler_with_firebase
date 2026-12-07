@@ -31,7 +31,7 @@ class LoadingOverlay extends StatelessWidget {
                     color: primaryColor,
                   ),
                   // message가 null이 아닐 때만 간격과 텍스트 표시
-                  if (message != null) ...[
+                  if (message != null) ...[   // 조건이 참일 때만 실행하는 스프레드 연산자
                     const SizedBox(height: 16.0),
                     Text(
                       message!,

@@ -63,7 +63,7 @@ class RepeatSelector extends StatelessWidget {
           ),
         ),
         // 'None'이 아닐 때만 종료 날짜 선택 버튼 표시
-        if (repeatType != RepeatType.none) ...[
+        if (repeatType != RepeatType.none) ...[   // 조건이 참일 때만 실행하는 스프레드 연산자
           const SizedBox(height: 8.0),
           InkWell(
             onTap: () => _pickRepeatEndDate(context),

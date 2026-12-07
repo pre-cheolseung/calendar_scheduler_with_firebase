@@ -5,6 +5,7 @@ import 'package:calendar_scheduler/models/repeat_type.dart';
 import 'package:calendar_scheduler/models/schedule_model.dart';
 import 'package:calendar_scheduler/providers/schedule_provider.dart';
 import 'package:calendar_scheduler/widgets/app_snack_bar.dart';
+import 'package:calendar_scheduler/widgets/color_tag_selector.dart';
 import 'package:calendar_scheduler/widgets/custom_text_field.dart';
 import 'package:calendar_scheduler/widgets/custom_time_picker.dart';
 import 'package:calendar_scheduler/widgets/loading_overlay.dart';
@@ -30,6 +31,7 @@ class ScheduleBottomSheet extends StatefulWidget {
 
 class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
   final GlobalKey<FormState> formKey = GlobalKey();   // 폼 상태를 관리하는 키
+  Color _selectedColor = primaryColor;   // 일정 색상 태그
 
   int startTime = 9;   // 시작 시간 저장 변수
   int endTime = 10;   // 종료 시간 저장 변수
@@ -60,6 +62,11 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
       widget.selectedDate.month,
       widget.selectedDate.day + 7,
     );
+
+    // 기존 일정 색상 태그 복원
+    if (widget.existingSchedule?.colorHex != null) {
+      _selectedColor = hexToColor(widget.existingSchedule!.colorHex);
+    }
   }
 
   // 메모리 누수 방지
@@ -197,6 +204,16 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                     memoController: _memoController,
                                   ),
                                   const SizedBox(height: 12.0),
+                                  // 일정 색상 태그
+                                  ColorTagSelector(
+                                    selectedColor: _selectedColor,
+                                    onColorSelected: (color) {
+                                      setState(() {
+                                        _selectedColor = color;
+                                      });
+                                    },
+                                  ),
+                                  const SizedBox(height: 12.0),
                                   // 저장 및 수정 버튼 (로딩 중 중복 클릭 방지)
                                   SizedBox(
                                     width: double.infinity,
@@ -281,6 +298,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                 content: content!,
                 location: locationValue,
                 memo: memoValue,
+                colorHex: colorToHex(_selectedColor),
               ),
             );
           } else {
@@ -298,6 +316,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                 content: content!,
                 location: locationValue,
                 memo: memoValue,
+                colorHex: colorToHex(_selectedColor),
               ),
               repeatType: _repeatType,
               endDate: _repeatEndDate,
@@ -314,6 +333,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
               content: content!,
               location: locationValue,
               memo: memoValue,
+              colorHex: colorToHex(_selectedColor),
             ),
             repeatType: _repeatType,
             endDate: _repeatEndDate,

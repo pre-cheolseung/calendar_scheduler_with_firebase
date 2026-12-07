@@ -198,6 +198,12 @@ class WeeklyScheduleList extends StatelessWidget {
             startTime: schedule.startTime,
             endTime: schedule.endTime,
             content: schedule.content,
+            location: schedule.location,
+            memo: schedule.memo,
+            tagColor: schedule.id.startsWith('google_')
+                ? googleEventColor
+                : hexToColor(schedule.colorHex),
+            isGoogleEvent: schedule.id.startsWith('google_'),
           ),
         ),
       ),

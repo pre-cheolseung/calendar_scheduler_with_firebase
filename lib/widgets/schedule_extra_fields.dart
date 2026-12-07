@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+
 import 'package:calendar_scheduler/consts/colors.dart';
 
+// 장소 및 메모
 class ScheduleExtraFields extends StatelessWidget {
   final TextEditingController locationController;
   final TextEditingController memoController;
