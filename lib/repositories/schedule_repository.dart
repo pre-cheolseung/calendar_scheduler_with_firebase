@@ -51,4 +51,22 @@ class ScheduleRepository {
     await _userScheduleCollection.doc(id).delete();
     return id;
   }
+
+  // 회원탈퇴 시 현재 사용자의 모든 일정 데이터 삭제
+  Future<void> deleteAllSchedules() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+
+    final snapshot = await _firestore
+        .collection('users')
+        .doc(uid)
+        .collection('schedules')
+        .get();
+
+    final batch = _firestore.batch();
+    for (final doc in snapshot.docs) {
+      batch.delete(doc.reference);
+    }
+    await batch.commit();
+  }
 }

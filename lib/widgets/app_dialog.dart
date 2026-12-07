@@ -43,17 +43,17 @@ class AppDialog {
     );
   }
 
-  // 내부 공통 빌더 (앱 전체 둥근 화이트 팝업 디자인 통일)
-  static Future<bool?> _show(
+  // 비밀번호 입력 확인용 다이얼로그 (이메일 계정 삭제 재인증용)
+  static Future<String?> showPasswordInput(
     BuildContext context, {
-    required String title,
-    String? content,
-    Widget? contentWidget,
-    required String cancelText,
-    required String confirmText,
-    required Color confirmColor,
+      String cancelText = 'Cancel',
+      String confirmText = 'Confirm',
+      String hintText = 'Enter your password!',
+      String title = 'Confirm Password',
   }) {
-    return showDialog<bool>(
+    final controller = TextEditingController();
+
+    return showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: Colors.white,
@@ -62,40 +62,55 @@ class AppDialog {
         ),
         title: Text(
           title,
-          textAlign: TextAlign.center,   // 2버튼 팝업 제목 가운데 정렬
+          textAlign: TextAlign.center,
           style: const TextStyle(
-            fontWeight: FontWeight.bold,
             fontSize: 18.0,
+            fontWeight: FontWeight.bold,
           ),
         ),
-        content: contentWidget != null
-            ? DefaultTextStyle.merge(
-                textAlign: TextAlign.center,
-                child: contentWidget,
-              )
-            : Text(
-                content ?? '',
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: DARK_GREY_COLOR,
-                  height: 1.4,
-                ),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          obscureText: true,
+          decoration: InputDecoration(
+            hintText: hintText,
+            hintStyle: TextStyle(
+              color: Colors.grey.shade400,
+              fontSize: 14.5,
+            ),
+            isDense: true,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12.0,
+              vertical: 12.0,
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10.0),
+              borderSide: BorderSide(color: Colors.grey.shade300),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10.0),
+              borderSide: const BorderSide(
+                color: PRIMARY_COLOR,
+                width: 1.5,
               ),
-        actionsAlignment: MainAxisAlignment.spaceEvenly,   // 하단 Cancel 및 Confirm 버튼 좌우 균등 배치
+            ),
+          ),
+        ),
+        actionsAlignment: MainAxisAlignment.spaceEvenly,
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
+            onPressed: () => Navigator.of(ctx).pop(null),
             child: Text(
               cancelText,
               style: const TextStyle(color: DARK_GREY_COLOR),
             ),
           ),
           TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
+            onPressed: () => Navigator.of(ctx).pop(controller.text),
             child: Text(
               confirmText,
-              style: TextStyle(
-                color: confirmColor,
+              style: const TextStyle(
+                color: ERROR_COLOR,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -169,6 +184,68 @@ class AppDialog {
               secondOptionText,
               style: TextStyle(
                 color: secondOptionColor,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // 내부 공통 빌더 (앱 전체 둥근 화이트 팝업 디자인 통일)
+  static Future<bool?> _show(
+    BuildContext context, {
+    required String title,
+    String? content,
+    Widget? contentWidget,
+    required String cancelText,
+    required String confirmText,
+    required Color confirmColor,
+  }) {
+    return showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16.0),
+        ),
+        title: Text(
+          title,
+          textAlign: TextAlign.center,   // 2버튼 팝업 제목 가운데 정렬
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 18.0,
+          ),
+        ),
+        content: contentWidget != null
+            ? DefaultTextStyle.merge(
+                textAlign: TextAlign.center,
+                child: contentWidget,
+              )
+            : Text(
+                content ?? '',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: DARK_GREY_COLOR,
+                  height: 1.4,
+                ),
+              ),
+        actionsAlignment: MainAxisAlignment.spaceEvenly,   // 하단 Cancel 및 Confirm 버튼 좌우 균등 배치
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(
+              cancelText,
+              style: const TextStyle(color: DARK_GREY_COLOR),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(
+              confirmText,
+              style: TextStyle(
+                color: confirmColor,
                 fontWeight: FontWeight.bold,
               ),
             ),

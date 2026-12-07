@@ -8,10 +8,11 @@ import 'package:table_calendar/table_calendar.dart';
 class HomeTopBar extends StatelessWidget {
   final DateTime selectedDate;
   final CalendarFormat calendarFormat;   // 현재 달력 보기 모드 (월간 및 주간)
-  final VoidCallback onTodayPressed;
+  final VoidCallback onTodayPressed;   // 'Today' 버튼 콜백
   final VoidCallback onFormatToggled;   // 모드 전환 버튼 콜백
-  final VoidCallback onSearchPressed;
+  final VoidCallback onSearchPressed;   // 일정 검색 버튼 콜백
   final VoidCallback onLogoutPressed;   // 로그아웃 콜백
+  final VoidCallback onDeleteAccountPressed;   // 계정 삭제 콜백
   final VoidCallback? onRefreshPressed;   // 구글 새로고침 콜백
 
   const HomeTopBar({
@@ -22,6 +23,7 @@ class HomeTopBar extends StatelessWidget {
     required this.onFormatToggled,
     required this.onSearchPressed,
     required this.onLogoutPressed,
+    required this.onDeleteAccountPressed,
     this.onRefreshPressed,
   });
 
@@ -129,15 +131,60 @@ class HomeTopBar extends StatelessWidget {
             ),
             tooltip: 'Search schedules',
           ),
-          // 로그아웃 버튼
-          IconButton(
-            onPressed: onLogoutPressed,
-            visualDensity: VisualDensity.compact,
+          // 계정 메뉴 버튼 (로그아웃 및 계정 삭제)
+          PopupMenuButton<String>(
+            color: Colors.white,
             icon: const Icon(
-              Icons.logout,
+              Icons.account_circle_outlined,
               color: DARK_GREY_COLOR,
             ),
-            tooltip: 'Log out',
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12.0),
+            ),
+            tooltip: 'Account',
+            onSelected: (value) {
+              if (value == 'logout') {
+                onLogoutPressed();
+              } else if (value == 'delete') {
+                onDeleteAccountPressed();
+              }
+            },
+            itemBuilder: (context) => [
+              const PopupMenuItem(
+                value: 'logout',
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.logout,
+                      color: DARK_GREY_COLOR,
+                      size: 18.0,
+                    ),
+                    SizedBox(width: 8.0),
+                    Text('Log out'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem(
+                value: 'delete',
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.person_remove_outlined,
+                      color: ERROR_COLOR,
+                      size: 18.0,
+                    ),
+                    SizedBox(width: 8.0),
+                    Text(
+                      'Delete account',
+                      style: TextStyle(
+                        color: ERROR_COLOR,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ],
       ),

@@ -11,6 +11,11 @@ class AuthProvider extends ChangeNotifier {
   static const _savedEmailKey = 'SAVED_EMAIL';   // 이메일 저장용 키
   static const _autoLoginKey = 'AUTO_LOGIN';   // 자동 로그인 여부용 키
 
+  // 생성자 (로그인 전이므로 초기 일정 조회 호출 제외)
+  AuthProvider({
+    required this.authRepository,
+  });
+
   String? userEmail;   // 현재 로그인된 사용자 이메일 (필요 시 화면 표시용)
 
   // 현재 로그인된 사용자가 구글 계정인지 확인
@@ -19,10 +24,25 @@ class AuthProvider extends ChangeNotifier {
           .any((info) => info.providerId == 'google.com') ??
       false;
 
-  // 생성자 (로그인 전이므로 초기 일정 조회 호출 제외)
-  AuthProvider({
-    required this.authRepository,
-  });
+  // 앱 시작 시 자동 로그인 확인
+  Future<bool> autoLogin() async {
+    final isAutoLogin = await storage.read(key: _autoLoginKey);
+    final currentUser = authRepository.currentUser;
+
+    // 자동 로그인 체크가 켜져 있고 Firebase 세션이 살아 있는 경우
+    if (isAutoLogin == 'true' && currentUser != null) {
+      userEmail = currentUser.email;
+
+      notifyListeners();   // 리슨하는 위젯들 업데이트 (HomeScreen 위젯의 build 함수 재실행)
+      return true;
+    }
+
+    // 자동 로그인을 껐던 상태라면 기존 Firebase 세션 정리
+    if (currentUser != null) {
+      await authRepository.signOut();
+    }
+    return false;
+  }
 
   // 이메일 로그인
   Future<void> login({
@@ -105,28 +125,19 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();   // 리슨하는 위젯들 업데이트 (HomeScreen 위젯의 build 함수 재실행)
   }
 
-  // 앱 시작 시 자동 로그인 확인
-  Future<bool> autoLogin() async {
-    final isAutoLogin = await storage.read(key: _autoLoginKey);
-    final currentUser = authRepository.currentUser;
-
-    // 자동 로그인 체크가 켜져 있고 Firebase 세션이 살아 있는 경우
-    if (isAutoLogin == 'true' && currentUser != null) {
-      userEmail = currentUser.email;
-
-      notifyListeners();   // 리슨하는 위젯들 업데이트 (HomeScreen 위젯의 build 함수 재실행)
-      return true;
-    }
-
-    // 자동 로그인을 껐던 상태라면 기존 Firebase 세션 정리
-    if (currentUser != null) {
-      await authRepository.signOut();
-    }
-    return false;
-  }
-
   // 저장된 이메일 호출 (AuthScreen에서 사용)
   Future<String?> getSavedEmail() async {
     return await storage.read(key: _savedEmailKey);
+  }
+
+  // 회원탈퇴 실행 및 기기 저장 정보(이메일 및 자동로그인) 초기화
+  Future<void> deleteAccount({String? password}) async {
+    await authRepository.deleteAccount(password: password);
+
+    userEmail = null;
+    await storage.delete(key: _savedEmailKey);
+    await storage.delete(key: _autoLoginKey);
+
+    notifyListeners();   // 리슨하는 위젯들 업데이트 (HomeScreen 위젯의 build 함수 재실행)
   }
 }

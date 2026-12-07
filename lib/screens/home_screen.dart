@@ -9,6 +9,7 @@ import 'package:calendar_scheduler/widgets/app_dialog.dart';
 import 'package:calendar_scheduler/widgets/app_lifecycle_observer.dart';
 import 'package:calendar_scheduler/widgets/app_snack_bar.dart';
 import 'package:calendar_scheduler/widgets/home_top_bar.dart';
+import 'package:calendar_scheduler/widgets/loading_overlay.dart';
 import 'package:calendar_scheduler/widgets/main_calendar.dart';
 import 'package:calendar_scheduler/widgets/schedule_bottom_sheet.dart';
 import 'package:calendar_scheduler/widgets/schedule_card.dart';
@@ -16,6 +17,7 @@ import 'package:calendar_scheduler/widgets/schedule_search_sheet.dart';
 import 'package:calendar_scheduler/widgets/today_banner.dart';
 import 'package:calendar_scheduler/widgets/weekly_schedule_list.dart';
 
+import 'package:firebase_auth/firebase_auth.dart' hide AuthProvider;
 import 'package:provider/provider.dart';   // Provider 호출
 import 'package:table_calendar/table_calendar.dart';
 
@@ -29,6 +31,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   CalendarFormat _calendarFormat = CalendarFormat.month;   // 기본값은 월간 달력(month), 전환 시 주간 달력(week)
+  bool _isLoading = false;   // 탈퇴 처리 중 로딩 상태 변수
 
   @override
   Widget build(BuildContext context) {
@@ -41,276 +44,284 @@ class _HomeScreenState extends State<HomeScreen> {
     final weekTotalCount = RepeatDateHelper.getWeekDays(selectedDate)
         .fold<int>(0, (sum, day) => sum + (provider.cache[day]?.length ?? 0));
 
-    return AppLifecycleObserver(
-      onResumed: () {
-        if (!isGoogleUser) return;
-        provider.refreshGoogleEventsForMonth(
-          provider.selectedDate,
-          isAuto: true,
-        );
-      },
-      child: Scaffold(
-        // 새 일정 버튼
-        floatingActionButton: FloatingActionButton(
-          backgroundColor: PRIMARY_COLOR,
-          onPressed: () {
-            // BottomSheet 열기
-            showModalBottomSheet(
-              context: context,
-              backgroundColor: Colors.transparent,
-              isDismissible: true,   // 배경을 탭 했을 때 BottomSheet 닫기
-              isScrollControlled: true,   // BottomSheet의 높이를 화면의 최대 높이로 정의하고 스크롤 가능하게 변경
-              builder: (_) => ScheduleBottomSheet(
-                selectedDate: selectedDate,   // 선택된 날짜를 전달
-              ),
+    return Stack(
+      children: [
+        AppLifecycleObserver(
+          onResumed: () {
+            if (!isGoogleUser) return;
+            provider.refreshGoogleEventsForMonth(
+              provider.selectedDate,
+              isAuto: true,
             );
           },
-          child: Icon(
-            Icons.add,
-            color: Colors.white,
-          ),
-        ),
-        // 시스템 UI 피해서 UI 구현
-        body: SafeArea(
-          // 달력과 리스트를 세로로 배치
-          child: Column(
-            children: [
-              // 상단 유틸리티 바 (Today 이동 + Month 및 Week 전환 + 일정 검색)
-              HomeTopBar(
-                selectedDate: selectedDate,
-                calendarFormat: _calendarFormat,
-                onTodayPressed: () {
-                  final today = RepeatDateHelper.normalizeDate(DateTime.now());
-                  onDaySelected(today, today, context);
-                },
-                onFormatToggled: () {
-                  setState(() {
-                    _calendarFormat = _calendarFormat == CalendarFormat.month
-                        ? CalendarFormat.week
-                        : CalendarFormat.month;
-                  });
-                },
-                onRefreshPressed: isGoogleUser
-                    ? () async {
-                        final synced = await provider
-                            .refreshGoogleEventsForMonth(selectedDate);
-                        if (!context.mounted) return;
-                        if (synced) {
-                          AppSnackBar.showSuccess(
-                            context,
-                            'Google Calendar synced!',
-                          );
-                        }
-                      }
-                    : null,
-                onSearchPressed: () {
-                  showModalBottomSheet(
-                    context: context,
-                    backgroundColor: Colors.transparent,
-                    isScrollControlled: true,
-                    builder: (_) => const ScheduleSearchSheet(),
-                  );
-                },
-                // 로그아웃 실행 후 안내 스낵바 표시 및 로그인 화면(AuthScreen)으로 복귀
-                onLogoutPressed: () async {
-                  final userEmail = context.read<AuthProvider>().userEmail;
-                  // 로그아웃 확인 다이얼로그 표시
-                  final shouldLogout = await AppDialog.showDanger(
-                    context,
-                    title: 'Log out',
-                    contentWidget: userEmail != null
-                        ? Text.rich(
-                            TextSpan(
-                              style: const TextStyle(
-                                color: DARK_GREY_COLOR,
-                                fontSize: 14.5,
-                                height: 1.5,
-                              ),
-                              children: [
-                                const TextSpan(
-                                  text: 'Are you sure you want to log out of\n',
-                                ),
-                                TextSpan(
-                                  text: userEmail,
-                                  style: const TextStyle(
-                                    color: PRIMARY_COLOR,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                const TextSpan(text: '?'),
-                              ],
-                            ),
-                          )
-                        : null,
-                    content: userEmail == null
-                        ? 'Are you sure you want to log out?'
-                        : null,
-                    confirmText: 'Log out',
-                  );
-                  // 사용자가 'Log out'을 눌렀을 때만 실제 로그아웃 진행
-                  if (shouldLogout != true || !context.mounted) return;
-
-                  // 로그아웃 실행 시 두 프로바이더 모두 정리
-                  await context.read<AuthProvider>().logout();
-                  if (!context.mounted) return;
-                  context.read<ScheduleProvider>().clearCache();
-
-                  AppSnackBar.showInfo(context, 'You have been logged out!');
-
-                  Navigator.of(context).pushAndRemoveUntil(
-                    MaterialPageRoute(builder: (_) => const AuthScreen()),
-                    (route) => false,
-                  );
-                },
+          child: Scaffold(
+            // 새 일정 버튼
+            floatingActionButton: FloatingActionButton(
+              backgroundColor: PRIMARY_COLOR,
+              onPressed: () {
+                // BottomSheet 열기
+                showModalBottomSheet(
+                  context: context,
+                  backgroundColor: Colors.transparent,
+                  isDismissible: true,   // 배경을 탭 했을 때 BottomSheet 닫기
+                  isScrollControlled: true,   // BottomSheet의 높이를 화면의 최대 높이로 정의하고 스크롤 가능하게 변경
+                  builder: (_) => ScheduleBottomSheet(
+                    selectedDate: selectedDate,   // 선택된 날짜를 전달
+                  ),
+                );
+              },
+              child: Icon(
+                Icons.add,
+                color: Colors.white,
               ),
-              // 달력 위젯 (일정이 있는 날짜에 마커 점 표시 + 월간 5줄 및 주간 1줄 전환 지원)
-              MainCalendar(
-                selectedDate: selectedDate,   // 선택된 날짜를 전달
-                calendarFormat: _calendarFormat,
-                onFormatChanged: (format) {
-                  setState(() {
-                    _calendarFormat = format;
-                  });
-                },
-                // 날짜가 선택될 때마다 실행할 함수
-                onDaySelected: (selectedDate, focusedDate) =>
-                  onDaySelected(selectedDate, focusedDate, context),
-                // 달력을 좌우로 넘겨 다른 달로 이동할 때도 해당 월 전체 일정 수신
-                onPageChanged: (focusedDay) {
-                  provider.getSchedulesForMonth(focusedDay);
-                  // 주간(Week) 모드일 때는 주를 넘기는 즉시 해당 주로 선택 날짜도 함께 이동
-                  if (_calendarFormat == CalendarFormat.week) {
-                    onDaySelected(focusedDay, focusedDay, context);
-                  }
-                },
-                // 해당 날짜 캐시에 일정이 있으면 리스트 반환 (달력에 점 표시)
-                eventLoader: (day) {
-                  final normalizedDate = RepeatDateHelper.normalizeDate(day);
-                  return provider.cache[normalizedDate] ?? [];
-                },
-              ),
-              const SizedBox(height: 8.0),
-              // 선택 날짜와 해당되는 일정을 보여주는 위젯
-              TodayBanner(
-                selectedDate: selectedDate,
-                count: isWeekMode ? weekTotalCount : schedules.length,   // 일정 개수 입력
-              ),
-              const SizedBox(height: 8.0),
-              // 남은 공간을 모두 차지해서 보여주는 일정 위젯
-              Expanded(
-                child: isWeekMode
-                    ? WeeklyScheduleList(selectedDate: selectedDate)
-                    // 화면에 보이는 값들만 렌더링하는 리스트
-                    : ListView.builder(
-                      itemCount: schedules.length,   // 리스트에 입력할 값들의 개수
-                      itemBuilder: (context, index) {
-                        final schedule = schedules[index];   // 현재 index에 해당되는 일정
-                        bool deleteAll = false;
-                        return Dismissible(
-                          key: ValueKey(schedule.id),   // 유니크한 키 값
-                          direction: DismissDirection.endToStart,   // 밀기 방향 (오른쪽에서 왼쪽)
-                          // 삭제 전 구글 일정 여부 및 반복 일정 여부 확인
-                          confirmDismiss: (DismissDirection direction) async {
-                            if (schedule.id.startsWith('google_')) {
-                              AppSnackBar.showInfo(
+            ),
+            // 시스템 UI 피해서 UI 구현
+            body: SafeArea(
+              // 달력과 리스트를 세로로 배치
+              child: Column(
+                children: [
+                  // 상단 유틸리티 바 (Today 이동 + Month 및 Week 전환 + 일정 검색)
+                  HomeTopBar(
+                    selectedDate: selectedDate,
+                    calendarFormat: _calendarFormat,
+                    onTodayPressed: () {
+                      final today = RepeatDateHelper.normalizeDate(DateTime.now());
+                      onDaySelected(today, today, context);
+                    },
+                    onFormatToggled: () {
+                      setState(() {
+                        _calendarFormat = _calendarFormat == CalendarFormat.month
+                            ? CalendarFormat.week
+                            : CalendarFormat.month;
+                      });
+                    },
+                    onRefreshPressed: isGoogleUser
+                        ? () async {
+                            final synced = await provider
+                                .refreshGoogleEventsForMonth(selectedDate);
+                            if (!context.mounted) return;
+                            if (synced) {
+                              AppSnackBar.showSuccess(
                                 context,
-                                'Google Calendar events are read-only!',
-                              );
-                              return false;   // 카드가 삭제되지 않고 원래 자리로 복귀
-                            }
-                            if (!provider.hasMatchingSchedules(schedule)) {
-                              deleteAll = false;
-                              return true;
-                            }
-
-                            final result = await AppDialog.showThreeOptions<String>(
-                              context,
-                              title: 'Delete Schedule',
-                              content: 'This looks like a recurring schedule!\n'
-                                  'How would you like to delete it?',
-                              firstOptionText: 'This only',
-                              firstOptionValue: 'Single',
-                              secondOptionText: 'All recurring',
-                              secondOptionValue: 'All',
-                            );
-                            if (result == null) return false;
-
-                            deleteAll = (result == 'All');
-                            return true;
-                          },
-                          // 밀었을 때 실행할 함수
-                          onDismissed: (DismissDirection direction) {
-                            if (deleteAll) {
-                              provider.deleteMatchingSchedules(schedule);
-                            } else {
-                              provider.deleteSchedule(
-                                id: schedule.id,
-                                date: selectedDate,
+                                'Google Calendar synced!',
                               );
                             }
-                          },
-                          // 밀었을 때 뒤편에 보이는 빨간색 삭제 배경
-                          background: Padding(
-                            padding: const EdgeInsets.only(
-                              bottom: 8.0,
-                              left: 8.0,
-                              right: 8.0,
-                            ),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFFF3B30),   // iOS 표준 시스템 레드
-                                borderRadius: BorderRadius.circular(8.0),
-                              ),
-                              alignment: Alignment.centerRight,
-                              padding: const EdgeInsets.only(right: 20.0),
-                              child: const Icon(
-                                Icons.delete,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                          // 카드를 탭하면 올라오는 수정 시트
-                          child: Padding(
-                            padding: const EdgeInsets.only(
-                              bottom: 8.0,
-                              left: 8.0,
-                              right: 8.0,
-                            ),
-                            child: GestureDetector(
-                              onTap: () {
+                          }
+                        : null,
+                    onSearchPressed: () {
+                      showModalBottomSheet(
+                        context: context,
+                        backgroundColor: Colors.transparent,
+                        isScrollControlled: true,
+                        builder: (_) => const ScheduleSearchSheet(),
+                      );
+                    },
+                    // 로그아웃 실행 후 안내 스낵바 표시 및 로그인 화면(AuthScreen)으로 복귀
+                    onLogoutPressed: () async {
+                      final userEmail = context.read<AuthProvider>().userEmail;
+                      // 로그아웃 확인 다이얼로그 표시
+                      final shouldLogout = await AppDialog.showDanger(
+                        context,
+                        title: 'Log out',
+                        contentWidget: userEmail != null
+                            ? Text.rich(
+                                TextSpan(
+                                  style: const TextStyle(
+                                    color: DARK_GREY_COLOR,
+                                    fontSize: 14.5,
+                                    height: 1.5,
+                                  ),
+                                  children: [
+                                    const TextSpan(
+                                      text: 'Are you sure you want to log out of\n',
+                                    ),
+                                    TextSpan(
+                                      text: userEmail,
+                                      style: const TextStyle(
+                                        color: PRIMARY_COLOR,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    const TextSpan(text: '?'),
+                                  ],
+                                ),
+                              )
+                            : null,
+                        content: userEmail == null
+                            ? 'Are you sure you want to log out?'
+                            : null,
+                        confirmText: 'Log out',
+                      );
+                      // 사용자가 'Log out'을 눌렀을 때만 실제 로그아웃 진행
+                      if (shouldLogout != true || !context.mounted) return;
+
+                      // 로그아웃 실행 시 두 프로바이더 모두 정리
+                      await context.read<AuthProvider>().logout();
+                      if (!context.mounted) return;
+                      context.read<ScheduleProvider>().clearCache();
+
+                      AppSnackBar.showInfo(context, 'You have been logged out!');
+
+                      Navigator.of(context).pushAndRemoveUntil(
+                        MaterialPageRoute(builder: (_) => const AuthScreen()),
+                        (route) => false,
+                      );
+                    },
+                    onDeleteAccountPressed: _onDeleteAccountPressed,
+                  ),
+                  // 달력 위젯 (일정이 있는 날짜에 마커 점 표시 + 월간 5줄 및 주간 1줄 전환 지원)
+                  MainCalendar(
+                    selectedDate: selectedDate,   // 선택된 날짜를 전달
+                    calendarFormat: _calendarFormat,
+                    onFormatChanged: (format) {
+                      setState(() {
+                        _calendarFormat = format;
+                      });
+                    },
+                    // 날짜가 선택될 때마다 실행할 함수
+                    onDaySelected: (selectedDate, focusedDate) =>
+                      onDaySelected(selectedDate, focusedDate, context),
+                    // 달력을 좌우로 넘겨 다른 달로 이동할 때도 해당 월 전체 일정 수신
+                    onPageChanged: (focusedDay) {
+                      provider.getSchedulesForMonth(focusedDay);
+                      // 주간(Week) 모드일 때는 주를 넘기는 즉시 해당 주로 선택 날짜도 함께 이동
+                      if (_calendarFormat == CalendarFormat.week) {
+                        onDaySelected(focusedDay, focusedDay, context);
+                      }
+                    },
+                    // 해당 날짜 캐시에 일정이 있으면 리스트 반환 (달력에 점 표시)
+                    eventLoader: (day) {
+                      final normalizedDate = RepeatDateHelper.normalizeDate(day);
+                      return provider.cache[normalizedDate] ?? [];
+                    },
+                  ),
+                  const SizedBox(height: 8.0),
+                  // 선택 날짜와 해당되는 일정을 보여주는 위젯
+                  TodayBanner(
+                    selectedDate: selectedDate,
+                    count: isWeekMode ? weekTotalCount : schedules.length,   // 일정 개수 입력
+                  ),
+                  const SizedBox(height: 8.0),
+                  // 남은 공간을 모두 차지해서 보여주는 일정 위젯
+                  Expanded(
+                    child: isWeekMode
+                        ? WeeklyScheduleList(selectedDate: selectedDate)
+                        // 화면에 보이는 값들만 렌더링하는 리스트
+                        : ListView.builder(
+                          itemCount: schedules.length,   // 리스트에 입력할 값들의 개수
+                          itemBuilder: (context, index) {
+                            final schedule = schedules[index];   // 현재 index에 해당되는 일정
+                            bool deleteAll = false;
+                            return Dismissible(
+                              key: ValueKey(schedule.id),   // 유니크한 키 값
+                              direction: DismissDirection.endToStart,   // 밀기 방향 (오른쪽에서 왼쪽)
+                              // 삭제 전 구글 일정 여부 및 반복 일정 여부 확인
+                              confirmDismiss: (DismissDirection direction) async {
                                 if (schedule.id.startsWith('google_')) {
                                   AppSnackBar.showInfo(
                                     context,
                                     'Google Calendar events are read-only!',
                                   );
-                                  return;
+                                  return false;   // 카드가 삭제되지 않고 원래 자리로 복귀
                                 }
-                                showModalBottomSheet(
-                                  context: context,
-                                  backgroundColor: Colors.transparent,
-                                  isDismissible: true,
-                                  isScrollControlled: true,
-                                  builder: (_) => ScheduleBottomSheet(
-                                    selectedDate: selectedDate,
-                                    existingSchedule: schedule,   // 탭한 일정 전달
-                                  ),
+                                if (!provider.hasMatchingSchedules(schedule)) {
+                                  deleteAll = false;
+                                  return true;
+                                }
+
+                                final result = await AppDialog.showThreeOptions<String>(
+                                  context,
+                                  title: 'Delete Schedule',
+                                  content: 'This looks like a recurring schedule!\n'
+                                      'How would you like to delete it?',
+                                  firstOptionText: 'This only',
+                                  firstOptionValue: 'Single',
+                                  secondOptionText: 'All recurring',
+                                  secondOptionValue: 'All',
                                 );
+                                if (result == null) return false;
+
+                                deleteAll = (result == 'All');
+                                return true;
                               },
-                              child: ScheduleCard(
-                                startTime: schedule.startTime,
-                                endTime: schedule.endTime,
-                                content: schedule.content,
+                              // 밀었을 때 실행할 함수
+                              onDismissed: (DismissDirection direction) {
+                                if (deleteAll) {
+                                  provider.deleteMatchingSchedules(schedule);
+                                } else {
+                                  provider.deleteSchedule(
+                                    id: schedule.id,
+                                    date: selectedDate,
+                                  );
+                                }
+                              },
+                              // 밀었을 때 뒤편에 보이는 빨간색 삭제 배경
+                              background: Padding(
+                                padding: const EdgeInsets.only(
+                                  bottom: 8.0,
+                                  left: 8.0,
+                                  right: 8.0,
+                                ),
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFFF3B30),   // iOS 표준 시스템 레드
+                                    borderRadius: BorderRadius.circular(8.0),
+                                  ),
+                                  alignment: Alignment.centerRight,
+                                  padding: const EdgeInsets.only(right: 20.0),
+                                  child: const Icon(
+                                    Icons.delete,
+                                    color: Colors.white,
+                                  ),
+                                ),
                               ),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
+                              // 카드를 탭하면 올라오는 수정 시트
+                              child: Padding(
+                                padding: const EdgeInsets.only(
+                                  bottom: 8.0,
+                                  left: 8.0,
+                                  right: 8.0,
+                                ),
+                                child: GestureDetector(
+                                  onTap: () {
+                                    if (schedule.id.startsWith('google_')) {
+                                      AppSnackBar.showInfo(
+                                        context,
+                                        'Google Calendar events are read-only!',
+                                      );
+                                      return;
+                                    }
+                                    showModalBottomSheet(
+                                      context: context,
+                                      backgroundColor: Colors.transparent,
+                                      isDismissible: true,
+                                      isScrollControlled: true,
+                                      builder: (_) => ScheduleBottomSheet(
+                                        selectedDate: selectedDate,
+                                        existingSchedule: schedule,   // 탭한 일정 전달
+                                      ),
+                                    );
+                                  },
+                                  child: ScheduleCard(
+                                    startTime: schedule.startTime,
+                                    endTime: schedule.endTime,
+                                    content: schedule.content,
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
-      ),
+        // 탈퇴 진행 중일 때 전체 화면 터치 차단 + 중앙 로딩 스피너
+        if (_isLoading)
+          const LoadingOverlay(),
+      ],
     );
   }
 
@@ -320,5 +331,56 @@ class _HomeScreenState extends State<HomeScreen> {
 
     provider.changeSelectedDate(date: selectedDate);
     provider.getSchedules(date: selectedDate);
+  }
+
+  // 계정 삭제 버튼을 누를 때 실행할 함수
+  Future<void> _onDeleteAccountPressed() async {
+    final authProvider = context.read<AuthProvider>();
+    final scheduleProvider = context.read<ScheduleProvider>();
+
+    // 탈퇴 최종 확인 경고 팝업
+    final confirmed = await AppDialog.showDanger(
+      context,
+      title: 'Delete Account',
+      content: 'All your schedules will be permanently deleted!\n'
+          'Are you sure you want to delete your account?',
+      confirmText: 'Delete',
+    );
+    if (confirmed != true || !mounted) return;
+
+    // 이메일 가입자라면 본인 확인용 비밀번호 입력받음
+    String? password;
+    if (!authProvider.isGoogleUser) {
+      password = await AppDialog.showPasswordInput(context);
+      if (password == null || password.isEmpty || !mounted) return;
+    }
+
+    setState(() => _isLoading = true);
+
+    try {
+      // Firestore 일정 먼저 삭제 후 계정 삭제 진행
+      await scheduleProvider.deleteAllUserData();
+      await authProvider.deleteAccount(password: password);
+
+      if (!mounted) return;
+      AppSnackBar.showInfo(context, 'Your account has been deleted!');
+
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => const AuthScreen()),
+        (route) => false,
+      );
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+      if (e.code == 'canceled') return;
+      final msg = e.code == 'wrong-password' || e.code == 'invalid-credential'
+          ? 'Incorrect password!'
+          : 'Failed to delete account! (${e.code})';
+      AppSnackBar.showError(context, msg);
+    } catch (e) {
+      if (!mounted) return;
+      AppSnackBar.showError(context, 'Failed to delete account!');
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 }

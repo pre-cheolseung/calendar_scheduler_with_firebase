@@ -27,16 +27,6 @@ class ScheduleProvider extends ChangeNotifier {
     required this.googleCalendarRepository,
   }) : super();
 
-  // 로그아웃 시 일정 캐시 및 선택 날짜 초기화
-  void clearCache() {
-    cache.clear();
-    _loadedMonths.clear();
-    _deletingIds.clear();
-    selectedDate = RepeatDateHelper.normalizeDate(DateTime.now());
-
-    notifyListeners();
-  }
-
   // 오늘 일정만 최우선으로 즉시 로딩
   Future<void> initTodaySchedule() async {
     selectedDate = RepeatDateHelper.normalizeDate(DateTime.now());   // 로그인 시점의 오늘 날짜로 확정
@@ -427,24 +417,6 @@ class ScheduleProvider extends ChangeNotifier {
     notifyListeners();   // 리슨하는 위젯들 업데이트 (HomeScreen 위젯의 build 함수 재실행)
   }
 
-  // 반복 일정 존재 여부 확인 (캐시에 시간과 내용이 동일한 다른 일정이 2개 이상 있는지 확인)
-  bool hasMatchingSchedules(ScheduleModel target) {
-    int matchCount = 0;
-
-    for (final schedules in cache.values) {
-      for (final item in schedules) {
-        if (item.startTime == target.startTime &&
-            item.endTime == target.endTime &&
-            item.content == target.content) {
-          matchCount++;
-          if (matchCount >= 2) return true;
-        }
-      }
-    }
-
-    return false;
-  }
-
   // 캐시에 있는 동일한 시간 및 내용의 반복 일정을 모두 삭제
   Future<void> deleteMatchingSchedules(ScheduleModel target) async {
     final List<ScheduleModel> targetsToDelete = [];
@@ -506,6 +478,12 @@ class ScheduleProvider extends ChangeNotifier {
     notifyListeners();   // 리슨하는 위젯들 업데이트 (HomeScreen 위젯의 build 함수 재실행)
   }
 
+  // 회원탈퇴 시 서버 데이터 + 로컬 캐시 모두 초기화
+  Future<void> deleteAllUserData() async {
+    await scheduleRepository.deleteAllSchedules();
+    clearCache();
+  }
+
   // 현재 선택된 날짜를 매개변수로 입력받은 날짜로 변경하는 함수
   void changeSelectedDate({
     required DateTime date,
@@ -539,5 +517,33 @@ class ScheduleProvider extends ChangeNotifier {
     });
 
     return results;
+  }
+
+  // 반복 일정 존재 여부 확인 (캐시에 시간과 내용이 동일한 다른 일정이 2개 이상 있는지 확인)
+  bool hasMatchingSchedules(ScheduleModel target) {
+    int matchCount = 0;
+
+    for (final schedules in cache.values) {
+      for (final item in schedules) {
+        if (item.startTime == target.startTime &&
+            item.endTime == target.endTime &&
+            item.content == target.content) {
+          matchCount++;
+          if (matchCount >= 2) return true;
+        }
+      }
+    }
+
+    return false;
+  }
+
+  // 로그아웃 시 일정 캐시 및 선택 날짜 초기화
+  void clearCache() {
+    cache.clear();
+    _loadedMonths.clear();
+    _deletingIds.clear();
+    selectedDate = RepeatDateHelper.normalizeDate(DateTime.now());
+
+    notifyListeners();   // 리슨하는 위젯들 업데이트 (HomeScreen 위젯의 build 함수 재실행)
   }
 }

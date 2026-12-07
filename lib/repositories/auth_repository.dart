@@ -6,8 +6,7 @@ class AuthRepository {
 
   // 주소가 잘리지 않도록 정확한 구글 캘린더 읽기 전용 스코프 생성
   static const List<String> _calendarScopes = <String>[
-    'https://www.googleapis.com',
-    // 'https://www.googleapis.com/auth/calendar.readonly',
+    'https://www.googleapis.com/auth/calendar.readonly',
   ];
 
   // serverClientId는 생략 (android/app/google-services.json의 설정을 자동 인식)
@@ -51,11 +50,9 @@ class AuthRepository {
       await _googleSignIn.disconnect();
     } catch (_) {}
 
-    // // GoogleSignIn(scopes: _calendarScopes)가 계정 선택 + 캘린더 권한 팝업을 함께 요청
+    // GoogleSignIn(scopes: _calendarScopes)가 계정 선택 + 캘린더 권한 팝업을 함께 요청
     final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
     if (googleUser == null) return null;
-
-    // await _googleSignIn.requestScopes(_calendarScopes);   // 캘린더 읽기 권한이 아직 승인되지 않았다면 권한 승인 팝업 생성
 
     final GoogleSignInAuthentication googleAuth =
         await googleUser.authentication;
@@ -95,5 +92,43 @@ class AuthRepository {
     if (await _googleSignIn.isSignedIn()) {
       await _googleSignIn.signOut();
     }
+  }
+
+  // 회원탈퇴 (재인증 -> 구글 연결 해제 -> Firebase 계정 영구 삭제)
+  Future<void> deleteAccount({String? password}) async {
+    final user = _firebaseAuth.currentUser;
+    if (user == null) return;
+
+    final isGoogleUser =
+        user.providerData.any((info) => info.providerId == 'google.com');
+
+    if (isGoogleUser) {
+      // 구글 계정 재인증
+      final googleUser = await _googleSignIn.signIn();
+      if (googleUser == null) {
+        throw FirebaseAuthException(code: 'canceled');
+      }
+      final googleAuth = await googleUser.authentication;
+      final credential = GoogleAuthProvider.credential(
+        accessToken: googleAuth.accessToken,
+        idToken: googleAuth.idToken,
+      );
+      await user.reauthenticateWithCredential(credential);
+
+      // 구글 계정에 등록된 앱 권한 연결 완전 해제
+      try {
+        await _googleSignIn.disconnect();
+      } catch (_) {}
+    } else if (password != null && user.email != null) {
+      // 이메일 계정 재인증
+      final credential = EmailAuthProvider.credential(
+        email: user.email!,
+        password: password,
+      );
+      await user.reauthenticateWithCredential(credential);
+    }
+
+    // Firebase 계정 삭제
+    await user.delete();
   }
 }
