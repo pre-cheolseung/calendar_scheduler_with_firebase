@@ -31,7 +31,7 @@ class LoginTextField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return TextFormField(
-      cursorColor: SECONDARY_COLOR,
+      cursorColor: secondaryColor,
       onChanged: onChanged,
       onSaved: onSaved,   // 텍스트 필드 값을 저장할 때 실행하는 함수
       validator: validator,   // 텍스트 필드 값을 검증할 때 실행하는 함수
@@ -43,12 +43,12 @@ class LoginTextField extends StatelessWidget {
       decoration: InputDecoration(
         hintText: hintText,   // 텍스트 필드에 아무것도 입력하지 않았을 때 보여주는 힌트 문자
         filled: true,   // 배경색 채우기 활성화
-        fillColor: TEXT_FIELD_FILL_COLOR,
+        fillColor: textFieldFillColor,
         // 조건 충족 시 우측 끝에 웜 퍼플 체크 아이콘 표시
         suffixIcon: isValid
             ? const Icon(
                 Icons.check_circle_rounded,
-                color: PRIMARY_COLOR,
+                color: primaryColor,
                 size: 20.0,
               )
             : null,
@@ -56,28 +56,28 @@ class LoginTextField extends StatelessWidget {
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12.0),
           borderSide: BorderSide(
-            color: TEXT_FIELD_FILL_COLOR,
+            color: textFieldFillColor,
           ),
         ),
         // 포커스된 상태의 보더
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12.0),
           borderSide: BorderSide(
-            color: SECONDARY_COLOR,
+            color: secondaryColor,
           ),
         ),
         // 에러 상태의 보더
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12.0),
           borderSide: BorderSide(
-            color: ERROR_COLOR,
+            color: errorColor,
           ),
         ),
         // 포커스된 상태에서 에러가 났을 때 보더
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12.0),
           borderSide: BorderSide(
-            color: ERROR_COLOR,
+            color: errorColor,
           ),
         ),
       ),

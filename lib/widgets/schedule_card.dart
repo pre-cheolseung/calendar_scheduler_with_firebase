@@ -20,7 +20,7 @@ class ScheduleCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         border: Border.all(
-          color: PRIMARY_COLOR,
+          color: primaryColor,
           width: 1.0,
         ),
         borderRadius: BorderRadius.circular(8.0),
@@ -63,7 +63,7 @@ class _Time extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textStyle = TextStyle(
-      color: PRIMARY_COLOR,
+      color: primaryColor,
       fontSize: 16.0,
       fontWeight: FontWeight.w600,
     );

@@ -64,7 +64,7 @@ class WeeklyScheduleList extends StatelessWidget {
                     width: 6.0,
                     height: 6.0,
                     decoration: BoxDecoration(
-                      color: isSelectedDay ? PRIMARY_COLOR : Colors.grey.shade400,
+                      color: isSelectedDay ? primaryColor : Colors.grey.shade400,
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -72,7 +72,7 @@ class WeeklyScheduleList extends StatelessWidget {
                   Text(
                     DateFormat('MM. dd (E)', 'en_US').format(day),
                     style: TextStyle(
-                      color: isSelectedDay ? PRIMARY_COLOR : DARK_GREY_COLOR,
+                      color: isSelectedDay ? primaryColor : subTextColor,
                       fontSize: 13.0,
                       fontWeight: FontWeight.w700,
                     ),

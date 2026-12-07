@@ -88,10 +88,10 @@ class _AuthScreenState extends State<AuthScreen> {
                           ),
                           const SizedBox(height: 12.0),
                           const Text(
-                            'Welcome back!',
+                            'Welcome!',
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              color: DARK_GREY_COLOR,
+                              color: subTextColor,
                               fontSize: 15.0,
                               fontWeight: FontWeight.w600,
                             ),
@@ -163,7 +163,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           ElevatedButton(
                             onPressed: () => _onLoginPressed(scheduleProvider),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: SECONDARY_COLOR,
+                              backgroundColor: secondaryColor,
                               foregroundColor: Colors.white,
                               elevation: 0,
                               padding: const EdgeInsets.symmetric(vertical: 15.0),
@@ -189,7 +189,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                 child: Text(
                                   'OR',
                                   style: TextStyle(
-                                    color: DARK_GREY_COLOR,
+                                    color: subTextColor,
                                     fontSize: 12.0,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -256,7 +256,7 @@ class _AuthScreenState extends State<AuthScreen> {
                               const Text(
                                 "Don't have an account?",
                                 style: TextStyle(
-                                  color: DARK_GREY_COLOR,
+                                  color: subTextColor,
                                   fontSize: 14.0,
                                 ),
                               ),
@@ -267,7 +267,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                   );
                                 },
                                 style: TextButton.styleFrom(
-                                  foregroundColor: PRIMARY_COLOR,
+                                  foregroundColor: primaryColor,
                                   padding:
                                       const EdgeInsets.symmetric(horizontal: 6.0),
                                   minimumSize: Size.zero,
@@ -279,7 +279,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                     fontSize: 14.0,
                                     fontWeight: FontWeight.w700,
                                     decoration: TextDecoration.underline,
-                                    decorationColor: PRIMARY_COLOR,
+                                    decorationColor: primaryColor,
                                   ),
                                 ),
                               ),
@@ -433,7 +433,7 @@ class _CheckOption extends StatelessWidget {
             height: 24.0,
             child: Checkbox(
               value: value,
-              activeColor: SECONDARY_COLOR,
+              activeColor: secondaryColor,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(4.0),
               ),
@@ -444,7 +444,7 @@ class _CheckOption extends StatelessWidget {
           Text(
             label,
             style: const TextStyle(
-              color: DARK_GREY_COLOR,
+              color: subTextColor,
               fontSize: 13.5,
               fontWeight: FontWeight.w500,
             ),

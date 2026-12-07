@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+// 다른 앱이나 홈 화면으로 나갔다가 다시 우리 앱으로 돌아오는 순간을 감지해 원하는 동작을 실행해 주는 감시자 위젯
 class AppLifecycleObserver extends StatefulWidget {
   final Widget child;
   final VoidCallback onResumed;

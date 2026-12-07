@@ -50,21 +50,21 @@ class HomeTopBar extends StatelessWidget {
                   vertical: 6.0,
                 ),
                 decoration: BoxDecoration(
-                  color: PRIMARY_COLOR.withValues(alpha: 0.12),
+                  color: primaryColor.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(20.0),
                 ),
                 child: const Row(
                   children: [
                     Icon(
                       Icons.today,
-                      color: PRIMARY_COLOR,
+                      color: primaryColor,
                       size: 15.0,
                     ),
                     SizedBox(width: 4.0),
                     Text(
                       'Today',
                       style: TextStyle(
-                        color: PRIMARY_COLOR,
+                        color: primaryColor,
                         fontSize: 13.0,
                         fontWeight: FontWeight.w700,
                       ),
@@ -93,7 +93,7 @@ class HomeTopBar extends StatelessWidget {
                   Icon(
                     isWeekMode ? Icons.calendar_view_month : Icons.calendar_view_week,
                     size: 15.0,
-                    color: PRIMARY_COLOR,
+                    color: primaryColor,
                   ),
                   const SizedBox(width: 4.0),
                   Text(
@@ -117,7 +117,7 @@ class HomeTopBar extends StatelessWidget {
               tooltip: 'Sync Google Calendar',
               icon: const Icon(
                 Icons.sync_rounded,
-                color: PRIMARY_COLOR,
+                color: primaryColor,
                 size: 22.0,
               ),
             ),
@@ -127,7 +127,7 @@ class HomeTopBar extends StatelessWidget {
             visualDensity: VisualDensity.compact,
             icon: const Icon(
               Icons.search,
-              color: Colors.black87
+              color: subTextColor,
             ),
             tooltip: 'Search schedules',
           ),
@@ -136,10 +136,12 @@ class HomeTopBar extends StatelessWidget {
             color: Colors.white,
             icon: const Icon(
               Icons.account_circle_outlined,
-              color: DARK_GREY_COLOR,
+              color: subTextColor,
+              size: 22.0,
             ),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12.0),
+              side: BorderSide(color: Colors.grey.shade200),
             ),
             tooltip: 'Account',
             onSelected: (value) {
@@ -156,7 +158,7 @@ class HomeTopBar extends StatelessWidget {
                   children: [
                     Icon(
                       Icons.logout,
-                      color: DARK_GREY_COLOR,
+                      color: subTextColor,
                       size: 18.0,
                     ),
                     SizedBox(width: 8.0),
@@ -164,20 +166,21 @@ class HomeTopBar extends StatelessWidget {
                   ],
                 ),
               ),
+              const PopupMenuDivider(height: 1),
               const PopupMenuItem(
                 value: 'delete',
                 child: Row(
                   children: [
                     Icon(
                       Icons.person_remove_outlined,
-                      color: ERROR_COLOR,
+                      color: errorColor,
                       size: 18.0,
                     ),
                     SizedBox(width: 8.0),
                     Text(
                       'Delete account',
                       style: TextStyle(
-                        color: ERROR_COLOR,
+                        color: errorColor,
                         fontWeight: FontWeight.w600,
                       ),
                     ),

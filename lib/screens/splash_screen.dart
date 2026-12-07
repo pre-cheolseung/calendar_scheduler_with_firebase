@@ -59,7 +59,7 @@ class _SplashScreenState extends State<SplashScreen> {
             ),
             const SizedBox(height: 32.0),
             const CircularProgressIndicator(
-              color: PRIMARY_COLOR,
+              color: primaryColor,
             ),
           ],
         ),

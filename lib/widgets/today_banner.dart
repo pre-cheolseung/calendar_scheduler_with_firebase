@@ -23,7 +23,7 @@ class TodayBanner extends StatelessWidget {
     );
 
     return Container(
-      color: PRIMARY_COLOR,
+      color: primaryColor,
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: 16.0,

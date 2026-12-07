@@ -23,7 +23,7 @@ class CustomTimePicker extends StatelessWidget {
         Text(
           label,
           style: const TextStyle(
-            color: PRIMARY_COLOR,
+            color: primaryColor,
             fontSize: 13.0,
             fontWeight: FontWeight.w700,
           ),
@@ -58,7 +58,7 @@ class CustomTimePicker extends StatelessWidget {
                 ),
                 const Icon(
                   Icons.access_time,
-                  color: PRIMARY_COLOR,
+                  color: primaryColor,
                   size: 18.0,
                 ),
               ],
@@ -115,7 +115,7 @@ class CustomTimePicker extends StatelessWidget {
                       child: const Text(
                         'Done',
                         style: TextStyle(
-                          color: PRIMARY_COLOR,
+                          color: primaryColor,
                           fontWeight: FontWeight.bold,
                         ),
                       ),

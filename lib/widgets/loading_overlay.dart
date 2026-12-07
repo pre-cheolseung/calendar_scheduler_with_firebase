@@ -28,7 +28,7 @@ class LoadingOverlay extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const CircularProgressIndicator(
-                    color: PRIMARY_COLOR,
+                    color: primaryColor,
                   ),
                   // message가 null이 아닐 때만 간격과 텍스트 표시
                   if (message != null) ...[

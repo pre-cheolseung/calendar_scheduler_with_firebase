@@ -99,7 +99,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         'Create a new account!',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: DARK_GREY_COLOR,
+                          color: subTextColor,
                           fontSize: 15.0,
                           fontWeight: FontWeight.w600,
                         ),
@@ -191,7 +191,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       ElevatedButton(
                         onPressed: () => _onSignUpPressed(provider),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: SECONDARY_COLOR,
+                          backgroundColor: secondaryColor,
                           foregroundColor: Colors.white,
                           elevation: 0,
                           padding: const EdgeInsets.symmetric(vertical: 15.0),
@@ -215,14 +215,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           const Text(
                             'Already have an account?',
                             style: TextStyle(
-                              color: DARK_GREY_COLOR,
+                              color: subTextColor,
                               fontSize: 14.0,
                             ),
                           ),
                           TextButton(
                             onPressed: () => Navigator.of(context).pop(),
                             style: TextButton.styleFrom(
-                              foregroundColor: PRIMARY_COLOR,
+                              foregroundColor: primaryColor,
                               padding:
                                   const EdgeInsets.symmetric(horizontal: 6.0),
                               minimumSize: Size.zero,
@@ -234,7 +234,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                 fontSize: 14.0,
                                 fontWeight: FontWeight.w700,
                                 decoration: TextDecoration.underline,
-                                decorationColor: PRIMARY_COLOR,
+                                decorationColor: primaryColor,
                               ),
                             ),
                           ),

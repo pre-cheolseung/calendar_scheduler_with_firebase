@@ -30,7 +30,7 @@ class RepeatSelector extends StatelessWidget {
         const Text(
           'Repeat',
           style: TextStyle(
-            color: PRIMARY_COLOR,
+            color: primaryColor,
             fontSize: 13.0,
             fontWeight: FontWeight.w700,
           ),
@@ -47,10 +47,10 @@ class RepeatSelector extends StatelessWidget {
                 child: ChoiceChip(
                   label: Text(type.label),
                   selected: isSelected,
-                  selectedColor: PRIMARY_COLOR,
+                  selectedColor: primaryColor,
                   backgroundColor: const Color(0xFFF5F6F8),
                   side: BorderSide(
-                    color: isSelected ? PRIMARY_COLOR : Colors.grey.shade200,
+                    color: isSelected ? primaryColor : Colors.grey.shade200,
                   ),
                   labelStyle: TextStyle(
                     color: isSelected ? Colors.white : Colors.black87,
@@ -97,7 +97,7 @@ class RepeatSelector extends StatelessWidget {
                       Text(
                         DateFormat('yyyy-MM-dd').format(repeatEndDate),
                         style: const TextStyle(
-                          color: PRIMARY_COLOR,
+                          color: primaryColor,
                           fontSize: 15.0,
                           fontWeight: FontWeight.bold,
                         ),
@@ -105,7 +105,7 @@ class RepeatSelector extends StatelessWidget {
                       const SizedBox(width: 6.0),
                       const Icon(
                         Icons.calendar_today,
-                        color: PRIMARY_COLOR,
+                        color: primaryColor,
                         size: 16.0,
                       ),
                     ],

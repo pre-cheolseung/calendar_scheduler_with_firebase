@@ -19,7 +19,7 @@ class AppDialog {
       contentWidget: contentWidget,
       cancelText: cancelText,
       confirmText: confirmText,
-      confirmColor: PRIMARY_COLOR,
+      confirmColor: primaryColor,
     );
   }
 
@@ -39,7 +39,7 @@ class AppDialog {
       contentWidget: contentWidget,
       cancelText: cancelText,
       confirmText: confirmText,
-      confirmColor: ERROR_COLOR,
+      confirmColor: errorColor,
     );
   }
 
@@ -90,7 +90,7 @@ class AppDialog {
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10.0),
               borderSide: const BorderSide(
-                color: PRIMARY_COLOR,
+                color: primaryColor,
                 width: 1.5,
               ),
             ),
@@ -102,7 +102,7 @@ class AppDialog {
             onPressed: () => Navigator.of(ctx).pop(null),
             child: Text(
               cancelText,
-              style: const TextStyle(color: DARK_GREY_COLOR),
+              style: const TextStyle(color: subTextColor),
             ),
           ),
           TextButton(
@@ -110,7 +110,7 @@ class AppDialog {
             child: Text(
               confirmText,
               style: const TextStyle(
-                color: ERROR_COLOR,
+                color: errorColor,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -131,7 +131,7 @@ class AppDialog {
     required T firstOptionValue,
     required String secondOptionText,
     required T secondOptionValue,
-    Color secondOptionColor = ERROR_COLOR,
+    Color secondOptionColor = errorColor,
   }) {
     return showDialog<T>(
       context: context,
@@ -156,7 +156,7 @@ class AppDialog {
                 content ?? '',
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  color: DARK_GREY_COLOR,
+                  color: subTextColor,
                   height: 1.4,
                 ),
               ),
@@ -165,7 +165,7 @@ class AppDialog {
             onPressed: () => Navigator.of(ctx).pop(null),
             child: Text(
               cancelText,
-              style: const TextStyle(color: DARK_GREY_COLOR),
+              style: const TextStyle(color: subTextColor),
             ),
           ),
           TextButton(
@@ -173,7 +173,7 @@ class AppDialog {
             child: Text(
               firstOptionText,
               style: const TextStyle(
-                color: PRIMARY_COLOR,
+                color: primaryColor,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -227,7 +227,7 @@ class AppDialog {
                 content ?? '',
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  color: DARK_GREY_COLOR,
+                  color: subTextColor,
                   height: 1.4,
                 ),
               ),
@@ -237,7 +237,7 @@ class AppDialog {
             onPressed: () => Navigator.of(ctx).pop(false),
             child: Text(
               cancelText,
-              style: const TextStyle(color: DARK_GREY_COLOR),
+              style: const TextStyle(color: subTextColor),
             ),
           ),
           TextButton(

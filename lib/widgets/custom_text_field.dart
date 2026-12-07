@@ -36,7 +36,7 @@ class CustomTextField extends StatelessWidget {
         Text(
           label,
           style: TextStyle(
-            color: PRIMARY_COLOR,
+            color: primaryColor,
             fontSize: 13.0,
             fontWeight: FontWeight.w700,
           ),
@@ -48,7 +48,7 @@ class CustomTextField extends StatelessWidget {
             onSaved: onSaved,   // 폼 저장 시 실행할 함수
             validator: validator,   // 폼 검증 시 실행할 함수
             initialValue: initialValue,
-            cursorColor: PRIMARY_COLOR,   // 커서도 메인 컬러로 통일
+            cursorColor: primaryColor,   // 커서도 메인 컬러로 통일
             expands: !isTime,
             // Content(여러 줄)일 때 글자가 상단부터 시작하도록 정렬
             textAlignVertical: isTime ? TextAlignVertical.center : TextAlignVertical.top,
@@ -87,7 +87,7 @@ class CustomTextField extends StatelessWidget {
               enabledBorder: baseBorder,
               focusedBorder: baseBorder.copyWith(
                 borderSide: BorderSide(
-                  color: PRIMARY_COLOR,   // 터치(포커스) 시 메인 컬러 테두리 강조
+                  color: primaryColor,   // 터치(포커스) 시 메인 컬러 테두리 강조
                   width: 1.5,
                 ),
               ),

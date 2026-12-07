@@ -186,7 +186,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                           ? null
                                           : () => onSavePressed(scaffoldContext),
                                       style: ElevatedButton.styleFrom(
-                                        backgroundColor: PRIMARY_COLOR,   // 버튼 배경색
+                                        backgroundColor: primaryColor,   // 버튼 배경색
                                         foregroundColor: Colors.white,   // 버튼 글자색
                                         elevation: 0,   // 그림자를 빼서 플랫하고 모던한 느낌
                                         shape: RoundedRectangleBorder(

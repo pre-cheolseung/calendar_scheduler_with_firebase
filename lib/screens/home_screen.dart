@@ -46,9 +46,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Stack(
       children: [
+        // 사용자가 다른 앱이나 홈 화면으로 나갔다가 다시 우리 앱으로 돌아오는 순간을 감지
         AppLifecycleObserver(
           onResumed: () {
             if (!isGoogleUser) return;
+            // 구글 캘린더 일정만 단독으로 새로고침
             provider.refreshGoogleEventsForMonth(
               provider.selectedDate,
               isAuto: true,
@@ -57,7 +59,7 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Scaffold(
             // 새 일정 버튼
             floatingActionButton: FloatingActionButton(
-              backgroundColor: PRIMARY_COLOR,
+              backgroundColor: primaryColor,
               onPressed: () {
                 // BottomSheet 열기
                 showModalBottomSheet(
@@ -127,7 +129,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             ? Text.rich(
                                 TextSpan(
                                   style: const TextStyle(
-                                    color: DARK_GREY_COLOR,
+                                    color: subTextColor,
                                     fontSize: 14.5,
                                     height: 1.5,
                                   ),
@@ -138,7 +140,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     TextSpan(
                                       text: userEmail,
                                       style: const TextStyle(
-                                        color: PRIMARY_COLOR,
+                                        color: primaryColor,
                                         fontWeight: FontWeight.w700,
                                       ),
                                     ),

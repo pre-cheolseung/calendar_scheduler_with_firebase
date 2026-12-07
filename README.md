@@ -8,7 +8,6 @@ An app for saving and viewing schedules by date and time.
 ## Preparation
 
 - Table Calendar plugin
-- SQL, SQLite and Drift plugin
 - Global state management
 - Cache and positive response
 
@@ -21,41 +20,31 @@ An app for saving and viewing schedules by date and time.
 - ModalBottomSheet
 - TextFormField
 - MediaQuery
-- SQLite
-  - Basic SQL commands
-- Drift
 - Code Generation
 - StreamBuilder
 - ListView
 - REST API
-- Dio
 - Provider
 - Cache
+- Firebase
 
 ## Additional Components
 
 - DateFormat
+- GoogleCalendar
 
 ## Plugin
 
 - cloud_firestore: ^7.2.0
-- dio: ^5.11.1
-- drift: ^2.35.4
-- drift_flutter: ^0.3.1
 - firebase_auth: ^7.1.0
 - firebase_core: ^5.2.0
 - flutter_secure_storage: ^11.2.0
-- get_it: ^9.3.0
 - google_sign_in: ^7.2.0
 - http: ^1.6.0
 - intl: ^0.20.3
-- path: ^1.9.1
-- path_provider: ^2.1.6
 - provider: ^6.1.5+1
 - table_calendar: ^3.3.0
 - uuid: ^4.6.0
-- build_runner: ^2.17.1
-- drift_dev: ^2.35.3
 - flutter_lints: ^6.0.0
 
 ## Features
@@ -63,7 +52,7 @@ An app for saving and viewing schedules by date and time.
 - Sign up and log in
   - JWT
   - Firebase
-    - Google social login
+    - Google Social Login
   - Email-only keyboard applied
   - Email saving available
   - Automatically log in if you do not log out
@@ -75,12 +64,21 @@ An app for saving and viewing schedules by date and time.
   - Drift
   - Provider
 - Tap a date to view the events for that specific date
-  - Sort by start time (if equal, sort by end time)
+  - Sort by start time (if same, sort by end time)
   - Mark dates with a dot
   - Weekly query
 - Check how many events are on the selected dates
+- Keyword search available
+- Google Calendar integration (read-only)
+  - Real-time inquiry
+  - App return auto-refresh
+  - Manual synchronization
 - Swipe the schedule from right to left to delete
+  - Single schedule
+  - Batch repeat schedule
 - Apply caching and positive responses to make it appear as if there is no latency
+- Delete account, including identity verification
+- Common componentization of AppDialog, AppSnackBar, LoadingOverlay, AppLifecycleObserver
 
 ## 기능
 
@@ -103,5 +101,14 @@ An app for saving and viewing schedules by date and time.
   - 일정이 있는 날짜에 점 표시
   - 주 단위 조회
 - 선택한 날짜에 몇 개의 일정이 있는지 확인
+- 키워드 검색 가능
+- 구글 캘린더 연동 (읽기 전용)
+  - 실시간 조회
+  - 앱 복귀 자동 새로고침
+  - 수동 동기화
 - 일정을 오른쪽에서 왼쪽으로 밀어서 삭제
+  - 단일 일정
+  - 반복 일정 일괄
 - 레이턴시가 없는 것처럼 보이게 캐시와 긍정적 응답을 적용
+- 본인 재인증을 포함한 계정 삭제
+- AppDialog, AppSnackBar, LoadingOverlay, AppLifecycleObserver 공통 컴포넌트화

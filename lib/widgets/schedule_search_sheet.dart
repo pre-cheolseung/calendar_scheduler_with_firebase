@@ -53,7 +53,7 @@ class _ScheduleSearchSheetState extends State<ScheduleSearchSheet> {
             TextField(
               controller: _controller,
               autofocus: true,
-              cursorColor: PRIMARY_COLOR,
+              cursorColor: primaryColor,
               onChanged: (val) {
                 setState(() {
                   _query = val;
@@ -64,7 +64,7 @@ class _ScheduleSearchSheetState extends State<ScheduleSearchSheet> {
                 hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 15.0),
                 prefixIcon: const Icon(
                   Icons.search,
-                  color: PRIMARY_COLOR,
+                  color: primaryColor,
                 ),
                 suffixIcon: _query.isNotEmpty
                     ? IconButton(
@@ -159,7 +159,7 @@ class _ScheduleSearchSheetState extends State<ScheduleSearchSheet> {
                     style: const TextStyle(
                       fontSize: 12.0,
                       fontWeight: FontWeight.w700,
-                      color: PRIMARY_COLOR,
+                      color: primaryColor,
                     ),
                   ),
                   const SizedBox(height: 4.0),

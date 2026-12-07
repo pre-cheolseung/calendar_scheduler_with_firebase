@@ -28,12 +28,12 @@ class MainCalendar extends StatelessWidget {
     // 반복되는 박스 스타일
     final defaultBoxDecoration = BoxDecoration(
       borderRadius: BorderRadius.circular(6.0),
-      color: LIGHT_GREY_COLOR,
+      color: surfaceColor,
       shape: BoxShape.rectangle,   // Default circle 해제
     );
     // 반복되는 글꼴 스타일
     final defaultTextStyle = TextStyle(
-      color: DARK_GREY_COLOR,
+      color: subTextColor,
       fontWeight: FontWeight.w600,
     );
 
@@ -80,7 +80,7 @@ class MainCalendar extends StatelessWidget {
                 borderRadius: BorderRadius.circular(6.0),
                 shape: BoxShape.rectangle,   // Default circle 해제
                 border: Border.all(
-                  color: PRIMARY_COLOR,
+                  color: primaryColor,
                   width: 1.0,
                 ),
               ),
@@ -88,7 +88,7 @@ class MainCalendar extends StatelessWidget {
               weekendTextStyle: defaultTextStyle,   // 주말 글꼴
               // 선택된 날짜
               selectedTextStyle: defaultTextStyle.copyWith(
-                color: PRIMARY_COLOR,   // 선택된 날짜 글자색만 강조
+                color: primaryColor,   // 선택된 날짜 글자색만 강조
               ),
               markersMaxCount: 1,   // 일정이 여러 개여도 점은 1개만 표시
               markerSize: 4.5,   // 점 크기
@@ -96,7 +96,7 @@ class MainCalendar extends StatelessWidget {
               markersAlignment: Alignment.bottomCenter,
               markersOffset: const PositionedOffset(bottom: 10.0),
               markerDecoration: const BoxDecoration(
-                color: PRIMARY_COLOR,
+                color: primaryColor,
                 shape: BoxShape.circle,   // 마커 점은 동그라미로 표시
               ),
             ),
