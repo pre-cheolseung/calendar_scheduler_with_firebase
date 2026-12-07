@@ -9,6 +9,7 @@ class ScheduleModel {
   final String? location;   // 장소 (선택 사항)
   final String? memo;   // 상세 메모 (선택 사항)
   final String? colorHex;   // 일정 색상 태그 16진수 문자열
+  final int? reminderMinutes;   // 시작 전 알림(분) : null(없음), 0(정각), 10, 30, 60
 
   ScheduleModel({
     required this.id,
@@ -19,6 +20,7 @@ class ScheduleModel {
     this.location,
     this.memo,
     this.colorHex,
+    this.reminderMinutes,
   });
 
   // JSON으로부터 모델을 만들어내는 생성자
@@ -31,7 +33,8 @@ class ScheduleModel {
       content = json['content'],
       location = json['location'],
       memo = json['memo'],
-      colorHex = json['colorHex'];
+      colorHex = json['colorHex'],
+      reminderMinutes = json['reminderMinutes'];
 
   // 모델을 다시 JSON으로 변환
   Map<String, dynamic> toJson() {
@@ -44,6 +47,7 @@ class ScheduleModel {
       if (location != null && location!.isNotEmpty) 'location': location,
       if (memo != null && memo!.isNotEmpty) 'memo': memo,
       if (colorHex != null && colorHex!.isNotEmpty) 'colorHex': colorHex,
+      if (reminderMinutes != null) 'reminderMinutes': reminderMinutes,
     };
   }
 
@@ -58,6 +62,7 @@ class ScheduleModel {
     Object? location = _sentinel,
     Object? memo = _sentinel,
     Object? colorHex = _sentinel,
+    Object? reminderMinutes = _sentinel,
   }) {
     return ScheduleModel(
       id: id ?? this.id,
@@ -68,6 +73,9 @@ class ScheduleModel {
       location: identical(location, _sentinel) ? this.location : location as String?,
       memo: identical(memo, _sentinel) ? this.memo : memo as String?,
       colorHex: identical(colorHex, _sentinel) ? this.colorHex : colorHex as String?,
+      reminderMinutes: identical(reminderMinutes, _sentinel)
+          ? this.reminderMinutes
+          : reminderMinutes as int?,
     );
   }
 }

@@ -33,16 +33,19 @@ dependencies:
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
+  app_settings: ^9.1.0
   cloud_firestore: ^7.2.0 # 파이어스토어 플러그인
   cupertino_icons: ^1.0.8
   firebase_auth: ^7.1.0 # 파이어베이스 인증 플러그인
   firebase_core: ^5.2.0 # 파이어베이스 코어(기본) 플러그인
+  flutter_local_notifications: ^23.0.4
   flutter_secure_storage: ^11.2.0 # 스마트폰 암호화 저장소 접근을 가능하게 하는 플러그인
   google_sign_in: ^6.2.2 # 구글 로그인 플러그인 (^7.2.0 캘린더 권한 팝업이 생성되지 않는 이슈로 하위 버전 사용)
   http: ^1.6.0
   intl: ^0.20.3 # 다국어화 기능을 제공하는 플러그인
   provider: ^6.1.5+1 # 글로벌 상태 관리를 가능하게 하는 플러그인
   table_calendar: ^3.3.0 # 달력 기능을 제공하는 플러그인
+  timezone: ^0.11.2
   uuid: ^4.6.0 # UUID를 생성할 수 있게 해주는 플러그인
 
 dev_dependencies:

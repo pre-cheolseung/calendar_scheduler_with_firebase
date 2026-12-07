@@ -35,9 +35,11 @@ An app for saving and viewing schedules by date and time.
 
 ## Plugin
 
+- app_settings: ^9.1.0
 - cloud_firestore: ^7.2.0
 - firebase_auth: ^7.1.0
 - firebase_core: ^5.2.0
+- flutter_local_notifications: ^23.0.4
 - flutter_secure_storage: ^11.2.0
 - google_sign_in: ^7.2.0
 - http: ^1.6.0
@@ -45,6 +47,7 @@ An app for saving and viewing schedules by date and time.
 - provider: ^6.1.5+1
 - table_calendar: ^3.3.0
 - uuid: ^4.6.0
+- timezone: ^0.11.2
 - flutter_lints: ^6.0.0
 
 ## Features
@@ -60,6 +63,9 @@ An app for saving and viewing schedules by date and time.
 - Create a new event by entering event information in the new form
   - Time selection popup
   - Schedule repetition (daily, weekday, weekly, monthly)
+  - Location and notes can be included
+  - Schedule tag color can be specified
+  - Push notifications available before the schedule starts
 - Store the schedule in an SQLite database or on a server
   - Drift
   - Provider
@@ -93,13 +99,16 @@ An app for saving and viewing schedules by date and time.
 - 새로운 일정 폼에 일정 정보를 입력해서 새로운 일정 생성
   - 시간 선택 팝업
   - 일정 반복 기능 (매일, 평일, 주, 월 단위)
+  - 장소 및 메모 기재 가능
+  - 일정 태그 색상 지정 가능
+  - 일정 시작 전 푸시 알림 가능
 - 일정을 SQLite 데이터베이스에 저장하거나 서버에 저장
   - Drift
   - Provider
 - 달력의 날짜를 눌러서 특정 날짜의 일정을 조회
   - 시작 시간순(같으면 종료 시간순)으로 정렬
   - 일정이 있는 날짜에 점 표시
-  - 주 단위 조회
+  - 주 단위 조회 가능
 - 선택한 날짜에 몇 개의 일정이 있는지 확인
 - 키워드 검색 가능
 - 구글 캘린더 연동 (읽기 전용)

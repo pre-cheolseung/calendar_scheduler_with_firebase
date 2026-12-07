@@ -11,6 +11,7 @@ class ScheduleCard extends StatelessWidget {
   final String? memo;   // 메모 필드
   final Color tagColor;   // 일정 색상 태그
   final bool isGoogleEvent;   // 구글 일정 여부
+  final bool hasReminder;   // 알림 설정 여부
 
   const ScheduleCard({
     super.key,
@@ -21,6 +22,7 @@ class ScheduleCard extends StatelessWidget {
     this.memo,
     this.tagColor = primaryColor,   // Default: 기본 색상
     this.isGoogleEvent = false,
+    this.hasReminder = false,   // Default: false
   });
 
   @override
@@ -56,12 +58,14 @@ class ScheduleCard extends StatelessWidget {
                 color: tagColor,
               ),
               const SizedBox(width: 16.0),
-              // 일정 내용, 장소, 메모를 보여주는 위젯
+              // 일정 내용, 장소, 메모, 알림 여부를 보여주는 위젯 (알림 여부 색도 tagColor로 통일)
               _Content(
                 content: content,
                 location: location,
                 memo: memo,
+                color: tagColor,
                 isGoogleEvent: isGoogleEvent,
+                hasReminder: hasReminder,
               ),
             ],
           ),
@@ -115,13 +119,17 @@ class _Content extends StatelessWidget {
   final String content;   // 내용
   final String? location;   // 장소 (선택)
   final String? memo;   // 메모 (선택)
+  final Color color;   // 알림 여부 색
   final bool isGoogleEvent;   // 구글 일정 여부
+  final bool hasReminder;   // 알림 설정 여부
 
   const _Content({
     required this.content,
     this.location,
     this.memo,
+    this.color = primaryColor,
     this.isGoogleEvent = false,
+    this.hasReminder = false,
   });
 
   @override
@@ -141,8 +149,8 @@ class _Content extends StatelessWidget {
                 // Google 컬러 포인트 'G' 배지
                 Image.asset(
                   'assets/img/google_logo.png',
-                  width: 16.0,
                   height: 16.0,
+                  width: 16.0,
                 ),
                 const SizedBox(width: 6.0),
               ],
@@ -150,11 +158,21 @@ class _Content extends StatelessWidget {
                 child: Text(
                   content,
                   style: const TextStyle(
-                    fontWeight: FontWeight.w500,
                     color: Colors.black87,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ),
+              // 알림이 켜져 있을 때만 내용 오른쪽 끝에 종 아이콘 표시
+              if (hasReminder) ...[
+                const SizedBox(width: 6.0),
+                Icon(
+                  // Icons.notifications_active_outlined,
+                  Icons.notifications_active_rounded,
+                  color: color,   // 전달받은 tagColor 사용
+                  size: 15.0,
+                ),
+              ],
             ],
           ),
           // 장소가 있을 때만 핀 아이콘 + 한 줄 요약 표시

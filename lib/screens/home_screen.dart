@@ -4,6 +4,7 @@ import 'package:calendar_scheduler/consts/colors.dart';
 import 'package:calendar_scheduler/providers/auth_provider.dart';
 import 'package:calendar_scheduler/providers/schedule_provider.dart';
 import 'package:calendar_scheduler/screens/auth_screen.dart';
+import 'package:calendar_scheduler/services/notification_service.dart';
 import 'package:calendar_scheduler/utils/repeat_date_helper.dart';
 import 'package:calendar_scheduler/widgets/app_dialog.dart';
 import 'package:calendar_scheduler/widgets/app_lifecycle_observer.dart';
@@ -119,56 +120,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       );
                     },
                     // 로그아웃 실행 후 안내 스낵바 표시 및 로그인 화면(AuthScreen)으로 복귀
-                    onLogoutPressed: () async {
-                      final userEmail = context.read<AuthProvider>().userEmail;
-                      // 로그아웃 확인 다이얼로그 표시
-                      final shouldLogout = await AppDialog.showDanger(
-                        context,
-                        title: 'Log out',
-                        contentWidget: userEmail != null
-                            ? Text.rich(
-                                TextSpan(
-                                  style: const TextStyle(
-                                    color: subTextColor,
-                                    fontSize: 14.5,
-                                    height: 1.5,
-                                  ),
-                                  children: [
-                                    const TextSpan(
-                                      text: 'Are you sure you want to log out of\n',
-                                    ),
-                                    TextSpan(
-                                      text: userEmail,
-                                      style: const TextStyle(
-                                        color: primaryColor,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                    const TextSpan(text: '?'),
-                                  ],
-                                ),
-                              )
-                            : null,
-                        content: userEmail == null
-                            ? 'Are you sure you want to log out?'
-                            : null,
-                        confirmText: 'Log out',
-                      );
-                      // 사용자가 'Log out'을 눌렀을 때만 실제 로그아웃 진행
-                      if (shouldLogout != true || !context.mounted) return;
-
-                      // 로그아웃 실행 시 두 프로바이더 모두 정리
-                      await context.read<AuthProvider>().logout();
-                      if (!context.mounted) return;
-                      context.read<ScheduleProvider>().clearCache();
-
-                      AppSnackBar.showInfo(context, 'You have been logged out!');
-
-                      Navigator.of(context).pushAndRemoveUntil(
-                        MaterialPageRoute(builder: (_) => const AuthScreen()),
-                        (route) => false,
-                      );
-                    },
+                    onLogoutPressed: _onLogoutPressed,
                     onDeleteAccountPressed: _onDeleteAccountPressed,
                   ),
                   // 달력 위젯 (일정이 있는 날짜에 마커 점 표시 + 월간 5줄 및 주간 1줄 전환 지원)
@@ -314,6 +266,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                         ? googleEventColor
                                         : hexToColor(schedule.colorHex),
                                     isGoogleEvent: schedule.id.startsWith('google_'),
+                                    hasReminder: schedule.reminderMinutes != null,
                                   ),
                                 ),
                               ),
@@ -339,6 +292,62 @@ class _HomeScreenState extends State<HomeScreen> {
 
     provider.changeSelectedDate(date: selectedDate);
     provider.getSchedules(date: selectedDate);
+  }
+
+  // 로그아웃 버튼을 누를 때 실행할 함수
+  Future<void> _onLogoutPressed() async {
+    // await 실행 전에 context에서 필요한 객체들을 미리 꺼냄
+    final authProvider = context.read<AuthProvider>();
+    final scheduleProvider = context.read<ScheduleProvider>();
+    final userEmail = authProvider.userEmail;
+
+    // 로그아웃 확인 다이얼로그 표시
+    final shouldLogout = await AppDialog.showDanger(
+      context,
+      title: 'Log out',
+      contentWidget: userEmail != null
+          ? Text.rich(
+              textAlign: TextAlign.center,
+              TextSpan(
+                style: const TextStyle(
+                  color: subTextColor,
+                  fontSize: 14.5,
+                  height: 1.5,
+                ),
+                children: [
+                  const TextSpan(
+                    text: 'Are you sure you want to log out of\n',
+                  ),
+                  TextSpan(
+                    text: userEmail,
+                    style: const TextStyle(
+                      color: primaryColor,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const TextSpan(text: '?'),
+                ],
+              ),
+            )
+          : null,
+      content: userEmail == null ? 'Are you sure you want to log out?' : null,
+      confirmText: 'Log out',
+    );
+    // 사용자가 'Log out'을 눌렀을 때 실제 로그아웃 진행
+    if (shouldLogout != true || !mounted) return;
+
+    // 예약된 알림 전체 취소 -> 로그아웃 -> 캐시 초기화 (두 프로바이더 모두 정리)
+    await NotificationService.instance.cancelAll();   // 예약된 로컬 알림 모두 취소
+    await authProvider.logout();
+    if (!mounted) return;
+
+    scheduleProvider.clearCache();
+    AppSnackBar.showInfo(context, 'You have been logged out!');
+
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const AuthScreen()),
+      (route) => false,
+    );
   }
 
   // 계정 삭제 버튼을 누를 때 실행할 함수

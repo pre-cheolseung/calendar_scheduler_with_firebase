@@ -61,7 +61,10 @@ class _ScheduleSearchSheetState extends State<ScheduleSearchSheet> {
               },
               decoration: InputDecoration(
                 hintText: 'Search schedules...',
-                hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 15.0),
+                hintStyle: TextStyle(
+                  color: Colors.grey.shade400,
+                  fontSize: 15.0,
+                ),
                 prefixIcon: const Icon(
                   Icons.search,
                   color: primaryColor,
@@ -70,8 +73,8 @@ class _ScheduleSearchSheetState extends State<ScheduleSearchSheet> {
                     ? IconButton(
                         icon: const Icon(
                           Icons.clear,
-                          size: 18.0,
                           color: Colors.grey,
+                          size: 18.0,
                         ),
                         onPressed: () {
                           _controller.clear();
@@ -157,9 +160,9 @@ class _ScheduleSearchSheetState extends State<ScheduleSearchSheet> {
                   Text(
                     '$formattedDate  ·  $timeRange',
                     style: const TextStyle(
+                      color: primaryColor,
                       fontSize: 12.0,
                       fontWeight: FontWeight.w700,
-                      color: primaryColor,
                     ),
                   ),
                   const SizedBox(height: 4.0),
@@ -168,9 +171,9 @@ class _ScheduleSearchSheetState extends State<ScheduleSearchSheet> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
+                      color: Colors.black87,
                       fontSize: 15.0,
                       fontWeight: FontWeight.w600,
-                      color: Colors.black87,
                     ),
                   ),
                 ],

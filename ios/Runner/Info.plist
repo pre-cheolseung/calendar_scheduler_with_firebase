@@ -66,5 +66,7 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+    <key>NSUserNotificationsUsageDescription</key>
+    <string>Notification permission is required to send alerts before the schedule starts!</string>
 </dict>
 </plist>

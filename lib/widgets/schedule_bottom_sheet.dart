@@ -4,11 +4,14 @@ import 'package:calendar_scheduler/consts/colors.dart';
 import 'package:calendar_scheduler/models/repeat_type.dart';
 import 'package:calendar_scheduler/models/schedule_model.dart';
 import 'package:calendar_scheduler/providers/schedule_provider.dart';
+import 'package:calendar_scheduler/services/notification_service.dart';
+import 'package:calendar_scheduler/widgets/app_dialog.dart';
 import 'package:calendar_scheduler/widgets/app_snack_bar.dart';
 import 'package:calendar_scheduler/widgets/color_tag_selector.dart';
 import 'package:calendar_scheduler/widgets/custom_text_field.dart';
 import 'package:calendar_scheduler/widgets/custom_time_picker.dart';
 import 'package:calendar_scheduler/widgets/loading_overlay.dart';
+import 'package:calendar_scheduler/widgets/reminder_selector.dart';
 import 'package:calendar_scheduler/widgets/repeat_selector.dart';
 import 'package:calendar_scheduler/widgets/schedule_extra_fields.dart';
 
@@ -32,6 +35,7 @@ class ScheduleBottomSheet extends StatefulWidget {
 class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
   final GlobalKey<FormState> formKey = GlobalKey();   // 폼 상태를 관리하는 키
   Color _selectedColor = primaryColor;   // 일정 색상 태그
+  int? _reminderMinutes;   // 알림 상태 변수 (Default: null = 알림 없음)
 
   int startTime = 9;   // 시작 시간 저장 변수
   int endTime = 10;   // 종료 시간 저장 변수
@@ -54,6 +58,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
       // 수정 모드일 경우 기존 장소 및 메모를 불러오고, 새 일정이면 빈 칸('')으로 시작
       _locationController.text = widget.existingSchedule?.location ?? '';
       _memoController.text = widget.existingSchedule?.memo ?? '';
+      _reminderMinutes = widget.existingSchedule?.reminderMinutes;   // 기존 알림 값 복원
     }
 
     // 기본 일정 반복 종료일은 시작일로부터 7일 뒤로 초기화
@@ -103,6 +108,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                       // 텍스트 필드를 한 번에 관리할 수 있는 폼
                       child: Form(
                         key: formKey,   // Form을 조작하는 키 값
+                        autovalidateMode: AutovalidateMode.onUserInteraction, // 입력하는 즉시 빨간 테두리 해제
                         child: SafeArea(
                           bottom: false,   // Bottom overflowed 경고 방지
                           child: Container(
@@ -111,8 +117,8 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                               color: Colors.white,
                               borderRadius: BorderRadius.vertical(top: Radius.circular(20.0)),
                             ),
-                            // 키보드와 일정 반복 UI 공간 확보를 위해 높이를 화면의 62%로 조정
-                            height: MediaQuery.of(context).size.height * 0.62 + bottomInset,
+                            // 키보드와 UI 공간 확보를 위해 높이를 화면의 64%로 조정
+                            height: MediaQuery.of(context).size.height * 0.64 + bottomInset,
                             child: Padding(
                               padding: EdgeInsets.only(
                                 left: 16.0,
@@ -135,83 +141,122 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                       ),
                                     ),
                                   ),
-                                  // 시작 시간 & 종료 시간 선택
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: CustomTimePicker(
-                                          label: 'Start time',
-                                          selectedHour: startTime,
-                                          onChanged: (pickedHour) {
-                                            setState(() {
-                                              startTime = pickedHour;
-                                              // 종료 시간이 시작 시간보다 이르면 자동으로 +1시간 보정
-                                              if (endTime <= startTime && startTime < 24) {
-                                                endTime = startTime + 1;
-                                              }
-                                            });
-                                          },
-                                        ),
-                                      ),
-                                      const SizedBox(width: 16.0),
-                                      Expanded(
-                                        child: CustomTimePicker(
-                                          label: 'End time',
-                                          selectedHour: endTime,
-                                          onChanged: (pickedHour) {
-                                            setState(() {
-                                              endTime = pickedHour;
-                                            });
-                                          },
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 12.0),
-                                  // 일정 반복 주기 선택 영역
-                                  RepeatSelector(
-                                    selectedDate: widget.selectedDate,
-                                    repeatType: _repeatType,
-                                    repeatEndDate: _repeatEndDate,
-                                    onRepeatTypeChanged: (type) {
-                                      setState(() {
-                                        _repeatType = type;
-                                      });
-                                    },
-                                    onEndDateChanged: (date) {
-                                      setState(() {
-                                        _repeatEndDate = date;
-                                      });
-                                    },
-                                  ),
-                                  const SizedBox(height: 12.0),
-                                  // 일정 내용 입력창
                                   Expanded(
-                                    child: CustomTextField(
-                                      label: 'Content',
-                                      isTime: false,
-                                      initialValue: widget.existingSchedule?.content,   // 기존 내용을 미리 입력
-                                      onSaved: (String? val) {
-                                        content = val;   // 저장이 실행되면 content 변수에 텍스트 필드 값 저장
-                                      },
-                                      validator: contentValidator,   // 검증 함수
+                                    child: SingleChildScrollView(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          // 시작 시간 & 종료 시간 선택
+                                          Row(
+                                            children: [
+                                              Expanded(
+                                                child: CustomTimePicker(
+                                                  label: 'Start time',
+                                                  selectedHour: startTime,
+                                                  onChanged: (pickedHour) {
+                                                    setState(() {
+                                                      startTime = pickedHour;
+                                                      // 종료 시간이 시작 시간보다 이르면 자동으로 +1시간 보정
+                                                      if (endTime <= startTime && startTime < 24) {
+                                                        endTime = startTime + 1;
+                                                      }
+                                                    });
+                                                  },
+                                                ),
+                                              ),
+                                              const SizedBox(width: 16.0),
+                                              Expanded(
+                                                child: CustomTimePicker(
+                                                  label: 'End time',
+                                                  selectedHour: endTime,
+                                                  onChanged: (pickedHour) {
+                                                    setState(() {
+                                                      endTime = pickedHour;
+                                                    });
+                                                  },
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          const SizedBox(height: 12.0),
+                                          // 일정 반복 주기 선택 영역
+                                          RepeatSelector(
+                                            selectedDate: widget.selectedDate,
+                                            repeatType: _repeatType,
+                                            repeatEndDate: _repeatEndDate,
+                                            onRepeatTypeChanged: (type) {
+                                              setState(() {
+                                                _repeatType = type;
+                                              });
+                                            },
+                                            onEndDateChanged: (date) {
+                                              setState(() {
+                                                _repeatEndDate = date;
+                                              });
+                                            },
+                                          ),
+                                          const SizedBox(height: 12.0),
+                                          // 일정 내용 입력창
+                                          CustomTextField(
+                                            label: 'Content',
+                                            isTime: false,
+                                            initialValue: widget.existingSchedule?.content,   // 기존 내용을 미리 입력
+                                            // 저장이 실행되면 content 변수에 텍스트 필드 값 저장
+                                            onSaved: (String? val) => content = val,
+                                            validator: contentValidator,   // 검증 함수
+                                          ),
+                                          const SizedBox(height: 12.0),
+                                          // 장소 및 메모 선택 입력 위젯
+                                          ScheduleExtraFields(
+                                            locationController: _locationController,
+                                            memoController: _memoController,
+                                          ),
+                                          const SizedBox(height: 12.0),
+                                          // 일정 색상 태그
+                                          ColorTagSelector(
+                                            selectedColor: _selectedColor,
+                                            onColorSelected: (color) {
+                                              setState(() {
+                                                _selectedColor = color;
+                                              });
+                                            },
+                                          ),
+                                          const SizedBox(height: 12.0),
+                                          // 알림 시간 선택
+                                          ReminderSelector(
+                                            selectedMinutes: _reminderMinutes,
+                                            onChanged: (minutes) async {
+                                              if (minutes == null) {
+                                                setState(() => _reminderMinutes = null);
+                                                return;
+                                              }
+
+                                              final hasPermission = await NotificationService
+                                                  .instance
+                                                  .ensurePermission();
+                                              if (!context.mounted) return;
+
+                                              if (hasPermission) {
+                                                setState(() => _reminderMinutes = minutes);
+                                              } else {
+                                                final goSettings = await AppDialog.showConfirm(
+                                                  context,
+                                                  title: 'Notification Permission',
+                                                  content: 'Notifications are currently disabled!\n'
+                                                      'Would you like to open Settings to enable notifications?',
+                                                  cancelText: 'Cancel',
+                                                  confirmText: 'Settings',
+                                                );
+
+                                                if (goSettings == true) {
+                                                  await NotificationService.instance.openNotificationSettings();
+                                                }
+                                              }
+                                            },
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                  const SizedBox(height: 12.0),
-                                  // 장소 및 메모 선택 입력 위젯
-                                  ScheduleExtraFields(
-                                    locationController: _locationController,
-                                    memoController: _memoController,
-                                  ),
-                                  const SizedBox(height: 12.0),
-                                  // 일정 색상 태그
-                                  ColorTagSelector(
-                                    selectedColor: _selectedColor,
-                                    onColorSelected: (color) {
-                                      setState(() {
-                                        _selectedColor = color;
-                                      });
-                                    },
                                   ),
                                   const SizedBox(height: 12.0),
                                   // 저장 및 수정 버튼 (로딩 중 중복 클릭 방지)
@@ -299,6 +344,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                 location: locationValue,
                 memo: memoValue,
                 colorHex: colorToHex(_selectedColor),
+                reminderMinutes: _reminderMinutes,
               ),
             );
           } else {
@@ -317,6 +363,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                 location: locationValue,
                 memo: memoValue,
                 colorHex: colorToHex(_selectedColor),
+                reminderMinutes: _reminderMinutes,
               ),
               repeatType: _repeatType,
               endDate: _repeatEndDate,
@@ -334,6 +381,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
               location: locationValue,
               memo: memoValue,
               colorHex: colorToHex(_selectedColor),
+              reminderMinutes: _reminderMinutes,
             ),
             repeatType: _repeatType,
             endDate: _repeatEndDate,

@@ -6,10 +6,11 @@ plugins {
 
 android {
     namespace = "com.example.calendar_scheduler"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37   // flutter_local_notifications 패키지 요구사항
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        isCoreLibraryDesugaringEnabled = true   // 코어 라이브러리 디슈가링 활성화
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -36,6 +37,11 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
+}
+
+// 최신 Java(Java 8, 11 등)의 핵심 API를 구형 기기에서도 오류 없이 실행할 수 있게 변환해 주는 빌드 도구 라이브러리
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }
 
 kotlin {

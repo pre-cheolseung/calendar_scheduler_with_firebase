@@ -204,6 +204,7 @@ class WeeklyScheduleList extends StatelessWidget {
                 ? googleEventColor
                 : hexToColor(schedule.colorHex),
             isGoogleEvent: schedule.id.startsWith('google_'),
+            hasReminder: schedule.reminderMinutes != null,
           ),
         ),
       ),

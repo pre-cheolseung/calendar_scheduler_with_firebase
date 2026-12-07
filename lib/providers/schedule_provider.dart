@@ -4,6 +4,7 @@ import 'package:calendar_scheduler/models/repeat_type.dart';
 import 'package:calendar_scheduler/models/schedule_model.dart';
 import 'package:calendar_scheduler/repositories/google_calendar_repository.dart';
 import 'package:calendar_scheduler/repositories/schedule_repository.dart';
+import 'package:calendar_scheduler/services/notification_service.dart';
 import 'package:calendar_scheduler/utils/repeat_date_helper.dart';
 
 import 'package:uuid/uuid.dart';
@@ -210,26 +211,32 @@ class ScheduleProvider extends ChangeNotifier {
     // 긍정적 응답 구간 (서버에서 응답을 받기 전에 캐시를 먼저 업데이트)
     cache.update(
       targetDate,
-      (value) => RepeatDateHelper.sortSchedules([...value, newSchedule]),      // 시작 시간순(같으면 종료 시간순)으로 정렬
+      (value) => RepeatDateHelper.sortSchedules([...value, newSchedule]),   // 시작 시간순(같으면 종료 시간순)으로 정렬
       ifAbsent: () => [newSchedule],
     );
 
     notifyListeners();   // 캐시 업데이트 반영
 
+    // API 요청
     try {
       final savedSchedule =
         await scheduleRepository.createSchedule(
           schedule: schedule.copyWith(date: targetDate),
-        );   // API 요청
+        );
       // debugPrint('Server response complete! Issued ID: $savedSchedule');
+      // 임시 ID(tempId) 대신 Firebase 서버에서 방금 발급받은 '진짜 ID'로 교체된 최종 일정 객체
+      final finalSchedule = newSchedule.copyWith(id: savedSchedule);
 
       // 서버 응답 기반으로 캐시 업데이트
       cache.update(
         targetDate,
         (value) => value
-          .map((e) => e.id == tempId ? e.copyWith(id: savedSchedule) : e)
+          .map((e) => e.id == tempId ? finalSchedule : e)
           .toList(),
       );
+
+      // 실제 발급된 ID로 로컬 푸시 알림 예약 추가
+      await NotificationService.instance.scheduleReminder(finalSchedule);
     } catch (e) {
       // 생성 실패 시 캐시 롤백
       cache.update(
@@ -279,7 +286,7 @@ class ScheduleProvider extends ChangeNotifier {
     for (final item in items) {
       cache.update(
         item.date,
-        (value) => RepeatDateHelper.sortSchedules([...value, item.tempSchedule]),      // 시작 시간순(같으면 종료 시간순)으로 정렬
+        (value) => RepeatDateHelper.sortSchedules([...value, item.tempSchedule]),   // 시작 시간순(같으면 종료 시간순)으로 정렬
         ifAbsent: () => [item.tempSchedule],
       );
     }
@@ -300,13 +307,19 @@ class ScheduleProvider extends ChangeNotifier {
             final savedId = await scheduleRepository.createSchedule(
               schedule: item.tempSchedule,
             );
+            // 임시 ID(tempId) 대신 Firebase 서버에서 방금 발급받은 '진짜 ID'로 교체된 최종 일정 객체
+            final finalSchedule = item.tempSchedule.copyWith(id: savedId);
+
             // 발급받은 진짜 ID로 교체
             cache.update(
               item.date,
               (value) => value
-                  .map((e) => e.id == item.tempId ? e.copyWith(id: savedId) : e)
+                  .map((e) => e.id == item.tempId ? finalSchedule : e)
                   .toList(),
             );
+          
+            // 각 반복 날짜별 개별 알림 예약 추가
+            await NotificationService.instance.scheduleReminder(finalSchedule);
           } catch (e) {
             // 실패한 항목만 롤백
             cache.update(
@@ -345,23 +358,33 @@ class ScheduleProvider extends ChangeNotifier {
 
     notifyListeners();   // 캐시 업데이트 반영
 
+    // API 요청
     try {
       // 서버에 새 일정 생성 후 기존 일정 삭제
       final savedId = 
         await scheduleRepository.createSchedule(
           schedule: newSchedule.copyWith(date: targetDate),
-        );   // API 요청
+        );
         await scheduleRepository.deleteSchedule(
           id: oldSchedule.id,
-        );   // API 요청
+        );
+      // 임시 ID(tempId) 대신 Firebase 서버에서 방금 발급받은 '진짜 ID'로 교체된 최종 일정 객체
+      final finalSchedule = newSchedule.copyWith(
+        id: savedId,
+        date: targetDate,
+      );
 
       // 서버에서 발급받은 진짜 ID로 캐시 갱신
       cache.update(
         targetDate,
         (value) => value
-            .map((e) => e.id == tempId ? e.copyWith(id: savedId) : e)
+            .map((e) => e.id == tempId ? finalSchedule : e)
             .toList(),
       );
+
+      // 기존 알림 취소 후 새 시간 및 설정으로 재예약
+      await NotificationService.instance.cancelReminder(oldSchedule.id);
+      await NotificationService.instance.scheduleReminder(finalSchedule);
     } catch (e) {
       // 실패 시 원래 일정으로 롤백
       cache.update(
@@ -402,6 +425,7 @@ class ScheduleProvider extends ChangeNotifier {
 
     try {
       await scheduleRepository.deleteSchedule(id: id);   // API 요청
+      await NotificationService.instance.cancelReminder(id);   // 서버 삭제 후 알림 삭제
     } catch (e) {
       if (targetSchedule != null) {
         cache.update(
@@ -460,7 +484,8 @@ class ScheduleProvider extends ChangeNotifier {
       await Future.wait(
         chunk.map((item) async {
           try {
-            await scheduleRepository.deleteSchedule(id: item.id);
+            await scheduleRepository.deleteSchedule(id: item.id);   // API 요청
+            await NotificationService.instance.cancelReminder(item.id);   // 서버 삭제 후 알림 삭제
           } catch (e) {
             final normalizedDate = RepeatDateHelper.normalizeDate(item.date);
             cache.update(
@@ -481,6 +506,7 @@ class ScheduleProvider extends ChangeNotifier {
   // 회원탈퇴 시 서버 데이터 + 로컬 캐시 모두 초기화
   Future<void> deleteAllUserData() async {
     await scheduleRepository.deleteAllSchedules();
+    await NotificationService.instance.cancelAll();   // 예약된 모든 알림 일괄 취소
     clearCache();
   }
 
