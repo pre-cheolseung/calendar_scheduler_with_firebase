@@ -33,6 +33,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   String email = '';
   String password = '';
+  bool _isLoading = false;   // 로딩 상태 (Default: 꺼짐)
 
   // 실시간 통과 여부 상태
   bool _isEmailValid = false;
@@ -252,9 +253,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
   }
 
   Future<void> _onSignUpPressed(ScheduleProvider provider) async {
+    if (_isLoading) return; // 연타 방지
     if (!formKey.currentState!.validate()) return;   // Form을 검증하는 함수 실행
     formKey.currentState!.save();   // Form을 저장하는 함수 실행
 
+    setState(() => _isLoading = true);
     String? message;   // 에러가 있을 경우 값을 이 변수에 저장
 
     try {
@@ -262,33 +265,35 @@ class _SignUpScreenState extends State<SignUpScreen> {
         email: email,
         password: password,
       );
-      // 에러가 있을 경우 message 변수에 저장 (메시지가 없다면 기본값 입력)
+    // 에러가 있을 경우 message 변수에 저장 (메시지가 없다면 기본값 입력)
     } on FirebaseAuthException catch (e) {
       message = _mapFirebaseError(e.code);
     } catch (e) {
       message = 'An unknown error has occurred!';
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
 
     if (!mounted) return;   // 비동기 작업이 끝났을 때 현재 화면이 닫혔다면 아무것도 하지 않고 종료
 
-    // 에러 메시지가 있을 경우 스낵바로 알림
+    // 에러가 있을 경우 스낵바 1회만 표시하고 여기서 함수 즉시 종료
     if (message != null) {
       AppSnackBar.showError(context, message);
-    // 에러가 없을 경우 내 계정 일정을 먼저 불러온 뒤 홈 화면으로 이동
-    } else {
-      AppSnackBar.showSuccess(context, 'Sign up complete! Welcome!');
-      // 오늘 하루 일정만 먼저 받아온 뒤 완성된 홈 화면으로 이동
-      await context.read<ScheduleProvider>().initTodaySchedule();
-      if (!mounted) return;
-
-      // 나머지 이번 달 달력 마커는 기다리지 않고 백그라운드에서 빠르게 로딩
-      provider.getSchedulesForMonth(provider.selectedDate);
-
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const HomeScreen()),
-        (route) => false,
-      );
+      return; // 에러 시 여기서 즉시 종료
     }
+
+    // 에러가 없을 때(진짜 회원가입 성공)만 일정 로드 후 홈 화면으로 이동
+    AppSnackBar.showSuccess(context, 'Sign up complete! Welcome!');
+    await provider.initTodaySchedule();
+    if (!mounted) return;
+
+    // 나머지 이번 달 달력 마커는 기다리지 않고 백그라운드에서 빠르게 로딩
+    provider.getSchedulesForMonth(provider.selectedDate);
+
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const HomeScreen()),
+      (route) => false,
+    );
   }
 
   String _mapFirebaseError(String code) {

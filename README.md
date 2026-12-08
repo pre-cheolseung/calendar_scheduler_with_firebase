@@ -77,8 +77,10 @@ An app for saving and viewing schedules by date and time.
 - Keyword search available
 - Google Calendar integration (read-only)
   - Real-time inquiry
+  - Automatic refresh every 3 minutes
   - App return auto-refresh
-  - Manual synchronization
+  - Pull to refresh
+  - Manual button synchronization
 - Swipe the schedule from right to left to delete
   - Single schedule
   - Batch repeat schedule
@@ -113,8 +115,10 @@ An app for saving and viewing schedules by date and time.
 - 키워드 검색 가능
 - 구글 캘린더 연동 (읽기 전용)
   - 실시간 조회
+  - 3분 간격 자동 새로고침
   - 앱 복귀 자동 새로고침
-  - 수동 동기화
+  - 당겨서 새로고침
+  - 수동 버튼 동기화
 - 일정을 오른쪽에서 왼쪽으로 밀어서 삭제
   - 단일 일정
   - 반복 일정 일괄

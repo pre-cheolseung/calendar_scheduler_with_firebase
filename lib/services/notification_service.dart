@@ -84,18 +84,18 @@ class NotificationService {
     final minutes = schedule.reminderMinutes;
     if (minutes == null) return;
 
-    final notifyTime = DateTime.now().add(const Duration(seconds: 10)); // 테스트용 임시 코드 (10초 뒤 알림)
+    // final notifyTime = DateTime.now().add(const Duration(seconds: 10)); // 테스트용 임시 코드 (10초 뒤 알림)
     /**********************************************************************/
-    // final startDateTime = DateTime(
-    //   schedule.date.year,
-    //   schedule.date.month,
-    //   schedule.date.day,
-    //   schedule.startTime,
-    //   0,
-    // );
-    // final notifyTime = startDateTime.subtract(Duration(minutes: minutes));
+    final startDateTime = DateTime(
+      schedule.date.year,
+      schedule.date.month,
+      schedule.date.day,
+      schedule.startTime,
+      0,
+    );
+    final notifyTime = startDateTime.subtract(Duration(minutes: minutes));
 
-    // if (notifyTime.isBefore(DateTime.now())) return;
+    if (notifyTime.isBefore(DateTime.now())) return;
     /**********************************************************************/
     
     final startStr =

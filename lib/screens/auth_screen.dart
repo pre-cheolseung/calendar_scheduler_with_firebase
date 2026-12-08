@@ -302,12 +302,12 @@ class _AuthScreenState extends State<AuthScreen> {
 
   // 이메일 로그인 처리 함수
   Future<void> _onLoginPressed(ScheduleProvider provider) async {
-    if (_isLoading) return;
-    if (!formKey.currentState!.validate()) return;
-    formKey.currentState!.save();
+    if (_isLoading) return;   // 연타 방지
+    if (!formKey.currentState!.validate()) return;   // Form을 검증하는 함수 실행
+    formKey.currentState!.save();   // Form을 저장하는 함수 실행
     
     setState(() => _isLoading = true);
-    String? message;
+    String? message;   // 에러가 있을 경우 값을 이 변수에 저장
 
     try {
       await context.read<AuthProvider>().login(
@@ -316,17 +316,7 @@ class _AuthScreenState extends State<AuthScreen> {
         rememberEmail: _rememberEmail,
         isAutoLogin: _autoLogin,
       );
-
-      if (!mounted) return;
-      AppSnackBar.hide(context);
-      await provider.initTodaySchedule();
-      if (!mounted) return;
-
-      provider.getSchedulesForMonth(provider.selectedDate);
-
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const HomeScreen()),
-      );
+    // 에러가 있을 경우 message 변수에 저장 (메시지가 없다면 기본값 입력)
     } on FirebaseAuthException catch (e) {
       message = _mapFirebaseError(e.code);
     } catch (e) {
@@ -337,25 +327,24 @@ class _AuthScreenState extends State<AuthScreen> {
       }
     }
 
-    if (message != null && mounted) {
-      AppSnackBar.showError(context, message);
-    }
+    if (!mounted) return;   // 비동기 작업이 끝났을 때 현재 화면이 닫혔다면 아무것도 하지 않고 종료
 
-    // 에러 메시지가 있을 경우 스낵바로 알림
+    // 에러가 있을 경우 스낵바 1회만 표시하고 여기서 함수 즉시 종료
     if (message != null) {
       AppSnackBar.showError(context, message);
-    // 로그인 성공 시 이전에 떠 있던 에러 스낵바 즉시 제거
-    } else {
-      AppSnackBar.hide(context);
-      await provider.initTodaySchedule();
-      if (!mounted) return;
-
-      provider.getSchedulesForMonth(provider.selectedDate);
-
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const HomeScreen()),
-      );
+      return;   // 에러 시 여기서 즉시 종료
     }
+
+    // 에러가 없을 때(진짜 로그인 성공)만 일정 로드 후 홈 화면으로 이동
+    AppSnackBar.hide(context);
+    await provider.initTodaySchedule();
+    if (!mounted) return;
+
+    provider.getSchedulesForMonth(provider.selectedDate);
+
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (_) => const HomeScreen()),
+    );
   }
 
   // 구글 소셜 로그인 처리 함수

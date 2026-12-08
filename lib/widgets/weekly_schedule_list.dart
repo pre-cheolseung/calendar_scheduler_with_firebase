@@ -46,6 +46,7 @@ class WeeklyScheduleList extends StatelessWidget {
 
     return ListView.builder(
       padding: const EdgeInsets.only(bottom: 80.0),   // 우측 하단 + 버튼에 가리지 않게 여백 확보
+      physics: const AlwaysScrollableScrollPhysics(),
       itemCount: daysWithSchedules.length,
       itemBuilder: (context, groupIndex) {
         final day = daysWithSchedules[groupIndex].day;
