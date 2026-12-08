@@ -91,6 +91,23 @@ class GoogleCalendarRepository {
       final rawLocation = (map['location'] as String?)?.trim();   // 구글 장소 자동 연결
       final rawDescription = (map['description'] as String?)?.trim();   // 구글 메모 자동 연결
 
+      // 구글 캘린더 알림 파싱
+      int? googleReminderMinutes;
+      // 종일 일정은 정각 알림이 부자연스러우므로 시간이 지정된 일정에만 적용
+      if (startMap['dateTime'] != null) {
+        final remindersMap = map['reminders'] as Map<String, dynamic>?;
+        if (remindersMap != null) {
+          final overrides = remindersMap['overrides'] as List<dynamic>?;
+          if (overrides != null && overrides.isNotEmpty) {
+            final first = overrides.first as Map<String, dynamic>;
+            googleReminderMinutes = first['minutes'] as int?;
+          } else if (remindersMap['useDefault'] == true) {
+            googleReminderMinutes = 10;   // 구글 캘린더 기본 알림 (10분 전)
+          }
+        }
+      }
+
+      // ScheduleModel 생성
       final schedule = ScheduleModel(
         id: 'google_$id',
         content: content,
@@ -103,6 +120,7 @@ class GoogleCalendarRepository {
         memo: (rawDescription != null && rawDescription.isNotEmpty)
             ? rawDescription
             : null,
+        reminderMinutes: googleReminderMinutes
       );
 
       result.update(
