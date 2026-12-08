@@ -67,6 +67,21 @@
 <!--		<string>UIInterfaceOrientationLandscapeLeft</string>-->
 <!--		<string>UIInterfaceOrientationLandscapeRight</string>-->
 	</array>
+    <!-- Google Sign-In 클라이언트 ID 등록 -->
+    <key>GIDClientID</key>
+    <string>627259453558-ojhe5fksl71u0pd3tdmbjimpkqp5ukr6.apps.googleusercontent.com</string>
+    <!-- 구글 로그인 완료 후 앱으로 돌아오기 위한 URL Scheme 등록 -->
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeRole</key>
+            <string>Editor</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>com.googleusercontent.apps.627259453558-ojhe5fksl71u0pd3tdmbjimpkqp5ukr6</string>
+            </array>
+        </dict>
+    </array>
     <key>NSUserNotificationsUsageDescription</key>
     <string>Notification permission is required to send alerts before the schedule starts!</string>
 </dict>

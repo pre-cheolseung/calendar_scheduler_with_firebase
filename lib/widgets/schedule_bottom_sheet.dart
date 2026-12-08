@@ -112,7 +112,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                       // 텍스트 필드를 한 번에 관리할 수 있는 폼
                       child: Form(
                         key: formKey,   // Form을 조작하는 키 값
-                        autovalidateMode: AutovalidateMode.onUserInteraction, // 입력하는 즉시 빨간 테두리 해제
+                        autovalidateMode: AutovalidateMode.onUserInteraction,   // 입력하는 즉시 빨간 테두리 해제
                         child: SafeArea(
                           bottom: false,   // Bottom overflowed 경고 방지
                           child: Container(
@@ -123,6 +123,10 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                             ),
                             // 키보드와 UI 공간 확보를 위해 높이를 화면의 64%로 조정
                             height: MediaQuery.of(context).size.height * 0.64 + bottomInset,
+                            constraints: BoxConstraints(
+                              // 항상 상단 바깥 배경 10% 확보
+                              maxHeight: MediaQuery.of(context).size.height * 0.9,
+                            ),
                             child: Padding(
                               padding: EdgeInsets.only(
                                 left: 16.0,
@@ -133,20 +137,42 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  // 드래그 핸들 바(손잡이)
-                                  Center(
-                                    child: Container(
-                                      width: 40.0,
-                                      height: 4.0,
-                                      margin: const EdgeInsets.only(bottom: 16.0),
-                                      decoration: BoxDecoration(
-                                        color: Colors.grey.shade300,
-                                        borderRadius: BorderRadius.circular(2.0),
-                                      ),
+                                  // 드래그 핸들 바 + 우측 상단 닫기(X) 버튼
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 12.0),
+                                    child: Stack(
+                                      alignment: Alignment.center,
+                                      children: [
+                                        Container(
+                                          height: 4.0,
+                                          width: 40.0,
+                                          decoration: BoxDecoration(
+                                            color: Colors.grey.shade300,
+                                            borderRadius: BorderRadius.circular(2.0),
+                                          ),
+                                        ),
+                                        Align(
+                                          alignment: Alignment.centerRight,
+                                          child: IconButton(
+                                            onPressed: _isLoading
+                                                ? null
+                                                : () => Navigator.of(context).pop(),
+                                            icon: const Icon(
+                                              Icons.close,
+                                              color: subTextColor,
+                                              size: 22.0,
+                                            ),
+                                            padding: EdgeInsets.zero,
+                                            constraints: const BoxConstraints(),
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                   Expanded(
                                     child: SingleChildScrollView(
+                                      // 맨 위에서 아래로 당길 때 바텀 시트 닫힘 전달
+                                      physics: const ClampingScrollPhysics(),
                                       child: Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
