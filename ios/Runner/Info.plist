@@ -63,8 +63,9 @@
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
 		<string>UIInterfaceOrientationPortraitUpsideDown</string>
-		<string>UIInterfaceOrientationLandscapeLeft</string>
-		<string>UIInterfaceOrientationLandscapeRight</string>
+        <!-- 세로 방향(Portrait)으로 화면 고정 -->
+<!--		<string>UIInterfaceOrientationLandscapeLeft</string>-->
+<!--		<string>UIInterfaceOrientationLandscapeRight</string>-->
 	</array>
     <key>NSUserNotificationsUsageDescription</key>
     <string>Notification permission is required to send alerts before the schedule starts!</string>
