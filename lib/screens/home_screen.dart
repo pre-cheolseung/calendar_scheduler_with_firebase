@@ -1,3 +1,5 @@
+import 'dart:async';   // Timer 사용
+
 import 'package:flutter/material.dart';
 
 import 'package:calendar_scheduler/consts/colors.dart';
@@ -33,6 +35,27 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   CalendarFormat _calendarFormat = CalendarFormat.month;   // 기본값은 월간 달력(month), 전환 시 주간 달력(week)
   bool _isLoading = false;   // 탈퇴 처리 중 로딩 상태 변수
+  Timer? _syncTimer;   // 3분 주기 구글 캘린더 자동 동기화 타이머
+
+  @override
+  void initState() {
+    super.initState();
+    // 앱 화면이 켜져 있는 동안 3분마다 구글 캘린더 자동 동기화
+    _syncTimer = Timer.periodic(const Duration(minutes: 1), (_) {
+      if (!mounted) return;
+      final provider = context.read<ScheduleProvider>();
+      provider.refreshGoogleEventsForMonth(
+        provider.selectedDate,
+        isAuto: true,
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    _syncTimer?.cancel();   // 화면이 닫힐 때 메모리 누수 방지를 위해 타이머 정리
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
