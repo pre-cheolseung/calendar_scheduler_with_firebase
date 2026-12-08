@@ -197,6 +197,8 @@ class WeeklyScheduleList extends StatelessWidget {
           child: ScheduleCard(
             startTime: schedule.startTime,
             endTime: schedule.endTime,
+            startMinute: schedule.startMinute,
+            endMinute: schedule.endMinute,
             content: schedule.content,
             location: schedule.location,
             memo: schedule.memo,

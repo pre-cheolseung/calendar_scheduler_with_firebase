@@ -6,17 +6,26 @@ import 'package:calendar_scheduler/consts/colors.dart';
 class CustomTimePicker extends StatelessWidget {
   final String label;   // 라벨 ('Start time', 'End time')
   final int selectedHour;   // 현재 선택된 시간 (0 ~ 24)
+  final int selectedMinute;   // 현재 선택된 분 (00, 15, 30, 45)
   final ValueChanged<int> onChanged;   // 시간 선택 완료 시 실행할 콜백
+  final ValueChanged<int> onMinuteChanged;   // 분 선택 완료 시 실행할 콜백
 
   const CustomTimePicker({
     super.key,
     required this.label,
     required this.selectedHour,
+    this.selectedMinute = 0,
     required this.onChanged,
+    required this.onMinuteChanged,
   });
+
+  static const List<int> _minuteOptions = [0, 15, 30, 45];
 
   @override
   Widget build(BuildContext context) {
+    final formatted =
+        '${selectedHour.toString().padLeft(2, '0')}:${selectedMinute.toString().padLeft(2, '0')}';
+    
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -30,7 +39,7 @@ class CustomTimePicker extends StatelessWidget {
         ),
         const SizedBox(height: 6.0),
         InkWell(
-          onTap: () => _showWheelPicker(context),
+          onTap: () => _showPickerModal(context),
           borderRadius: BorderRadius.circular(12.0),
           child: Container(
             padding: const EdgeInsets.symmetric(
@@ -49,7 +58,7 @@ class CustomTimePicker extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  '${selectedHour.toString().padLeft(2, '0')}:00',
+                  formatted,   // '00' 고정 대신 선택한 분(00, 15, 30, 45) 표시
                   style: const TextStyle(
                     fontSize: 15.0,
                     fontWeight: FontWeight.w600,
@@ -70,8 +79,9 @@ class CustomTimePicker extends StatelessWidget {
   }
 
   // 스크롤 휠 시간 선택 팝업 (실시간 반영 + 빈 공간 탭 시 유지)
-  void _showWheelPicker(BuildContext context) {
-    final initialHour = selectedHour;   // Cancel 시 되돌릴 원래 시간 기억
+  void _showPickerModal(BuildContext context) {
+    int tempHour = selectedHour;
+    int tempMinute = _minuteOptions.contains(selectedMinute) ? selectedMinute : 0;
 
     showModalBottomSheet(
       context: context,
@@ -79,74 +89,113 @@ class CustomTimePicker extends StatelessWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20.0)),
       ),
-      builder: (context) {
-        return SizedBox(
-          height: 250.0,
-          child: Column(
-            children: [
-              // 상단 취소 및 완료 버튼 바
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16.0,
-                  vertical: 8.0,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    TextButton(
-                      onPressed: () {
-                        onChanged(initialHour);   // 취소 누르면 원래 시간으로 복구
-                        Navigator.of(context).pop();
-                      },
-                      child: const Text(
-                        'Cancel',
-                        style: TextStyle(color: Colors.grey),
-                      ),
+      builder: (_) {
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            return SizedBox(
+              height: 260.0,
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16.0,
+                      vertical: 8.0,
                     ),
-                    const Text(
-                      'Select Time',
-                      style: TextStyle(
-                        fontSize: 16.0,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: () => Navigator.of(context).pop(),   // 이미 실시간 반영되었으므로 닫기만 실행
-                      child: const Text(
-                        'Done',
-                        style: TextStyle(
-                          color: primaryColor,
-                          fontWeight: FontWeight.bold,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(context),
+                          child: const Text(
+                            'Cancel',
+                            style: TextStyle(color: subTextColor),
+                          ),
                         ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Divider(height: 1.0),
-              // 시간 스크롤 휠 (0 ~ 24시)
-              Expanded(
-                child: CupertinoPicker(
-                  itemExtent: 40.0,
-                  scrollController: FixedExtentScrollController(initialItem: selectedHour),
-                  onSelectedItemChanged: (index) {
-                    onChanged(index);   // 휠을 돌리는 즉시 실시간 반영
-                  },
-                  children: List.generate(25, (index) {
-                    return Center(
-                      child: Text(
-                        '${index.toString().padLeft(2, '0')}:00',
-                        style: const TextStyle(
-                          fontSize: 18.0,
-                          fontWeight: FontWeight.w500,
+                        Text(
+                          label,
+                          style: const TextStyle(
+                            fontSize: 15.0,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
-                      ),
-                    );
-                  }),
-                ),
+                        TextButton(
+                          onPressed: () {
+                            onChanged(tempHour);
+                            onMinuteChanged(tempHour == 24 ? 0 : tempMinute);
+                            Navigator.pop(context);
+                          },
+                          child: const Text(
+                            'Done',
+                            style: TextStyle(
+                              color: primaryColor,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Divider(height: 1),
+                  Expanded(
+                    child: Row(
+                      children: [
+                        // 시(Hour) 휠
+                        Expanded(
+                          child: CupertinoPicker(
+                            itemExtent: 36.0,
+                            scrollController: FixedExtentScrollController(
+                              initialItem: tempHour.clamp(0, 24),
+                            ),
+                            onSelectedItemChanged: (index) {
+                              setModalState(() {
+                                tempHour = index;
+                                if (tempHour == 24) tempMinute = 0;
+                              });
+                            },
+                            children: List.generate(
+                              25,
+                              (i) => Center(
+                                child: Text(
+                                  '${i.toString().padLeft(2, '0')} h',
+                                  style: const TextStyle(fontSize: 17.0),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        // 분(Minute) 휠 (00, 15, 30, 45)
+                        Expanded(
+                          child: CupertinoPicker(
+                            itemExtent: 36.0,
+                            scrollController: FixedExtentScrollController(
+                              initialItem: _minuteOptions.indexOf(tempMinute),
+                            ),
+                            onSelectedItemChanged: (index) {
+                              setModalState(() {
+                                tempMinute = tempHour == 24
+                                    ? 0
+                                    : _minuteOptions[index];
+                              });
+                            },
+                            children: _minuteOptions
+                                .map(
+                                  (m) => Center(
+                                    child: Text(
+                                      '${m.toString().padLeft(2, '0')} m',
+                                      style: const TextStyle(fontSize: 17.0),
+                                    ),
+                                  ),
+                                )
+                                .toList(),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            );
+          },
         );
       },
     );

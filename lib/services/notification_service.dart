@@ -98,18 +98,29 @@ class NotificationService {
     // if (notifyTime.isBefore(DateTime.now())) return;
     /**********************************************************************/
     
-    final startStr = '${schedule.startTime.toString().padLeft(2, '0')}:00';
-    final endStr = '${schedule.endTime.toString().padLeft(2, '0')}:00';
+    final startStr =
+        '${schedule.startTime.toString().padLeft(2, '0')}:${schedule.startMinute.toString().padLeft(2, '0')}';
+    final endStr =
+        '${schedule.endTime.toString().padLeft(2, '0')}:${schedule.endMinute.toString().padLeft(2, '0')}';
     final timeInfo = minutes == 0
         ? 'Starting now ($startStr - $endStr)'
         : 'Starts in $minutes min ($startStr - $endStr)';
+    // 구글 일정일 때 · Google Calendar가 표시
+    final parts = <String>[
+      timeInfo,
+      if (schedule.location != null && schedule.location!.isNotEmpty)
+        schedule.location!,
+      if (schedule.id.startsWith('google_')) 'Google Calendar',
+    ];
 
     await _plugin.zonedSchedule(
       id: _toNotificationId(schedule.id),
       title: schedule.content,   // 첫 줄(굵은 제목): 일정 내용
-      body: schedule.location != null && schedule.location!.isNotEmpty
-          ? '$timeInfo · ${schedule.location}'
-          : timeInfo,   // 둘째 줄(본문): 시간 범위 및 장소
+      // 둘째 줄(본문): 시간 범위 및 장소
+      // body: schedule.location != null && schedule.location!.isNotEmpty
+      //     ? '$timeInfo · ${schedule.location}'
+      //     : timeInfo,
+      body: parts.join(' · '),   // 둘째 줄(본문): 시간 범위 및 장소, 알림 출처
       scheduledDate: tz.TZDateTime.from(notifyTime, tz.local),
       notificationDetails: const NotificationDetails(
         android: AndroidNotificationDetails(

@@ -6,6 +6,8 @@ import 'package:calendar_scheduler/consts/colors.dart';
 class ScheduleCard extends StatelessWidget {
   final int startTime;
   final int endTime;
+  final int startMinute;
+  final int endMinute;
   final String content;
   final String? location;   // 장소 필드
   final String? memo;   // 메모 필드
@@ -17,6 +19,8 @@ class ScheduleCard extends StatelessWidget {
     super.key,
     required this.startTime,
     required this.endTime,
+    required this.startMinute,
+    required this.endMinute,
     required this.content,
     this.location,
     this.memo,
@@ -55,6 +59,8 @@ class ScheduleCard extends StatelessWidget {
               _Time(
                 startTime: startTime,
                 endTime: endTime,
+                startMinute: startMinute,
+                endMinute: endMinute,
                 color: tagColor,
               ),
               const SizedBox(width: 16.0),
@@ -79,11 +85,15 @@ class ScheduleCard extends StatelessWidget {
 class _Time extends StatelessWidget {
   final int startTime;   // 시작 시간
   final int endTime;   // 종료 시간
+  final int startMinute;   // 종료 분
+  final int endMinute;   // 종료 분
   final Color color;   // 시간 글자 색
 
   const _Time({
     required this.startTime,
     required this.endTime,
+    required this.startMinute,
+    required this.endMinute,
     required this.color,
   });
 
@@ -100,11 +110,13 @@ class _Time extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '${startTime.toString().padLeft(2, '0')}:00',   // 숫자가 두 자릿수가 안 되면 0을 삽입
+          // 숫자가 두 자릿수가 안 되면 0을 삽입
+          '${startTime.toString().padLeft(2, '0')}:${startMinute.toString().padLeft(2, '0')}',
           style: textStyle,
         ),
         Text(
-          '${endTime.toString().padLeft(2, '0')}:00',   // 숫자가 두 자릿수가 안 되면 0을 삽입
+          // 숫자가 두 자릿수가 안 되면 0을 삽입
+          '${endTime.toString().padLeft(2, '0')}:${endMinute.toString().padLeft(2, '0')}',
           style: textStyle.copyWith(
             fontSize: 10.0,
           ),

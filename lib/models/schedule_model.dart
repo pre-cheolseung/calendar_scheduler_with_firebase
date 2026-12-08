@@ -5,6 +5,8 @@ class ScheduleModel {
   final DateTime date;
   final int startTime;
   final int endTime;
+  final int startMinute;   // 시작 분 (0, 15, 30, 45)
+  final int endMinute;   // 종료 분 (0, 15, 30, 45)
   final String content;
   final String? location;   // 장소 (선택 사항)
   final String? memo;   // 상세 메모 (선택 사항)
@@ -16,6 +18,8 @@ class ScheduleModel {
     required this.date,
     required this.startTime,
     required this.endTime,
+    this.startMinute = 0,
+    this.endMinute = 0,
     required this.content,
     this.location,
     this.memo,
@@ -30,6 +34,8 @@ class ScheduleModel {
       date = DateTime.parse(json['date']),
       startTime = json['startTime'],
       endTime = json['endTime'],
+      startMinute = json['startMinute'] ?? 0,
+      endMinute = json['endMinute'] ?? 0,
       content = json['content'],
       location = json['location'],
       memo = json['memo'],
@@ -43,6 +49,8 @@ class ScheduleModel {
       'date': '${date.year}${date.month.toString().padLeft(2, '0')}${date.day.toString().padLeft(2, '0')}',
       'startTime': startTime,
       'endTime': endTime,
+      'startMinute': startMinute,
+      'endMinute': endMinute,
       'content': content,
       if (location != null && location!.isNotEmpty) 'location': location,
       if (memo != null && memo!.isNotEmpty) 'memo': memo,
@@ -58,6 +66,8 @@ class ScheduleModel {
     DateTime? date,
     int? startTime,
     int? endTime,
+    int? startMinute,
+    int? endMinute,
     String? content,
     Object? location = _sentinel,
     Object? memo = _sentinel,
@@ -69,6 +79,8 @@ class ScheduleModel {
       date: date ?? this.date,
       startTime: startTime ?? this.startTime,
       endTime: endTime ?? this.endTime,
+      startMinute: startMinute ?? this.startMinute,
+      endMinute: endMinute ?? this.endMinute,
       content: content ?? this.content,
       location: identical(location, _sentinel) ? this.location : location as String?,
       memo: identical(memo, _sentinel) ? this.memo : memo as String?,

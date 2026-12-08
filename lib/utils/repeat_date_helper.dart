@@ -9,13 +9,28 @@ class RepeatDateHelper {
   }
 
   // 시작 시간순(같으면 종료 시간순)으로 정렬
-  static List<ScheduleModel> sortSchedules(List<ScheduleModel> schedules) {
-    return schedules
-      ..sort((a, b) {
-        final startCompare = a.startTime.compareTo(b.startTime);
-        if (startCompare != 0) return startCompare;
-        return a.endTime.compareTo(b.endTime);
-      });
+  // 정각 단위 시간 지원
+  // static List<ScheduleModel> sortSchedules(List<ScheduleModel> schedules) {
+  //   return schedules
+  //     ..sort((a, b) {
+  //       final startCompare = a.startTime.compareTo(b.startTime);
+  //       if (startCompare != 0) return startCompare;
+  //       return a.endTime.compareTo(b.endTime);
+  //     });
+  // }
+  // 분 단위 시간 지원
+  static List<ScheduleModel> sortSchedules(List<ScheduleModel> list) {
+    final sorted = [...list];
+    sorted.sort((a, b) {
+      final aStart = a.startTime * 60 + a.startMinute;
+      final bStart = b.startTime * 60 + b.startMinute;
+      if (aStart != bStart) return aStart.compareTo(bStart);
+
+      final aEnd = a.endTime * 60 + a.endMinute;
+      final bEnd = b.endTime * 60 + b.endMinute;
+      return aEnd.compareTo(bEnd);
+    });
+    return sorted;
   }
 
   // 시작일부터 종료일까지 반복 주기에 맞는 날짜 리스트 생성

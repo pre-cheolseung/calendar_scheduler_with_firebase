@@ -65,8 +65,32 @@ class GoogleCalendarRepository {
 
       DateTime eventDate;
       int startHour;
+      int startMinute;
       int endHour;
+      int endMinute;
 
+      // 정각 단위 시간 지원
+      // if (startMap['dateTime'] != null) {
+      //   // 일반 시간 지정 일정 (로컬 시간대로 변환)
+      //   final startDt = DateTime.parse(startMap['dateTime'] as String).toLocal();
+      //   final endDt = DateTime.parse(endMap['dateTime'] as String).toLocal();
+
+      //   eventDate = RepeatDateHelper.normalizeDate(startDt);
+      //   startHour = startDt.hour;
+      //   // 분 단위가 있거나 자정을 넘기는 경우 보정
+      //   endHour = endDt.minute > 0 ? endDt.hour + 1 : endDt.hour;
+      //   if (endHour <= startHour) endHour = startHour + 1;
+      //   if (endHour > 24) endHour = 24;
+      // } else if (startMap['date'] != null) {
+      //   // 종일(All-day) 일정 (0시 ~ 24시로 표시)
+      //   final parsed = DateTime.parse(startMap['date'] as String);
+      //   eventDate = RepeatDateHelper.normalizeDate(parsed);
+      //   startHour = 0;
+      //   endHour = 24;
+      // } else {
+      //   continue;
+      // }
+      // 15분 단위 시간 지원
       if (startMap['dateTime'] != null) {
         // 일반 시간 지정 일정 (로컬 시간대로 변환)
         final startDt = DateTime.parse(startMap['dateTime'] as String).toLocal();
@@ -74,16 +98,26 @@ class GoogleCalendarRepository {
 
         eventDate = RepeatDateHelper.normalizeDate(startDt);
         startHour = startDt.hour;
-        // 분 단위가 있거나 자정을 넘기는 경우 보정
-        endHour = endDt.minute > 0 ? endDt.hour + 1 : endDt.hour;
-        if (endHour <= startHour) endHour = startHour + 1;
-        if (endHour > 24) endHour = 24;
+        startMinute = startDt.minute;
+        endHour = endDt.hour;
+        endMinute = endDt.minute;
+
+        // 종료 시각이 시작 시각보다 이르거나 같으면 +15분 보정
+        if (endHour * 60 + endMinute <= startHour * 60 + startMinute) {
+          endMinute += 15;
+          if (endMinute >= 60) {
+            endHour = (endHour + 1).clamp(0, 24);
+            endMinute = 0;
+          }
+        }
       } else if (startMap['date'] != null) {
         // 종일(All-day) 일정 (0시 ~ 24시로 표시)
         final parsed = DateTime.parse(startMap['date'] as String);
         eventDate = RepeatDateHelper.normalizeDate(parsed);
         startHour = 0;
+        startMinute = 0;
         endHour = 24;
+        endMinute = 0;
       } else {
         continue;
       }
@@ -114,6 +148,8 @@ class GoogleCalendarRepository {
         date: eventDate,
         startTime: startHour,
         endTime: endHour,
+        startMinute: startMinute,
+        endMinute: endMinute,
         location: (rawLocation != null && rawLocation.isNotEmpty)
             ? rawLocation
             : null,

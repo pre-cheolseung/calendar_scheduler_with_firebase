@@ -39,6 +39,8 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
 
   int startTime = 9;   // 시작 시간 저장 변수
   int endTime = 10;   // 종료 시간 저장 변수
+  int startMinute = 0;   // 시작 분 저장 변수
+  int endMinute = 0;   // 종료 시간 저장 변수
   String? content;   // 일정 내용 저장 변수
   RepeatType _repeatType = RepeatType.none;   // 선택된 일정 반복 주기
   late DateTime _repeatEndDate;   // 일정 반복 종료 날짜
@@ -54,6 +56,8 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
     if (widget.existingSchedule != null) {
       startTime = widget.existingSchedule!.startTime;
       endTime = widget.existingSchedule!.endTime;
+      startMinute = widget.existingSchedule?.startMinute ?? 0;
+      endMinute = widget.existingSchedule?.endMinute ?? 0;
       content = widget.existingSchedule!.content;
       // 수정 모드일 경우 기존 장소 및 메모를 불러오고, 새 일정이면 빈 칸('')으로 시작
       _locationController.text = widget.existingSchedule?.location ?? '';
@@ -153,12 +157,28 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                                 child: CustomTimePicker(
                                                   label: 'Start time',
                                                   selectedHour: startTime,
+                                                  selectedMinute: startMinute,
                                                   onChanged: (pickedHour) {
                                                     setState(() {
                                                       startTime = pickedHour;
-                                                      // 종료 시간이 시작 시간보다 이르면 자동으로 +1시간 보정
-                                                      if (endTime <= startTime && startTime < 24) {
+                                                      // 종료 시각이 시작 시각보다 이르거나 같으면 +1시간 보정
+                                                      if (endTime * 60 + endMinute <=
+                                                          startTime * 60 + startMinute &&
+                                                          startTime < 24) {
                                                         endTime = startTime + 1;
+                                                        endMinute = startMinute;
+                                                      }
+                                                    });
+                                                  },
+                                                  onMinuteChanged: (pickedMinute) {
+                                                    setState(() {
+                                                      startMinute = pickedMinute;
+                                                      // 분을 바꿨을 때 종료 시각이 시작 시각보다 이르거나 같아지면 보정
+                                                      if (endTime * 60 + endMinute <=
+                                                          startTime * 60 + startMinute &&
+                                                          startTime < 24) {
+                                                        endTime = startTime + 1;
+                                                        endMinute = startMinute;
                                                       }
                                                     });
                                                   },
@@ -169,9 +189,16 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                                 child: CustomTimePicker(
                                                   label: 'End time',
                                                   selectedHour: endTime,
+                                                  selectedMinute: endMinute,
                                                   onChanged: (pickedHour) {
                                                     setState(() {
                                                       endTime = pickedHour;
+                                                      if (endTime == 24) endMinute = 0;
+                                                    });
+                                                  },
+                                                  onMinuteChanged: (pickedMinute) {
+                                                    setState(() {
+                                                      endMinute = endTime == 24 ? 0 : pickedMinute;
                                                     });
                                                   },
                                                 ),
@@ -312,9 +339,8 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
       // debugPrint('endTime: $endTime');   // 종료 시간 출력
       // debugPrint('content: $content');   // 내용 출력
 
-      if (endTime < startTime) {
+      if (endTime * 60 + endMinute <= startTime * 60 + startMinute) {
         AppSnackBar.showError(context, 'End time must be after start time!');
-
         return;
       }
 
@@ -340,6 +366,8 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
               newSchedule: widget.existingSchedule!.copyWith(
                 startTime: startTime,
                 endTime: endTime,
+                startMinute: startMinute,
+                endMinute: endMinute,
                 content: content!,
                 location: locationValue,
                 memo: memoValue,
@@ -359,6 +387,8 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                 date: widget.selectedDate,
                 startTime: startTime,
                 endTime: endTime,
+                startMinute: startMinute,
+                endMinute: endMinute,
                 content: content!,
                 location: locationValue,
                 memo: memoValue,
@@ -377,6 +407,8 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
               date: widget.selectedDate,
               startTime: startTime,
               endTime: endTime,
+              startMinute: startMinute,
+              endMinute: endMinute,
               content: content!,
               location: locationValue,
               memo: memoValue,
