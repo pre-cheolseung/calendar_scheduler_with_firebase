@@ -6,6 +6,7 @@ import 'package:calendar_scheduler/providers/schedule_provider.dart';
 import 'package:calendar_scheduler/utils/repeat_date_helper.dart';
 import 'package:calendar_scheduler/widgets/app_dialog.dart';
 import 'package:calendar_scheduler/widgets/app_snack_bar.dart';
+import 'package:calendar_scheduler/widgets/category_filter_bar.dart';
 import 'package:calendar_scheduler/widgets/schedule_bottom_sheet.dart';
 import 'package:calendar_scheduler/widgets/schedule_card.dart';
 
@@ -14,10 +15,12 @@ import 'package:provider/provider.dart';
 
 class WeeklyScheduleList extends StatelessWidget {
   final DateTime selectedDate;
+  final String? selectedFilter;   // null = 전체, 'google' = 구글 일정, '8B5CF6' 등 = 6자리 hex
 
   const WeeklyScheduleList({
     super.key,
     required this.selectedDate,
+    this.selectedFilter,
   });
 
   @override
@@ -25,9 +28,14 @@ class WeeklyScheduleList extends StatelessWidget {
     final provider = context.watch<ScheduleProvider>();   // Provider 변경이 있을 때마다 build 함수 재실행
     final weekDays = RepeatDateHelper.getWeekDays(selectedDate);
 
-    // 이번 주 7일 중 일정이 있는 날짜만 수집 (일정이 아예 없으면 안내 문구 표시)
+    // 이번 주 7일 중 선택된 필터에 맞는 일정이 있는 날짜만 수집 (일정이 아예 없으면 안내 문구 표시)
     final daysWithSchedules = weekDays
-        .map((day) => (day: day, schedules: provider.cache[day] ?? []))
+        .map((day) {
+          final filtered = (provider.cache[day] ?? [])
+              .where((s) => CategoryFilterBar.matchesFilter(s, selectedFilter))
+              .toList();
+          return (day: day, schedules: filtered);
+        })
         .where((entry) => entry.schedules.isNotEmpty)
         .toList();
 

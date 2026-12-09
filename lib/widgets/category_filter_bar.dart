@@ -1,0 +1,142 @@
+import 'package:flutter/material.dart';
+
+import 'package:calendar_scheduler/consts/colors.dart';
+import 'package:calendar_scheduler/models/schedule_model.dart';
+
+// 카테고리(색상 태그 및 구글 일정) 필터 바 위젯
+class CategoryFilterBar extends StatelessWidget {
+  final String? selectedFilter;   // null = 전체, 'google' = 구글 일정, '8B5CF6' 등 = 6자리 hex
+  final bool showGoogleFilter;    // 구글 로그인 유저일 때만 Google 칩 표시
+  final ValueChanged<String?> onFilterChanged;
+
+  const CategoryFilterBar({
+    super.key,
+    required this.selectedFilter,
+    required this.showGoogleFilter,
+    required this.onFilterChanged,
+  });
+
+  // scheduleTagColors(5종)와 1:1 매칭되는 라벨 목록
+  static const List<String> _tagLabels = [
+    'Purple',
+    'Blue',
+    'Mint',
+    'Coral',
+    'Amber',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 36.0,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16.0),
+        children: [
+          // 전체(All) 칩
+          _buildChip(
+            label: 'All',
+            isSelected: selectedFilter == null,
+            activeColor: primaryColor,
+            onTap: () => onFilterChanged(null),
+          ),
+          const SizedBox(width: 8.0),
+
+          // 구글 일정 필터 칩 (구글 로그인 유저만 표시)
+          if (showGoogleFilter) ...[
+            _buildChip(
+              label: 'Google',
+              isSelected: selectedFilter == 'google',
+              activeColor: googleEventColor,
+              leading: Image.asset(
+                'assets/img/google_logo.png',
+                height: 14.0,
+                width: 14.0,
+              ),
+              onTap: () => onFilterChanged(
+                selectedFilter == 'google' ? null : 'google',
+              ),
+            ),
+            const SizedBox(width: 8.0),
+          ],
+
+          // scheduleTagColors 5종 기반 색상 필터 칩
+          ...List.generate(scheduleTagColors.length, (index) {
+            final color = scheduleTagColors[index];
+            final hex = colorToHex(color);   // '8B5CF6' 형태로 자동 변환
+            final isSelected = selectedFilter?.replaceAll('#', '').toUpperCase() == hex;
+
+            return Padding(
+              padding: const EdgeInsets.only(right: 8.0),
+              child: _buildChip(
+                label: _tagLabels[index],
+                isSelected: isSelected,
+                activeColor: color,
+                leading: Container(
+                  height: 10.0,
+                  width: 10.0,
+                  decoration: BoxDecoration(
+                    color: isSelected ? Colors.white : color,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                onTap: () => onFilterChanged(isSelected ? null : hex),
+              ),
+            );
+          }),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildChip({
+    required String label,
+    required bool isSelected,
+    required Color activeColor,
+    Widget? leading,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(
+          horizontal: 12.0,
+          vertical: 6.0,
+        ),
+        decoration: BoxDecoration(
+          color: isSelected ? activeColor : const Color(0xFFF5F6F8),
+          borderRadius: BorderRadius.circular(20.0),
+          border: Border.all(
+            color: isSelected ? activeColor : Colors.grey.shade200,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (leading != null) ...[
+              leading,
+              const SizedBox(width: 6.0),
+            ],
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                color: isSelected ? Colors.white : Colors.black87,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // 월간 및 주간 공용 일정 필터 판별 함수
+  static bool matchesFilter(ScheduleModel schedule, String? filter) {
+    if (filter == null) return true;
+    if (filter == 'google') return schedule.id.startsWith('google_');
+    if (schedule.id.startsWith('google_')) return false;
+    return colorToHex(hexToColor(schedule.colorHex)) == filter;
+  }
+}

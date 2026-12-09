@@ -73,6 +73,7 @@ An app for saving and viewing schedules by date and time.
   - Sort by start time (if same, sort by end time)
   - Mark dates with a dot
   - Weekly query
+  - Filter by category (color tags and Google Calendar)
 - Check how many events are on the selected dates
 - Keyword search available
 - Google Calendar integration (read-only)
@@ -111,6 +112,7 @@ An app for saving and viewing schedules by date and time.
   - 시작 시간순(같으면 종료 시간순)으로 정렬
   - 일정이 있는 날짜에 점 표시
   - 주 단위 조회 가능
+  - 카테고리(색상 태그 및 구글 일정) 필터링
 - 선택한 날짜에 몇 개의 일정이 있는지 확인
 - 키워드 검색 가능
 - 구글 캘린더 연동 (읽기 전용)

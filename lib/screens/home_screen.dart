@@ -12,6 +12,7 @@ import 'package:calendar_scheduler/utils/repeat_date_helper.dart';
 import 'package:calendar_scheduler/widgets/app_dialog.dart';
 import 'package:calendar_scheduler/widgets/app_lifecycle_observer.dart';
 import 'package:calendar_scheduler/widgets/app_snack_bar.dart';
+import 'package:calendar_scheduler/widgets/category_filter_bar.dart';
 import 'package:calendar_scheduler/widgets/home_top_bar.dart';
 import 'package:calendar_scheduler/widgets/loading_overlay.dart';
 import 'package:calendar_scheduler/widgets/main_calendar.dart';
@@ -36,6 +37,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   CalendarFormat _calendarFormat = CalendarFormat.month;   // 기본값은 월간 달력(month), 전환 시 주간 달력(week)
   bool _isLoading = false;   // 탈퇴 처리 중 로딩 상태 변수
+  String? _selectedFilter;   // 카테고리 필터 상태 변수
   Timer? _syncTimer;   // 3분 주기 구글 캘린더 자동 동기화 타이머
 
   @override
@@ -67,9 +69,19 @@ class _HomeScreenState extends State<HomeScreen> {
     final selectedDate = provider.selectedDate;   // 선택된 날짜
     final schedules = provider.cache[selectedDate] ?? [];   // 선택된 날짜에 해당되는 일정들
     final isWeekMode = _calendarFormat == CalendarFormat.week;
-    // 주간 모드일 때는 이번 주 7일 전체 일정 개수를 합산
-    final weekTotalCount = RepeatDateHelper.getWeekDays(selectedDate)
-        .fold<int>(0, (sum, day) => sum + (provider.cache[day]?.length ?? 0));
+    // 주간 모드일 때는 이번 주 7일 중 현재 필터에 맞는 일정 개수를 합산
+    final weekTotalCount = RepeatDateHelper.getWeekDays(selectedDate).fold<int>(
+      0,
+      (sum, day) =>
+          sum +
+          (provider.cache[day] ?? [])
+              .where((s) => CategoryFilterBar.matchesFilter(s, _selectedFilter))
+              .length,
+    );
+    // 선택된 필터에 따라 일정 목록 필터링 (월간 및 주간 공용)
+    final filteredSchedules = schedules
+        .where((s) => CategoryFilterBar.matchesFilter(s, _selectedFilter))
+        .toList();
 
     return Stack(
       children: [
@@ -167,9 +179,20 @@ class _HomeScreenState extends State<HomeScreen> {
                   // 선택 날짜와 해당되는 일정을 보여주는 위젯
                   TodayBanner(
                     selectedDate: selectedDate,
-                    count: isWeekMode ? weekTotalCount : schedules.length,   // 일정 개수 입력
+                    count: isWeekMode ? weekTotalCount : filteredSchedules.length,   // 일정 개수 입력
                   ),
                   const SizedBox(height: 8.0),
+                  // 카테고리 필터 위젯
+                  CategoryFilterBar(
+                    selectedFilter: _selectedFilter,
+                    showGoogleFilter: isGoogleUser,
+                    onFilterChanged: (filter) {
+                      setState(() {
+                        _selectedFilter = filter;
+                      });
+                    },
+                  ),
+                  SizedBox(height: 8.0),
                   // 남은 공간을 모두 차지해서 보여주는 일정 위젯
                   Expanded(
                     child: isGoogleUser
@@ -177,9 +200,9 @@ class _HomeScreenState extends State<HomeScreen> {
                             color: primaryColor,
                             backgroundColor: Colors.white,
                             onRefresh: _onRefreshGoogle,
-                            child: _buildScheduleList(provider, selectedDate, schedules),
+                            child: _buildScheduleList(provider, selectedDate, filteredSchedules),
                           )
-                        : _buildScheduleList(provider, selectedDate, schedules),
+                        : _buildScheduleList(provider, selectedDate, filteredSchedules),
                   ),
                 ],
               ),
@@ -197,10 +220,13 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildScheduleList(
     ScheduleProvider provider,
     DateTime selectedDate,
-    List<ScheduleModel> schedules,
+    List<ScheduleModel> schedules,   // filteredSchedules 포함
   ) {
     if (_calendarFormat == CalendarFormat.week) {
-      return WeeklyScheduleList(selectedDate: selectedDate);
+      return WeeklyScheduleList(
+        selectedDate: selectedDate,
+        selectedFilter: _selectedFilter,   // 주간 모드용 필터 전달 확인
+      );
     }
 
     if (schedules.isEmpty) {
