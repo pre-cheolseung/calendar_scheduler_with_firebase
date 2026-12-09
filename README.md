@@ -45,6 +45,7 @@ An app for saving and viewing schedules by date and time.
 - http: ^1.6.0
 - intl: ^0.20.3
 - provider: ^6.1.5+1
+- shared_preferences: ^2.5.6
 - table_calendar: ^3.3.0
 - uuid: ^4.6.0
 - timezone: ^0.11.2
@@ -52,6 +53,7 @@ An app for saving and viewing schedules by date and time.
 
 ## Features
 
+- Supports light mode and dark mode
 - Sign up and log in
   - JWT
   - Firebase
@@ -91,6 +93,7 @@ An app for saving and viewing schedules by date and time.
 
 ## 기능
 
+- 라이트 모드 및 다크 모드 지원
 - 회원가입 및 로그인
   - JWT
   - Firebase

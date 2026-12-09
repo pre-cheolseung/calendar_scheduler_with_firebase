@@ -26,34 +26,57 @@ class _ScheduleSearchSheetState extends State<ScheduleSearchSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accentColor = isDark ? darkPrimaryColor : primaryColor;
+    final fillColor = isDark ? darkFieldFillColor : const Color(0xFFF5F6F8);
     final provider = context.watch<ScheduleProvider>();
     final results = provider.searchSchedules(_query);
 
     return Container(
       height: MediaQuery.of(context).size.height * 0.85,
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,   // 라이트 및 다크 모드 카드 배경색 자동 적용
         borderRadius: BorderRadius.vertical(top: Radius.circular(20.0)),
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16.0, 12.0, 16.0, 16.0),
         child: Column(
           children: [
-            // 드래그 핸들 바
-            Container(
-              width: 40.0,
-              height: 4.0,
-              margin: const EdgeInsets.only(bottom: 16.0),
-              decoration: BoxDecoration(
-                color: Colors.grey.shade300,
-                borderRadius: BorderRadius.circular(2.0),
+            // 드래그 핸들 바 + 우측 닫기(X) 버튼
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12.0),
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Container(
+                    width: 40.0,
+                    height: 4.0,
+                    decoration: BoxDecoration(
+                      color: isDark ? const Color(0xFF3A3A46) : Colors.grey.shade300,
+                      borderRadius: BorderRadius.circular(2.0),
+                    ),
+                  ),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: IconButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: Icon(
+                        Icons.close,
+                        color: isDark ? darkSubTextColor : subTextColor,
+                        size: 22.0,
+                      ),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                    ),
+                  ),
+                ],
               ),
             ),
             // 검색 입력창
             TextField(
               controller: _controller,
               autofocus: true,
-              cursorColor: primaryColor,
+              cursorColor: accentColor,
               onChanged: (val) {
                 setState(() {
                   _query = val;
@@ -62,18 +85,18 @@ class _ScheduleSearchSheetState extends State<ScheduleSearchSheet> {
               decoration: InputDecoration(
                 hintText: 'Search schedules...',
                 hintStyle: TextStyle(
-                  color: Colors.grey.shade400,
+                  color: isDark ? Colors.white38 : Colors.grey.shade400,
                   fontSize: 15.0,
                 ),
-                prefixIcon: const Icon(
+                prefixIcon: Icon(
                   Icons.search,
-                  color: primaryColor,
+                  color: accentColor,
                 ),
                 suffixIcon: _query.isNotEmpty
                     ? IconButton(
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.clear,
-                          color: Colors.grey,
+                          color: isDark ? darkSubTextColor : Colors.grey,
                           size: 18.0,
                         ),
                         onPressed: () {
@@ -85,7 +108,7 @@ class _ScheduleSearchSheetState extends State<ScheduleSearchSheet> {
                       )
                     : null,
                 filled: true,
-                fillColor: const Color(0xFFF5F6F8),
+                fillColor: fillColor,
                 isDense: true,
                 contentPadding: const EdgeInsets.symmetric(vertical: 12.0),
                 border: OutlineInputBorder(
@@ -101,14 +124,22 @@ class _ScheduleSearchSheetState extends State<ScheduleSearchSheet> {
                   ? Center(
                       child: Text(
                         'Enter a keyword to search!',
-                        style: TextStyle(color: Colors.grey.shade400),
+                        style: TextStyle(
+                          color: isDark
+                              ? Colors.white38
+                              : Colors.grey.shade400
+                        ),
                       ),
                     )
                   : results.isEmpty
                       ? Center(
                           child: Text(
                             'No matching schedules found!',
-                            style: TextStyle(color: Colors.grey.shade500),
+                            style: TextStyle(
+                              color: isDark
+                                  ? darkSubTextColor
+                                  : Colors.grey.shade500,
+                            ),
                           ),
                         )
                       : ListView.separated(
@@ -132,6 +163,8 @@ class _ScheduleSearchSheetState extends State<ScheduleSearchSheet> {
     ScheduleProvider provider,
     ScheduleModel item,
   ) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accentColor = isDark ? darkPrimaryColor : primaryColor;
     final formattedDate = DateFormat('yyyy-MM-dd (E)', 'en_US').format(item.date);
     final timeRange =
         '${item.startTime.toString().padLeft(2, '0')}:00 - ${item.endTime.toString().padLeft(2, '0')}:00';
@@ -147,9 +180,13 @@ class _ScheduleSearchSheetState extends State<ScheduleSearchSheet> {
       child: Container(
         padding: const EdgeInsets.all(14.0),
         decoration: BoxDecoration(
-          color: const Color(0xFFF5F6F8),
+          color: isDark ? darkFieldFillColor : const Color(0xFFF5F6F8),
           borderRadius: BorderRadius.circular(12.0),
-          border: Border.all(color: Colors.grey.shade200),
+          border: Border.all(
+            color: isDark
+                ? const Color(0xFF3A3A46)
+                : Colors.grey.shade200
+          ),
         ),
         child: Row(
           children: [
@@ -159,8 +196,8 @@ class _ScheduleSearchSheetState extends State<ScheduleSearchSheet> {
                 children: [
                   Text(
                     '$formattedDate  ·  $timeRange',
-                    style: const TextStyle(
-                      color: primaryColor,
+                    style: TextStyle(
+                      color: accentColor,
                       fontSize: 12.0,
                       fontWeight: FontWeight.w700,
                     ),
@@ -170,8 +207,10 @@ class _ScheduleSearchSheetState extends State<ScheduleSearchSheet> {
                     item.content,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.black87,
+                    style: TextStyle(
+                      color: isDark
+                          ? Colors.white.withValues(alpha: 0.92)
+                          : Colors.black87,
                       fontSize: 15.0,
                       fontWeight: FontWeight.w600,
                     ),
@@ -179,9 +218,9 @@ class _ScheduleSearchSheetState extends State<ScheduleSearchSheet> {
                 ],
               ),
             ),
-            const Icon(
+            Icon(
               Icons.chevron_right,
-              color: Colors.grey,
+              color: isDark ? darkSubTextColor : Colors.grey,
             ),
           ],
         ),

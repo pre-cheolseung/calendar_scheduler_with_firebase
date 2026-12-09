@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'package:calendar_scheduler/consts/app_theme.dart';
 import 'package:calendar_scheduler/firebase_options.dart'; 
 import 'package:calendar_scheduler/providers/auth_provider.dart';
 import 'package:calendar_scheduler/providers/schedule_provider.dart';
+import 'package:calendar_scheduler/providers/theme_provider.dart';
 import 'package:calendar_scheduler/repositories/auth_repository.dart';
 import 'package:calendar_scheduler/repositories/google_calendar_repository.dart';
 import 'package:calendar_scheduler/repositories/schedule_repository.dart';
@@ -64,10 +66,18 @@ void main() async {
             ),
           ),
         ),
+        ChangeNotifierProvider(create: (_) => ThemeProvider()),
       ],
-      child: const MaterialApp(
-        debugShowCheckedModeBanner: false,   // 우측 상단 DEBUG 빨간색 배너 삭제
-        home: SplashScreen(),   // 초기 화면 SplashScreen
+      child: Consumer<ThemeProvider>(
+        builder: (context, themeProvider, _) {
+          return MaterialApp(
+            debugShowCheckedModeBanner: false,   // 우측 상단 DEBUG 빨간색 배너 삭제
+            theme: AppTheme.lightTheme,
+            darkTheme: AppTheme.darkTheme,
+            themeMode: themeProvider.themeMode,   // 사용자 선택 테마 반영
+            home: const SplashScreen(),   // 초기 화면 SplashScreen
+          );
+        },
       ),
     ),
   );

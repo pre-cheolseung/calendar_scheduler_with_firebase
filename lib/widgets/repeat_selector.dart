@@ -24,13 +24,18 @@ class RepeatSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accentColor = isDark ? darkPrimaryColor : primaryColor;
+    final fillColor = isDark ? darkFieldFillColor : const Color(0xFFF5F6F8);
+    final borderColor = isDark ? const Color(0xFF3A3A46) : Colors.grey.shade200;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Repeat',
           style: TextStyle(
-            color: primaryColor,
+            color: accentColor,
             fontSize: 13.0,
             fontWeight: FontWeight.w700,
           ),
@@ -47,15 +52,18 @@ class RepeatSelector extends StatelessWidget {
                 child: ChoiceChip(
                   label: Text(type.label),
                   selected: isSelected,
-                  selectedColor: primaryColor,
-                  backgroundColor: const Color(0xFFF5F6F8),
+                  selectedColor: accentColor,
+                  backgroundColor: fillColor,
                   side: BorderSide(
-                    color: isSelected ? primaryColor : Colors.grey.shade200,
+                    color: isSelected ? accentColor : borderColor,
                   ),
                   labelStyle: TextStyle(
-                    color: isSelected ? Colors.white : Colors.black87,
+                    color: isSelected
+                        ? (isDark ? const Color(0xFF121216) : Colors.white)
+                        : (isDark ? Colors.white70 : Colors.black87),
                     fontWeight: FontWeight.w600,
                   ),
+                  showCheckmark: false,
                   onSelected: (_) => onRepeatTypeChanged(type),
                 ),
               );
@@ -74,38 +82,40 @@ class RepeatSelector extends StatelessWidget {
                 vertical: 12.0,
               ),
               decoration: BoxDecoration(
-                color: const Color(0xFFF5F6F8),
+                color: fillColor,
                 borderRadius: BorderRadius.circular(12.0),
                 border: Border.all(
-                  color: Colors.grey.shade200,
+                  color: borderColor,
                   width: 1.0,
                 ),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
+                  Text(
                     'End date',
                     style: TextStyle(
                       fontSize: 14.0,
                       fontWeight: FontWeight.w600,
-                      color: Colors.black87,
+                      color: isDark
+                          ? Colors.white.withValues(alpha: 0.92)
+                          : Colors.black87,
                     ),
                   ),
                   Row(
                     children: [
                       Text(
                         DateFormat('yyyy-MM-dd').format(repeatEndDate),
-                        style: const TextStyle(
-                          color: primaryColor,
+                        style: TextStyle(
+                          color: accentColor,
                           fontSize: 15.0,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       const SizedBox(width: 6.0),
-                      const Icon(
+                      Icon(
                         Icons.calendar_today,
-                        color: primaryColor,
+                        color: accentColor,
                         size: 16.0,
                       ),
                     ],

@@ -27,6 +27,9 @@ class CategoryFilterBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final activePalette = isDark ? darkScheduleTagColors : scheduleTagColors;
+
     return SizedBox(
       height: 36.0,
       child: ListView(
@@ -35,9 +38,10 @@ class CategoryFilterBar extends StatelessWidget {
         children: [
           // 전체(All) 칩
           _buildChip(
+            context: context,
             label: 'All',
             isSelected: selectedFilter == null,
-            activeColor: primaryColor,
+            activeColor: isDark ? darkPrimaryColor : primaryColor,
             onTap: () => onFilterChanged(null),
           ),
           const SizedBox(width: 8.0),
@@ -45,9 +49,10 @@ class CategoryFilterBar extends StatelessWidget {
           // 구글 일정 필터 칩 (구글 로그인 유저만 표시)
           if (showGoogleFilter) ...[
             _buildChip(
+              context: context,
               label: 'Google',
               isSelected: selectedFilter == 'google',
-              activeColor: googleEventColor,
+              activeColor: isDark ? darkGoogleEventColor : googleEventColor,
               leading: Image.asset(
                 'assets/img/google_logo.png',
                 height: 14.0,
@@ -62,25 +67,28 @@ class CategoryFilterBar extends StatelessWidget {
 
           // scheduleTagColors 5종 기반 색상 필터 칩
           ...List.generate(scheduleTagColors.length, (index) {
-            final color = scheduleTagColors[index];
-            final hex = colorToHex(color);   // '8B5CF6' 형태로 자동 변환
-            final isSelected = selectedFilter?.replaceAll('#', '').toUpperCase() == hex;
+            final baseHex = colorToHex(scheduleTagColors[index]);   // '8B5CF6' 형태로 자동 변환
+            final displayColor = activePalette[index];
+            final isSelected = selectedFilter?.replaceAll('#', '').toUpperCase() == baseHex;
 
             return Padding(
               padding: const EdgeInsets.only(right: 8.0),
               child: _buildChip(
+                context: context,
                 label: _tagLabels[index],
                 isSelected: isSelected,
-                activeColor: color,
+                activeColor: displayColor,
                 leading: Container(
                   height: 10.0,
                   width: 10.0,
                   decoration: BoxDecoration(
-                    color: isSelected ? Colors.white : color,
+                    color: isSelected
+                        ? (isDark ? const Color(0xFF121216) : Colors.white)
+                        : displayColor,
                     shape: BoxShape.circle,
                   ),
                 ),
-                onTap: () => onFilterChanged(isSelected ? null : hex),
+                onTap: () => onFilterChanged(isSelected ? null : baseHex),
               ),
             );
           }),
@@ -90,12 +98,15 @@ class CategoryFilterBar extends StatelessWidget {
   }
 
   Widget _buildChip({
+    required BuildContext context,
     required String label,
     required bool isSelected,
     required Color activeColor,
     Widget? leading,
     required VoidCallback onTap,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
@@ -105,10 +116,14 @@ class CategoryFilterBar extends StatelessWidget {
           vertical: 6.0,
         ),
         decoration: BoxDecoration(
-          color: isSelected ? activeColor : const Color(0xFFF5F6F8),
+          color: isSelected
+              ? activeColor
+              : (isDark ? const Color(0xFF26262E) : const Color(0xFFF5F6F8)),
           borderRadius: BorderRadius.circular(20.0),
           border: Border.all(
-            color: isSelected ? activeColor : Colors.grey.shade200,
+            color: isSelected
+                ? activeColor
+                : (isDark ? const Color(0xFF3A3A46) : Colors.grey.shade200),
           ),
         ),
         child: Row(
@@ -123,7 +138,9 @@ class CategoryFilterBar extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                color: isSelected ? Colors.white : Colors.black87,
+                color: isSelected
+                    ? (isDark ? const Color(0xFF121216) : Colors.white)   // 다크 파스텔 칩 위엔 짙은 글자!
+                    : (isDark ? Colors.white70 : Colors.black87),
               ),
             ),
           ],

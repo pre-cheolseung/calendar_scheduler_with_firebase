@@ -88,6 +88,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;   // 키보드 높이
 
     // PopScope로 로딩 중 안드로이드 뒤로가기 버튼 차단
@@ -117,8 +118,8 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                           bottom: false,   // Bottom overflowed 경고 방지
                           child: Container(
                             // color 대신 decoration으로 배경색과 상단 둥근 모서리 지정
-                            decoration: const BoxDecoration(
-                              color: Colors.white,
+                            decoration: BoxDecoration(
+                              color: Theme.of(context).cardColor,   // 라이트 및 다크 모드 카드 배경색 자동 적용
                               borderRadius: BorderRadius.vertical(top: Radius.circular(20.0)),
                             ),
                             // 키보드와 UI 공간 확보를 위해 높이를 화면의 64%로 조정
@@ -147,7 +148,9 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                           height: 4.0,
                                           width: 40.0,
                                           decoration: BoxDecoration(
-                                            color: Colors.grey.shade300,
+                                            color: isDark
+                                                ? const Color(0xFF3A3A46)
+                                                : Colors.grey.shade300,
                                             borderRadius: BorderRadius.circular(2.0),
                                           ),
                                         ),
@@ -157,9 +160,11 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                             onPressed: _isLoading
                                                 ? null
                                                 : () => Navigator.of(context).pop(),
-                                            icon: const Icon(
+                                            icon: Icon(
                                               Icons.close,
-                                              color: subTextColor,
+                                              color: isDark
+                                                  ? darkSubTextColor
+                                                  : subTextColor,
                                               size: 22.0,
                                             ),
                                             padding: EdgeInsets.zero,
@@ -253,7 +258,8 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                           CustomTextField(
                                             label: 'Content',
                                             isTime: false,
-                                            initialValue: widget.existingSchedule?.content,   // 기존 내용을 미리 입력
+                                            // 기존 내용을 미리 입력
+                                            initialValue: widget.existingSchedule?.content,
                                             // 저장이 실행되면 content 변수에 텍스트 필드 값 저장
                                             onSaved: (String? val) => content = val,
                                             validator: contentValidator,   // 검증 함수
@@ -321,11 +327,18 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                           ? null
                                           : () => onSavePressed(scaffoldContext),
                                       style: ElevatedButton.styleFrom(
-                                        backgroundColor: primaryColor,   // 버튼 배경색
-                                        foregroundColor: Colors.white,   // 버튼 글자색
+                                        // 버튼 배경색
+                                        backgroundColor: isDark
+                                            ? darkPrimaryColor
+                                            : primaryColor,
+                                        // 버튼 글자색
+                                        foregroundColor: isDark
+                                            ? const Color(0xFF121216)
+                                            : Colors.white,
                                         elevation: 0,   // 그림자를 빼서 플랫하고 모던한 느낌
+                                        // 입력창과 동일한 12.0 둥근 모서리
                                         shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(12.0),   // 입력창과 동일한 12.0 둥근 모서리
+                                          borderRadius: BorderRadius.circular(12.0),
                                         ),
                                       ),
                                       // 버튼 텍스트 분기 ('Update' vs 'Save')

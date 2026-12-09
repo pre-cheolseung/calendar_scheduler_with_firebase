@@ -21,11 +21,14 @@ class CustomTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accentColor = isDark ? darkPrimaryColor : primaryColor;
+
     // 공통 테두리 스타일 정의
     final baseBorder = OutlineInputBorder(
       borderRadius: BorderRadius.circular(12.0),   // 둥근 모서리
       borderSide: BorderSide(
-        color: Colors.grey.shade200,   // 평소엔 아주 연한 테두리
+        color: isDark ? const Color(0xFF3A3A46) : Colors.grey.shade200,
         width: 1.0,
       ),
     );
@@ -36,7 +39,7 @@ class CustomTextField extends StatelessWidget {
         Text(
           label,
           style: TextStyle(
-            color: primaryColor,
+            color: accentColor,
             fontSize: 13.0,
             fontWeight: FontWeight.w700,
           ),
@@ -46,7 +49,7 @@ class CustomTextField extends StatelessWidget {
           onSaved: onSaved,   // 폼 저장 시 실행할 함수
           validator: validator,   // 폼 검증 시 실행할 함수
           initialValue: initialValue,
-          cursorColor: primaryColor,   // 커서도 메인 컬러로 통일
+          cursorColor: accentColor,   // 커서도 테마 포인트 컬러로 통일
           // Content(여러 줄)일 때 글자가 상단부터 시작하도록 정렬
           textAlignVertical: isTime ? TextAlignVertical.center : TextAlignVertical.top,
           keyboardType: isTime ? TextInputType.number : TextInputType.multiline,
@@ -58,13 +61,13 @@ class CustomTextField extends StatelessWidget {
                   FilteringTextInputFormatter.digitsOnly,
                 ]
               : [],
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 15.0,
-            color: Colors.black87,
+            color: isDark ? Colors.white.withValues(alpha: 0.92) : Colors.black87,
           ),
           decoration: InputDecoration(
             filled: true,
-            fillColor: const Color(0xFFF5F6F8),   // 연회색 배경
+            fillColor: isDark ? darkFieldFillColor : const Color(0xFFF5F6F8),
             isDense: true,   // 기본 여백 축소
             // 내부 여백을 넉넉하게 주어 답답함 해소
             contentPadding: EdgeInsets.symmetric(
@@ -73,12 +76,12 @@ class CustomTextField extends StatelessWidget {
             ),
             hintText: isTime ? '0 ~ 24' : 'Please enter the content!',
             hintStyle: TextStyle(
-              color: Colors.grey.shade400,
+              color: isDark ? Colors.white38 : Colors.grey.shade400,
               fontSize: 14.0,
             ),
             suffixText: isTime ? "o'clock" : null,
             suffixStyle: TextStyle(
-              color: Colors.grey.shade600,
+              color: isDark ? Colors.white60 : Colors.grey.shade600,
               fontWeight: FontWeight.w600,
             ),
             // 상태별 테두리 스타일
@@ -86,7 +89,7 @@ class CustomTextField extends StatelessWidget {
             enabledBorder: baseBorder,
             focusedBorder: baseBorder.copyWith(
               borderSide: BorderSide(
-                color: primaryColor,   // 터치(포커스) 시 메인 컬러 테두리 강조
+                color: accentColor,   // 터치(포커스) 시 테마 포인트 컬러 강조
                 width: 1.5,
               ),
             ),

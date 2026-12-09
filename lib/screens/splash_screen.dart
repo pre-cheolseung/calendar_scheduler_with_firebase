@@ -47,8 +47,10 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,   // 라이트 -> 흰색, 다크 -> 딥차콜
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -58,8 +60,8 @@ class _SplashScreenState extends State<SplashScreen> {
               width: MediaQuery.of(context).size.width * 0.38,
             ),
             const SizedBox(height: 32.0),
-            const CircularProgressIndicator(
-              color: primaryColor,
+            CircularProgressIndicator(
+              color: isDark ? darkPrimaryColor : primaryColor,
             ),
           ],
         ),

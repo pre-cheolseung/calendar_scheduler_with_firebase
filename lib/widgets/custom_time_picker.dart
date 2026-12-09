@@ -23,6 +23,8 @@ class CustomTimePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accentColor = isDark ? darkPrimaryColor : primaryColor;
     final formatted =
         '${selectedHour.toString().padLeft(2, '0')}:${selectedMinute.toString().padLeft(2, '0')}';
     
@@ -31,8 +33,8 @@ class CustomTimePicker extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(
-            color: primaryColor,
+          style: TextStyle(
+            color: accentColor,
             fontSize: 13.0,
             fontWeight: FontWeight.w700,
           ),
@@ -47,10 +49,10 @@ class CustomTimePicker extends StatelessWidget {
               vertical: 12.0,
             ),
             decoration: BoxDecoration(
-              color: const Color(0xFFF5F6F8),
+              color: isDark ? darkFieldFillColor : const Color(0xFFF5F6F8),
               borderRadius: BorderRadius.circular(12.0),
               border: Border.all(
-                color: Colors.grey.shade200,
+                color: isDark ? const Color(0xFF3A3A46) : Colors.grey.shade200,
                 width: 1.0,
               ),
             ),
@@ -59,15 +61,17 @@ class CustomTimePicker extends StatelessWidget {
               children: [
                 Text(
                   formatted,   // '00' 고정 대신 선택한 분(00, 15, 30, 45) 표시
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15.0,
                     fontWeight: FontWeight.w600,
-                    color: Colors.black87,
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.92)
+                        : Colors.black87,
                   ),
                 ),
-                const Icon(
+                Icon(
                   Icons.access_time,
-                  color: primaryColor,
+                  color: accentColor,
                   size: 18.0,
                 ),
               ],
@@ -80,12 +84,14 @@ class CustomTimePicker extends StatelessWidget {
 
   // 스크롤 휠 시간 선택 팝업 (실시간 반영 + 빈 공간 탭 시 유지)
   void _showPickerModal(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accentColor = isDark ? darkPrimaryColor : primaryColor;
     int tempHour = selectedHour;
     int tempMinute = _minuteOptions.contains(selectedMinute) ? selectedMinute : 0;
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).cardColor,   // 라이트 및 다크 모드 카드 배경색 자동 적용
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20.0)),
       ),
@@ -106,9 +112,9 @@ class CustomTimePicker extends StatelessWidget {
                       children: [
                         TextButton(
                           onPressed: () => Navigator.pop(context),
-                          child: const Text(
+                          child: Text(
                             'Cancel',
-                            style: TextStyle(color: subTextColor),
+                            style: TextStyle(color: isDark ? darkSubTextColor : subTextColor),
                           ),
                         ),
                         Text(
@@ -124,10 +130,10 @@ class CustomTimePicker extends StatelessWidget {
                             onMinuteChanged(tempHour == 24 ? 0 : tempMinute);
                             Navigator.pop(context);
                           },
-                          child: const Text(
+                          child: Text(
                             'Done',
                             style: TextStyle(
-                              color: primaryColor,
+                              color: accentColor,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -157,7 +163,12 @@ class CustomTimePicker extends StatelessWidget {
                               (i) => Center(
                                 child: Text(
                                   '${i.toString().padLeft(2, '0')} h',
-                                  style: const TextStyle(fontSize: 17.0),
+                                  style: TextStyle(
+                                    color: isDark
+                                        ? Colors.white.withValues(alpha: 0.9)
+                                        : Colors.black87,
+                                    fontSize: 17.0,
+                                  ),
                                 ),
                               ),
                             ),
@@ -182,7 +193,12 @@ class CustomTimePicker extends StatelessWidget {
                                   (m) => Center(
                                     child: Text(
                                       '${m.toString().padLeft(2, '0')} m',
-                                      style: const TextStyle(fontSize: 17.0),
+                                      style: TextStyle(
+                                        color: isDark
+                                            ? Colors.white.withValues(alpha: 0.9)
+                                            : Colors.black87,
+                                        fontSize: 17.0,
+                                      ),
                                     ),
                                   ),
                                 )

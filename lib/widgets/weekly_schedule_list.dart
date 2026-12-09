@@ -25,6 +25,9 @@ class WeeklyScheduleList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accentColor = isDark ? darkPrimaryColor : primaryColor;
+    final mutedTextColor = isDark ? darkSubTextColor : subTextColor;
     final provider = context.watch<ScheduleProvider>();   // Provider 변경이 있을 때마다 build 함수 재실행
     final weekDays = RepeatDateHelper.getWeekDays(selectedDate);
 
@@ -44,7 +47,7 @@ class WeeklyScheduleList extends StatelessWidget {
         child: Text(
           'No schedules for this week!',
           style: TextStyle(
-            color: Colors.grey.shade500,
+            color: isDark ? darkSubTextColor : Colors.grey.shade500,
             fontSize: 15.0,
             fontWeight: FontWeight.w500,
           ),
@@ -73,7 +76,9 @@ class WeeklyScheduleList extends StatelessWidget {
                     width: 6.0,
                     height: 6.0,
                     decoration: BoxDecoration(
-                      color: isSelectedDay ? primaryColor : Colors.grey.shade400,
+                      color: isSelectedDay
+                          ? accentColor
+                          : (isDark ? Colors.white38 : Colors.grey.shade400),
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -81,7 +86,7 @@ class WeeklyScheduleList extends StatelessWidget {
                   Text(
                     DateFormat('MM. dd (E)', 'en_US').format(day),
                     style: TextStyle(
-                      color: isSelectedDay ? primaryColor : subTextColor,
+                      color: isSelectedDay ? accentColor : mutedTextColor,
                       fontSize: 13.0,
                       fontWeight: FontWeight.w700,
                     ),
@@ -90,7 +95,7 @@ class WeeklyScheduleList extends StatelessWidget {
                   Text(
                     '${schedules.length}',
                     style: TextStyle(
-                      color: Colors.grey.shade500,
+                      color: isDark ? Colors.white38 : Colors.grey.shade500,
                       fontSize: 12.0,
                       fontWeight: FontWeight.w600,
                     ),
@@ -111,6 +116,7 @@ class WeeklyScheduleList extends StatelessWidget {
     ScheduleProvider provider,
     ScheduleModel schedule,
   ) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     bool deleteAll = false;
 
     return Dismissible(
@@ -212,8 +218,8 @@ class WeeklyScheduleList extends StatelessWidget {
             location: schedule.location,
             memo: schedule.memo,
             tagColor: schedule.id.startsWith('google_')
-                ? googleEventColor
-                : hexToColor(schedule.colorHex),
+                ? (isDark ? darkGoogleEventColor : googleEventColor)
+                : hexToColor(schedule.colorHex, isDark: isDark),
             isGoogleEvent: schedule.id.startsWith('google_'),
             hasReminder: schedule.reminderMinutes != null,
           ),

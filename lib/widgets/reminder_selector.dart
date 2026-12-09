@@ -22,11 +22,16 @@ class ReminderSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accentColor = isDark ? darkPrimaryColor : primaryColor;
+    final mutedTextColor = isDark ? darkSubTextColor : subTextColor;
+    final chipBgColor = isDark ? darkFieldFillColor : textFieldFillColor;
+
     return Row(
       children: [
-        const Icon(
+        Icon(
           Icons.notifications_none_rounded,
-          color: subTextColor,
+          color: mutedTextColor,
           size: 20.0,
         ),
         const SizedBox(width: 12.0),
@@ -42,13 +47,13 @@ class ReminderSelector extends StatelessWidget {
                     label: Text(entry.value),
                     selected: isSelected,
                     onSelected: (_) => onChanged(entry.key),
-                    selectedColor: primaryColor.withValues(alpha: 0.16),
-                    backgroundColor: textFieldFillColor,
+                    selectedColor: accentColor.withValues(alpha: 0.18),
+                    backgroundColor: chipBgColor,
                     side: BorderSide(
-                      color: isSelected ? primaryColor : Colors.transparent,
+                      color: isSelected ? accentColor : Colors.transparent,
                     ),
                     labelStyle: TextStyle(
-                      color: isSelected ? primaryColor : subTextColor,
+                      color: isSelected ? accentColor : mutedTextColor,
                       fontSize: 12.5,
                       fontWeight:
                           isSelected ? FontWeight.w600 : FontWeight.normal,

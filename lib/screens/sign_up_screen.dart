@@ -50,17 +50,18 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final provider = context.read<ScheduleProvider>();
 
     return Scaffold(
-      backgroundColor: Colors.white,   // 순백색 배경 명시
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,   // 라이트 -> 흰색, 다크 -> 딥차콜
       appBar: AppBar(
-        backgroundColor: Colors.white,   // 순백색 배경 명시
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,   // 라이트 -> 흰색, 다크 -> 딥차콜
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_ios_new,
-            color: Colors.black87,
+            color: isDark ? Colors.white.withValues(alpha: 0.9) : Colors.black87,
           ),
           onPressed: () => Navigator.of(context).pop(),
         ),
@@ -96,11 +97,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         ),
                       ),
                       const SizedBox(height: 12.0),
-                      const Text(
+                      Text(
                         'Create a new account!',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: subTextColor,
+                          color: isDark ? darkSubTextColor : subTextColor,
                           fontSize: 15.0,
                           fontWeight: FontWeight.w600,
                         ),
@@ -192,8 +193,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       ElevatedButton(
                         onPressed: () => _onSignUpPressed(provider),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: secondaryColor,
-                          foregroundColor: Colors.white,
+                          backgroundColor: isDark ? darkPrimaryColor : secondaryColor,
+                          foregroundColor: isDark ? const Color(0xFF121216) : Colors.white,
                           elevation: 0,
                           padding: const EdgeInsets.symmetric(vertical: 15.0),
                           shape: RoundedRectangleBorder(
@@ -213,29 +214,29 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Text(
+                          Text(
                             'Already have an account?',
                             style: TextStyle(
-                              color: subTextColor,
+                              color: isDark ? darkSubTextColor : subTextColor,
                               fontSize: 14.0,
                             ),
                           ),
                           TextButton(
                             onPressed: () => Navigator.of(context).pop(),
                             style: TextButton.styleFrom(
-                              foregroundColor: primaryColor,
+                              foregroundColor: isDark ? darkPrimaryColor : primaryColor,
                               padding:
                                   const EdgeInsets.symmetric(horizontal: 6.0),
                               minimumSize: Size.zero,
                               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             ),
-                            child: const Text(
+                            child: Text(
                               'Log in',
                               style: TextStyle(
                                 fontSize: 14.0,
                                 fontWeight: FontWeight.w700,
                                 decoration: TextDecoration.underline,
-                                decorationColor: primaryColor,
+                                decorationColor: isDark ? darkPrimaryColor : primaryColor,
                               ),
                             ),
                           ),

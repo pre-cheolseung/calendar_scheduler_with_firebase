@@ -33,6 +33,7 @@ class ScheduleCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,   // 라이트 및 다크 모드 카드 배경색 자동 적용
         border: Border.all(
           color: tagColor.withValues(alpha: 0.4),   // 카드 외곽선도 태그 색상에 맞춰 은은하게 통일
           width: 1.0,
@@ -146,6 +147,8 @@ class _Content extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final mutedColor = isDark ? darkSubTextColor : subTextColor;
     final hasLocation = location != null && location!.isNotEmpty;
     final hasMemo = memo != null && memo!.isNotEmpty;
     
@@ -169,8 +172,8 @@ class _Content extends StatelessWidget {
               Expanded(
                 child: Text(
                   content,
-                  style: const TextStyle(
-                    color: Colors.black87,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface,   // 라이트 -> 검정, 다크 -> 흰색 자동 전환
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -192,17 +195,17 @@ class _Content extends StatelessWidget {
             const SizedBox(height: 4.0),
             Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.location_on_outlined,
-                  color: subTextColor,
+                  color: mutedColor,
                   size: 13.0,
                 ),
                 const SizedBox(width: 4.0),
                 Expanded(
                   child: Text(
                     location!,
-                    style: const TextStyle(
-                      color: subTextColor,
+                    style: TextStyle(
+                      color: mutedColor,
                       fontSize: 12.0,
                     ),
                     maxLines: 1,
@@ -219,7 +222,7 @@ class _Content extends StatelessWidget {
               children: [
                 Icon(
                   Icons.notes_rounded,
-                  color: subTextColor.withValues(alpha: 0.8),
+                  color: mutedColor.withValues(alpha: 0.85),
                   size: 13.0,
                 ),
                 const SizedBox(width: 4.0),
@@ -227,7 +230,7 @@ class _Content extends StatelessWidget {
                   child: Text(
                     memo!,
                     style: TextStyle(
-                      color: subTextColor.withValues(alpha: 0.8),
+                      color: mutedColor.withValues(alpha: 0.85),
                       fontSize: 12.0,
                     ),
                     maxLines: 1,

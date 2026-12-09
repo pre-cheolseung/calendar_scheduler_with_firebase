@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import 'package:calendar_scheduler/consts/colors.dart';
+import 'package:calendar_scheduler/providers/theme_provider.dart';
 
+import 'package:provider/provider.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 // 홈 상단 Today 이동 버튼, 일정 검색 바
@@ -29,6 +31,9 @@ class HomeTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accentColor = isDark ? darkPrimaryColor : primaryColor;
+    final mutedTextColor = isDark ? darkSubTextColor : subTextColor;
     final isWeekMode = calendarFormat == CalendarFormat.week;
 
     // 상단 유틸리티 바 (Today 이동 버튼 + 일정 검색 버튼)
@@ -50,21 +55,21 @@ class HomeTopBar extends StatelessWidget {
                   vertical: 6.0,
                 ),
                 decoration: BoxDecoration(
-                  color: primaryColor.withValues(alpha: 0.12),
+                  color: accentColor.withValues(alpha: 0.16),
                   borderRadius: BorderRadius.circular(20.0),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
                     Icon(
                       Icons.today,
-                      color: primaryColor,
+                      color: accentColor,
                       size: 15.0,
                     ),
                     SizedBox(width: 4.0),
                     Text(
                       'Today',
                       style: TextStyle(
-                        color: primaryColor,
+                        color: accentColor,
                         fontSize: 13.0,
                         fontWeight: FontWeight.w700,
                       ),
@@ -84,22 +89,25 @@ class HomeTopBar extends StatelessWidget {
                 vertical: 6.0,
               ),
               decoration: BoxDecoration(
-                color: const Color(0xFFF5F6F8),
+                // 라이트 -> 연보라그레이, 다크 -> 다크차콜
+                color: isDark ? const Color(0xFF26262E) : surfaceColor,
                 borderRadius: BorderRadius.circular(20.0),
-                border: Border.all(color: Colors.grey.shade200),
+                border: Border.all(
+                  color: isDark ? const Color(0xFF3A3A46) : Colors.grey.shade200,
+                ),
               ),
               child: Row(
                 children: [
                   Icon(
                     isWeekMode ? Icons.calendar_view_month : Icons.calendar_view_week,
                     size: 15.0,
-                    color: primaryColor,
+                    color: accentColor,
                   ),
                   const SizedBox(width: 4.0),
                   Text(
                     isWeekMode ? 'Month' : 'Week',
-                    style: const TextStyle(
-                      color: Colors.black87,
+                    style: TextStyle(
+                      color: isDark ? Colors.white70 : subTextColor,   // 라이트 -> 짙은 회색, 다크 -> 밝은 흰색
                       fontSize: 13.0,
                       fontWeight: FontWeight.w600,
                     ),
@@ -115,9 +123,9 @@ class HomeTopBar extends StatelessWidget {
               onPressed: onRefreshPressed,
               visualDensity: VisualDensity.compact,
               tooltip: 'Sync Google Calendar',
-              icon: const Icon(
+              icon: Icon(
                 Icons.sync_rounded,
-                color: primaryColor,
+                color: accentColor,
                 size: 22.0,
               ),
             ),
@@ -125,69 +133,105 @@ class HomeTopBar extends StatelessWidget {
           IconButton(
             onPressed: onSearchPressed,
             visualDensity: VisualDensity.compact,
-            icon: const Icon(
+            icon: Icon(
               Icons.search,
-              color: subTextColor,
+              color: mutedTextColor,
             ),
             tooltip: 'Search schedules',
           ),
-          // 계정 메뉴 버튼 (로그아웃 및 계정 삭제)
+          // 계정 메뉴 버튼 (테마 전환 + 로그아웃 + 계정 삭제)
           PopupMenuButton<String>(
-            color: Colors.white,
-            icon: const Icon(
+            color: Theme.of(context).cardColor,
+            menuPadding: EdgeInsets.zero,   // 메뉴 팝업 위아래 기본 8px 여백 완전 제거
+            icon: Icon(
               Icons.account_circle_outlined,
-              color: subTextColor,
+              color: mutedTextColor,
               size: 22.0,
             ),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12.0),
-              side: BorderSide(color: Colors.grey.shade200),
+              side: BorderSide(color: isDark ? const Color(0xFF3A3A46) : Colors.grey.shade200,),
             ),
             tooltip: 'Account',
             onSelected: (value) {
-              if (value == 'logout') {
+              if (value == 'theme') {
+                final themeProvider = context.read<ThemeProvider>();
+                final nextMode = switch (themeProvider.themeMode) {
+                  ThemeMode.system => ThemeMode.light,
+                  ThemeMode.light => ThemeMode.dark,
+                  ThemeMode.dark => ThemeMode.system,
+                };
+                themeProvider.setThemeMode(nextMode);
+              } else if (value == 'logout') {
                 onLogoutPressed();
               } else if (value == 'delete') {
                 onDeleteAccountPressed();
               }
             },
-            itemBuilder: (context) => [
-              const PopupMenuItem(
-                value: 'logout',
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.logout,
-                      color: subTextColor,
-                      size: 18.0,
-                    ),
-                    SizedBox(width: 8.0),
-                    Text('Log out'),
-                  ],
-                ),
-              ),
-              const PopupMenuDivider(height: 1),
-              const PopupMenuItem(
-                value: 'delete',
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.person_remove_outlined,
-                      color: errorColor,
-                      size: 18.0,
-                    ),
-                    SizedBox(width: 8.0),
-                    Text(
-                      'Delete account',
-                      style: TextStyle(
-                        color: errorColor,
-                        fontWeight: FontWeight.w600,
+            itemBuilder: (context) {
+              final currentMode = context.read<ThemeProvider>().themeMode;
+              final (themeIcon, themeLabel) = switch (currentMode) {
+                ThemeMode.system => (Icons.brightness_auto_rounded, 'Theme: System'),
+                ThemeMode.light => (Icons.light_mode_rounded, 'Theme: Light'),
+                ThemeMode.dark => (Icons.dark_mode_rounded, 'Theme: Dark'),
+              };
+
+              return [
+                PopupMenuItem(
+                  value: 'theme',
+                  height: 44.0,
+                  child: Row(
+                    children: [
+                      Icon(
+                        themeIcon,
+                        color: accentColor,
+                        size: 18.0,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 8.0),
+                      Text(themeLabel),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+                const PopupMenuDivider(height: 1),
+                PopupMenuItem(
+                  value: 'logout',
+                  height: 44.0,
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.logout,
+                        color: mutedTextColor,
+                        size: 18.0,
+                      ),
+                      SizedBox(width: 8.0),
+                      Text('Log out'),
+                    ],
+                  ),
+                ),
+                const PopupMenuDivider(height: 1),
+                const PopupMenuItem(
+                  value: 'delete',
+                  height: 44.0,
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.person_remove_outlined,
+                        color: errorColor,
+                        size: 18.0,
+                      ),
+                      SizedBox(width: 8.0),
+                      Text(
+                        'Delete account',
+                        style: TextStyle(
+                          color: errorColor,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ];
+            },
           ),
         ],
       ),

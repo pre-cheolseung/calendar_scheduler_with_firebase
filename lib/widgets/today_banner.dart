@@ -16,14 +16,15 @@ class TodayBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     // 기본으로 사용할 글꼴
     final textStyle = TextStyle(
-      color: Colors.white,
+      color: isDark ? darkPrimaryColor : Colors.white,
       fontWeight: FontWeight.w600,
     );
 
     return Container(
-      color: primaryColor,
+      color: isDark ? const Color(0xFF2B2438) : primaryColor,
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: 16.0,

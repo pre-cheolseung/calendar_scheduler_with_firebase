@@ -64,6 +64,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accentColor = isDark ? darkPrimaryColor : primaryColor;
     final provider = context.watch<ScheduleProvider>();   // Provider 변경이 있을 때마다 build 함수 재실행
     final isGoogleUser = context.watch<AuthProvider>().isGoogleUser;   // Provider 변경이 있을 때마다 build 함수 재실행
     final selectedDate = provider.selectedDate;   // 선택된 날짜
@@ -98,7 +100,7 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Scaffold(
             // 새 일정 버튼
             floatingActionButton: FloatingActionButton(
-              backgroundColor: primaryColor,
+              backgroundColor: accentColor,
               onPressed: () {
                 // BottomSheet 열기
                 showModalBottomSheet(
@@ -113,7 +115,7 @@ class _HomeScreenState extends State<HomeScreen> {
               },
               child: Icon(
                 Icons.add,
-                color: Colors.white,
+                color: isDark ? const Color(0xFF121216) : Colors.white,
               ),
             ),
             // 시스템 UI 피해서 UI 구현
@@ -197,8 +199,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   Expanded(
                     child: isGoogleUser
                         ? RefreshIndicator(
-                            color: primaryColor,
-                            backgroundColor: Colors.white,
+                            color: accentColor,
+                            backgroundColor: Theme.of(context).cardColor,   // 라이트 및 다크 모드 카드 배경색 자동 적용
                             onRefresh: _onRefreshGoogle,
                             child: _buildScheduleList(provider, selectedDate, filteredSchedules),
                           )
@@ -222,6 +224,8 @@ class _HomeScreenState extends State<HomeScreen> {
     DateTime selectedDate,
     List<ScheduleModel> schedules,   // filteredSchedules 포함
   ) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     if (_calendarFormat == CalendarFormat.week) {
       return WeeklyScheduleList(
         selectedDate: selectedDate,
@@ -233,13 +237,13 @@ class _HomeScreenState extends State<HomeScreen> {
       // 일정이 0개여도 아래로 당겨서 새로고침할 수 있도록 ListView로 감쌈
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        children: const [
+        children: [
           SizedBox(height: 120.0),
           Center(
             child: Text(
               'No schedules for this day!',
               style: TextStyle(
-                color: subTextColor,
+                color: isDark ? darkSubTextColor : subTextColor,
                 fontSize: 15.0,
               ),
             ),
@@ -359,8 +363,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 location: schedule.location,
                 memo: schedule.memo,
                 tagColor: schedule.id.startsWith('google_')
-                    ? googleEventColor
-                    : hexToColor(schedule.colorHex),
+                    ? (isDark ? darkGoogleEventColor : googleEventColor)
+                    : hexToColor(schedule.colorHex, isDark: isDark),
                 isGoogleEvent: schedule.id.startsWith('google_'),
                 hasReminder: schedule.reminderMinutes != null,
               ),
@@ -397,6 +401,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // 로그아웃 버튼을 누를 때 실행할 함수
   Future<void> _onLogoutPressed() async {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     // await 실행 전에 context에서 필요한 객체들을 미리 꺼냄
     final authProvider = context.read<AuthProvider>();
     final scheduleProvider = context.read<ScheduleProvider>();
@@ -410,8 +415,8 @@ class _HomeScreenState extends State<HomeScreen> {
           ? Text.rich(
               textAlign: TextAlign.center,
               TextSpan(
-                style: const TextStyle(
-                  color: subTextColor,
+                style: TextStyle(
+                  color: isDark ? darkSubTextColor : subTextColor,
                   fontSize: 14.5,
                   height: 1.5,
                 ),
@@ -421,8 +426,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   TextSpan(
                     text: userEmail,
-                    style: const TextStyle(
-                      color: primaryColor,
+                    style: TextStyle(
+                      color: isDark ? darkPrimaryColor : primaryColor,
                       fontWeight: FontWeight.w700,
                     ),
                   ),

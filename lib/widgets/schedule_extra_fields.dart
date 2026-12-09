@@ -15,27 +15,37 @@ class ScheduleExtraFields extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accentColor = isDark ? darkPrimaryColor : primaryColor;
+    final fillColor = isDark ? darkFieldFillColor : textFieldFillColor;
+    final iconColor = isDark ? darkSubTextColor : subTextColor;
+    final textColor = isDark ? Colors.white.withValues(alpha: 0.92) : Colors.black87;
+    final hintColor = isDark ? Colors.white38 : Colors.grey.shade400;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // 장소 입력칸
         TextField(
           controller: locationController,
-          cursorColor: primaryColor,
-          style: const TextStyle(
-            color: Colors.black87,
+          cursorColor: accentColor,
+          style: TextStyle(
+            color: textColor,
             fontSize: 14.5,
           ),
           decoration: InputDecoration(
             hintText: 'Add location (optional)',
-            hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14.0),
-            prefixIcon: const Icon(
+            hintStyle: TextStyle(
+              color: hintColor,
+              fontSize: 14.0,
+            ),
+            prefixIcon: Icon(
               Icons.location_on_outlined,
-              color: subTextColor,
+              color: iconColor,
               size: 20.0,
             ),
             filled: true,
-            fillColor: textFieldFillColor,
+            fillColor: fillColor,
             isDense: true,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 12.0,
@@ -51,11 +61,11 @@ class ScheduleExtraFields extends StatelessWidget {
         // 상세 메모 입력칸 (최대 3줄)
         TextField(
           controller: memoController,
-          cursorColor: primaryColor,
+          cursorColor: accentColor,
           minLines: 1,   // 기본 높이 1줄
           maxLines: 3,   // 줄바꿈 또는 긴 글 입력 시 최대 3줄까지 자동 확장
-          style: const TextStyle(
-            color: Colors.black87,
+          style: TextStyle(
+            color: textColor,
             fontSize: 14.5,
           ),
           decoration: InputDecoration(
@@ -64,13 +74,13 @@ class ScheduleExtraFields extends StatelessWidget {
               color: Colors.grey.shade400,
               fontSize: 14.0,
             ),
-            prefixIcon: const Icon(
+            prefixIcon: Icon(
               Icons.notes_rounded,
-              color: subTextColor,
+              color: iconColor,
               size: 20.0,
             ),
             filled: true,
-            fillColor: textFieldFillColor,
+            fillColor: fillColor,
             isDense: true,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 12.0,

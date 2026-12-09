@@ -15,38 +15,44 @@ class ColorTagSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final displayColors = isDark ? darkScheduleTagColors : scheduleTagColors;
+
     return Row(
       children: [
-        const Icon(
+        Icon(
           Icons.palette_outlined,
-          color: subTextColor,
+          color: isDark ? darkSubTextColor : subTextColor,
           size: 20.0,
         ),
         const SizedBox(width: 12.0),
-        ...scheduleTagColors.map((color) {
-          final isSelected = color.toARGB32() == selectedColor.toARGB32();
+        ...List.generate(scheduleTagColors.length, (index) {
+          final baseColor = scheduleTagColors[index];   // 저장 및 비교용 기준 색상
+          final displayColor = displayColors[index];   // 화면 표시용 색상 (다크 모드면 파스텔)
+          final isSelected = baseColor.toARGB32() == selectedColor.toARGB32();
+
           return Padding(
             padding: const EdgeInsets.only(right: 12.0),
             child: GestureDetector(
-              onTap: () => onColorSelected(color),
+              onTap: () => onColorSelected(baseColor),   // 항상 기준 색상을 콜백으로 전달
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 180),
                 height: 28.0,
                 width: 28.0,
                 decoration: BoxDecoration(
-                  color: color,
+                  color: displayColor,
                   shape: BoxShape.circle,
                   border: isSelected
                       ? Border.all(
-                        color: Colors.black87,
+                        color: isDark ? Colors.white : Colors.black87,
                         width: 2.0,
                         )
                       : null,
                 ),
                 child: isSelected
-                    ? const Icon(
+                    ? Icon(
                         Icons.check,
-                        color: Colors.white,
+                        color: isDark ? const Color(0xFF121216) : Colors.white,
                         size: 16.0,
                       )
                     : null,

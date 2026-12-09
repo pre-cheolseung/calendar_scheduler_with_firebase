@@ -52,12 +52,13 @@ class _AuthScreenState extends State<AuthScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final scheduleProvider = context.read<ScheduleProvider>();
 
     return Stack(
       children: [
         Scaffold(
-          backgroundColor: Colors.white,   // 순백색 배경 명시
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor,   // 라이트 -> 흰색, 다크 -> 딥차콜
           // 레이아웃 오버플로우 에러 방지
           body: SafeArea(
             child: LayoutBuilder(
@@ -87,11 +88,11 @@ class _AuthScreenState extends State<AuthScreen> {
                             ),
                           ),
                           const SizedBox(height: 12.0),
-                          const Text(
+                          Text(
                             'Welcome!',
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              color: subTextColor,
+                              color: isDark ? darkSubTextColor : subTextColor,
                               fontSize: 15.0,
                               fontWeight: FontWeight.w600,
                             ),
@@ -163,8 +164,8 @@ class _AuthScreenState extends State<AuthScreen> {
                           ElevatedButton(
                             onPressed: () => _onLoginPressed(scheduleProvider),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: secondaryColor,
-                              foregroundColor: Colors.white,
+                              backgroundColor: isDark ? darkPrimaryColor : secondaryColor,
+                              foregroundColor: isDark ? const Color(0xFF121216) : Colors.white,
                               elevation: 0,
                               padding: const EdgeInsets.symmetric(vertical: 15.0),
                               shape: RoundedRectangleBorder(
@@ -183,30 +184,52 @@ class _AuthScreenState extends State<AuthScreen> {
                           // 구분선 (OR)
                           Row(
                             children: [
-                              Expanded(child: Divider(color: Colors.grey.shade300)),
-                              const Padding(
+                              Expanded(
+                                child: Divider(
+                                  color: isDark
+                                      ? const Color(0xFF3A3A46)
+                                      : Colors.grey.shade300,
+                                ),
+                              ),
+                              Padding(
                                 padding: EdgeInsets.symmetric(horizontal: 12.0),
                                 child: Text(
                                   'OR',
                                   style: TextStyle(
-                                    color: subTextColor,
+                                    color: isDark ? darkSubTextColor : subTextColor,
                                     fontSize: 12.0,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ),
-                              Expanded(child: Divider(color: Colors.grey.shade300)),
+                              Expanded(
+                                child: Divider(
+                                  color: isDark
+                                      ? const Color(0xFF3A3A46)
+                                      : Colors.grey.shade300,
+                                ),
+                              ),
                             ],
                           ),
                           const SizedBox(height: 18.0),
-                          // 구글 소셜 로그인 버튼 (Google 'G' 배지 + 화이트 카드 스타일)
+                          // 구글 소셜 로그인 버튼
+                          // Google 'G' 배지 + 화이트 카드 스타일
+                          // 다크 모드에서는 다크 카드색 + 은은한 테두리
                           OutlinedButton(
                             onPressed: _onGoogleLoginPressed,
                             style: OutlinedButton.styleFrom(
-                              backgroundColor: Colors.white,
-                              foregroundColor: Colors.black87,
+                              backgroundColor: isDark
+                                  ? darkSurfaceColor
+                                  : Colors.white,
+                              foregroundColor: isDark
+                                  ? Colors.white.withValues(alpha: 0.92)
+                                  : Colors.black87,
                               padding: const EdgeInsets.symmetric(vertical: 14.0),
-                              side: BorderSide(color: Colors.grey.shade300),
+                              side: BorderSide(
+                                color: isDark
+                                    ? const Color(0xFF3A3A46)
+                                    : Colors.grey.shade300,
+                              ),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12.0),
                               ),
@@ -253,10 +276,10 @@ class _AuthScreenState extends State<AuthScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Text(
+                              Text(
                                 "Don't have an account?",
                                 style: TextStyle(
-                                  color: subTextColor,
+                                  color: isDark ? darkSubTextColor : subTextColor,
                                   fontSize: 14.0,
                                 ),
                               ),
@@ -267,19 +290,21 @@ class _AuthScreenState extends State<AuthScreen> {
                                   );
                                 },
                                 style: TextButton.styleFrom(
-                                  foregroundColor: primaryColor,
+                                  foregroundColor: isDark ? darkPrimaryColor : primaryColor,
                                   padding:
                                       const EdgeInsets.symmetric(horizontal: 6.0),
                                   minimumSize: Size.zero,
                                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 ),
-                                child: const Text(
+                                child: Text(
                                   'Sign up',
                                   style: TextStyle(
                                     fontSize: 14.0,
                                     fontWeight: FontWeight.w700,
                                     decoration: TextDecoration.underline,
-                                    decorationColor: primaryColor,
+                                    decorationColor: isDark
+                                        ? darkPrimaryColor
+                                        : primaryColor,
                                   ),
                                 ),
                               ),
@@ -412,6 +437,8 @@ class _CheckOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return GestureDetector(
       behavior: HitTestBehavior.opaque,   // 글자와 빈 여백을 눌러도 체크 토글 가능
       onTap: () => onChanged(!value),
@@ -422,7 +449,8 @@ class _CheckOption extends StatelessWidget {
             height: 24.0,
             child: Checkbox(
               value: value,
-              activeColor: secondaryColor,
+              activeColor: isDark ? darkPrimaryColor : secondaryColor,
+              checkColor: isDark ? const Color(0xFF121216) : Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(4.0),
               ),
@@ -432,8 +460,8 @@ class _CheckOption extends StatelessWidget {
           const SizedBox(width: 6.0),
           Text(
             label,
-            style: const TextStyle(
-              color: subTextColor,
+            style: TextStyle(
+              color: isDark ? darkSubTextColor : subTextColor,
               fontSize: 13.5,
               fontWeight: FontWeight.w500,
             ),

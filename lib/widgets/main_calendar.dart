@@ -25,15 +25,18 @@ class MainCalendar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accentColor = isDark ? darkPrimaryColor : primaryColor;
+    final cellColor = isDark ? darkSurfaceColor : surfaceColor;
     // 반복되는 박스 스타일
     final defaultBoxDecoration = BoxDecoration(
       borderRadius: BorderRadius.circular(6.0),
-      color: surfaceColor,
+      color: cellColor,
       shape: BoxShape.rectangle,   // Default circle 해제
     );
-    // 반복되는 글꼴 스타일
+    // 반복되는 글꼴 스타일 (라이트 -> 다크 웜 그레이, 다크 -> 밝은 회백색)
     final defaultTextStyle = TextStyle(
-      color: subTextColor,
+      color: isDark ? Colors.white70 : subTextColor,
       fontWeight: FontWeight.w600,
     );
 
@@ -77,26 +80,31 @@ class MainCalendar extends StatelessWidget {
               disabledDecoration: defaultBoxDecoration,  // 비활성 날짜
               // 선택된 날짜
               selectedDecoration: BoxDecoration(
+                color: cellColor,
                 borderRadius: BorderRadius.circular(6.0),
                 shape: BoxShape.rectangle,   // Default circle 해제
                 border: Border.all(
-                  color: primaryColor,
-                  width: 1.0,
+                  color: accentColor,
+                  width: 1.5,   // 다크 모드에서도 보라색 테두리가 잘 보이도록 1.5로 살짝 강조
                 ),
               ),
               defaultTextStyle: defaultTextStyle,   // 기본 글꼴
               weekendTextStyle: defaultTextStyle,   // 주말 글꼴
               // 선택된 날짜
               selectedTextStyle: defaultTextStyle.copyWith(
-                color: primaryColor,   // 선택된 날짜 글자색만 강조
+                color: accentColor,   // 선택된 날짜 글자색만 강조
+              ),
+              // 이전 및 다음 달 날짜만 흐리게 구분
+              outsideTextStyle: defaultTextStyle.copyWith(
+                color: isDark ? Colors.white24 : subTextColor.withValues(alpha: 0.35),
               ),
               markersMaxCount: 1,   // 일정이 여러 개여도 점은 1개만 표시
               markerSize: 4.5,   // 점 크기
               markersAutoAligned: false,   // 자동 테두리 고정 해제
               markersAlignment: Alignment.bottomCenter,
               markersOffset: const PositionedOffset(bottom: 10.0),
-              markerDecoration: const BoxDecoration(
-                color: primaryColor,
+              markerDecoration: BoxDecoration(
+                color: accentColor,
                 shape: BoxShape.circle,   // 마커 점은 동그라미로 표시
               ),
             ),
