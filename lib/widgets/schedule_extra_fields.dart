@@ -34,7 +34,7 @@ class ScheduleExtraFields extends StatelessWidget {
             fontSize: 14.5,
           ),
           decoration: InputDecoration(
-            hintText: 'Add location (optional)',
+            hintText: 'Add location (Optional)',
             hintStyle: TextStyle(
               color: hintColor,
               fontSize: 14.0,
@@ -69,7 +69,7 @@ class ScheduleExtraFields extends StatelessWidget {
             fontSize: 14.5,
           ),
           decoration: InputDecoration(
-            hintText: 'Add memo (optional)',
+            hintText: 'Add memo (Optional)',
             hintStyle: TextStyle(
               color: hintColor,
               fontSize: 14.0,

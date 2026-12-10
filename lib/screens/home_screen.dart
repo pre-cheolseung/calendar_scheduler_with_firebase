@@ -99,6 +99,7 @@ class _HomeScreenState extends State<HomeScreen> {
             );
           },
           child: Scaffold(
+            resizeToAvoidBottomInset: false,   // 바텀 시트에서 키보드가 올라올 때 오버플로우 나는 현상 원천 차단
             // 새 일정 버튼
             floatingActionButton: FloatingActionButton(
               backgroundColor: accentColor,

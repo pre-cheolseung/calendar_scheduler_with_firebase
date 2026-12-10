@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:calendar_scheduler/consts/colors.dart';
 
 class LoginTextField extends StatelessWidget {
+  final GlobalKey<FormFieldState<String>>? fieldKey;
   final FormFieldSetter<String?> onSaved;
   final FormFieldValidator<String?> validator;
   final String? hintText;
@@ -16,6 +17,7 @@ class LoginTextField extends StatelessWidget {
 
   const LoginTextField({
     super.key,
+    this.fieldKey, 
     required this.onSaved,
     required this.validator,
     this.hintText,
@@ -36,6 +38,7 @@ class LoginTextField extends StatelessWidget {
 
     return TextFormField(
       cursorColor: accentColor,
+      key: fieldKey,
       onChanged: onChanged,
       onSaved: onSaved,   // 텍스트 필드 값을 저장할 때 실행하는 함수
       validator: validator,   // 텍스트 필드 값을 검증할 때 실행하는 함수

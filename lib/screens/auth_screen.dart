@@ -24,6 +24,8 @@ class _AuthScreenState extends State<AuthScreen> {
   // 제어하고 싶은 Form의 key 매개변수에 입력
   final GlobalKey<FormState> formKey = GlobalKey();
   final TextEditingController _emailController = TextEditingController();   // 이메일 저장 컨트롤러
+  final _emailKey = GlobalKey<FormFieldState<String>>();
+  final _passwordKey = GlobalKey<FormFieldState<String>>();
 
   String email = '';   // Form을 저장했을 때 이메일을 저장할 프로퍼티
   String password = '';   // Form을 저장했을 때 비밀번호를 저장할 프로퍼티
@@ -101,6 +103,17 @@ class _AuthScreenState extends State<AuthScreen> {
                           // 이메일 텍스트 필드
                           LoginTextField(
                             controller: _emailController,   // 저장된 이메일 자동 채움
+                            fieldKey: _emailKey,
+                            onChanged: (value) {
+                              // 에러(빨간 테두리)가 떠 있을 때만 다시 타이핑하는 즉시 해제
+                              if (_emailKey.currentState?.hasError ?? false) {
+                                _emailKey.currentState?.reset();
+                                _emailController.value = TextEditingValue(
+                                  text: value,
+                                  selection: TextSelection.collapsed(offset: value.length),
+                                );
+                              }
+                            },
                             onSaved: (String? value) {
                               email = value!.trim();   // 앞뒤 공백 제거 후 저장
                             },
@@ -124,6 +137,13 @@ class _AuthScreenState extends State<AuthScreen> {
                           const SizedBox(height: 10.0),
                           // 비밀번호 텍스트 필드
                           LoginTextField(
+                            fieldKey: _passwordKey,
+                            onChanged: (_) {
+                              // 에러(빨간 테두리)가 떠 있을 때만 다시 타이핑하는 즉시 해제
+                              if (_passwordKey.currentState?.hasError ?? false) {
+                                _passwordKey.currentState?.validate();
+                              }
+                            },
                             onSaved: (String? value) {
                               password = value!;   // 입력한 문자열 원본 그대로 저장
                             },

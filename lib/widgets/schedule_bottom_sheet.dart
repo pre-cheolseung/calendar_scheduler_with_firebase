@@ -103,312 +103,332 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
     // PopScope로 로딩 중 안드로이드 뒤로가기 버튼 차단
     return PopScope(
       canPop: !_isLoading,
-      // BottomSheet 위에서도 SnackBar가 가려지지 않도록 투명 Scaffold로 감쌈
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        resizeToAvoidBottomInset: false,
-        body: Builder(
-          builder: (scaffoldContext) {
-            return Stack(
-              children: [
-                Positioned.fill(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    // 로딩 중일 때는 바깥 빈 공간 터치로 닫히는 것을 차단하고 아닐 때는 홈 화면으로 복귀
-                    onTap: _isLoading ? null : () => Navigator.of(context).pop(),
-                  ),
+      child: Material(
+          color: Colors.transparent,
+          child: Stack(
+            children: [
+              // 바깥 배경 터치 시 닫기
+              Positioned.fill(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  // 로딩 중일 때는 바깥 빈 공간 터치로 닫히는 것을 차단하고 아닐 때는 홈 화면으로 복귀
+                  onTap: _isLoading ? null : () => Navigator.of(context).pop(),
                 ),
-                  Align(
-                    alignment: Alignment.bottomCenter,
-                    child: Form(
-                      key: formKey,   // Form을 조작하는 키 값
-                      autovalidateMode: AutovalidateMode.onUserInteraction,   // 입력하는 즉시 빨간 테두리 해제
-                      child: SafeArea(
-                        bottom: false,   // Bottom overflowed 경고 방지
-                        child: Container(
-                          // color 대신 decoration으로 배경색과 상단 둥근 모서리 지정
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).cardColor,   // 라이트 및 다크 모드 카드 배경색 자동 적용
-                            borderRadius: BorderRadius.vertical(top: Radius.circular(20.0)),
-                          ),
-                          // 키보드와 UI 공간 확보를 위해 높이를 화면의 64%로 조정
-                          // maxHeight와 충돌하지 않도록 min(계산된 높이, 화면의 90%)로 정확히 클램핑
-                          height: (MediaQuery.of(context).size.height * 0.64 + bottomInset)
-                              .clamp(0.0, MediaQuery.of(context).size.height * 0.9),
-                          child: Padding(
-                            padding: EdgeInsets.only(
-                              left: 16.0,
-                              right: 16.0,
-                              top: 12.0,
-                              // 패딩에 키보드 높이 추가해서 위젯이 전반적으로 상승
-                              // 실제 Container가 늘어난 만큼만 정확히 패딩 부여
-                              bottom: ((MediaQuery.of(context).size.height * 0.64 + bottomInset)
-                                          .clamp(0.0, MediaQuery.of(context).size.height * 0.9) -
-                                      MediaQuery.of(context).size.height * 0.64) + 8.0,
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                // 드래그 핸들 바 + 우측 상단 닫기(X) 버튼
-                                Padding(
-                                  padding: const EdgeInsets.only(bottom: 12.0),
-                                  child: Stack(
-                                    alignment: Alignment.center,
-                                    children: [
-                                      Container(
-                                        height: 4.0,
-                                        width: 40.0,
-                                        decoration: BoxDecoration(
-                                          color: isDark
-                                              ? const Color(0xFF3A3A46)
-                                              : Colors.grey.shade300,
-                                          borderRadius: BorderRadius.circular(2.0),
+              ),
+              // 하단 시트 본체
+              Align(
+                alignment: Alignment.bottomCenter,
+                child: Container(
+                  // 화면 상단 10% 여백 확보 (최대 90% 높이)
+                  constraints: BoxConstraints(
+                    maxHeight: MediaQuery.sizeOf(context).height * 0.9,
+                  ),
+                  // color 대신 decoration으로 배경색과 상단 둥근 모서리 지정
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).cardColor,   // 라이트 및 다크 모드 카드 배경색 자동 적용
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(20.0),
+                    ),
+                  ),
+                  // 키보드 높이(bottomInset)만큼 하단 패딩 부여
+                  padding: EdgeInsets.fromLTRB(
+                    16.0,
+                    12.0,
+                    16.0,
+                    bottomInset + 16.0,
+                  ),
+                  // 바깥에 고정 Column을 두지 않고 전체를 단 하나의 SingleChildScrollView로 감쌈
+                  // 시트가 드래그로 0px까지 줄어들어도 오버플로우가 물리적으로 불가능함
+                  child: Form(
+                    key: formKey,   // Form을 조작하는 키 값
+                    autovalidateMode: AutovalidateMode.onUserInteraction,   // 입력하는 즉시 빨간 테두리 해제
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // 드래그 핸들 바 + 우측 상단 닫기(X) 버튼
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 12.0),
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              Container(
+                                height: 4.0,
+                                width: 40.0,
+                                decoration: BoxDecoration(
+                                  color: isDark
+                                      ? const Color(0xFF3A3A46)
+                                      : Colors.grey.shade300,
+                                  borderRadius: BorderRadius.circular(2.0),
+                                ),
+                              ),
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    // 키보드가 올라왔을 때만 'Done' 버튼 표시
+                                    if (bottomInset > 0) ...[
+                                      TextButton(
+                                        onPressed: () => FocusScope.of(context).unfocus(),
+                                        style: TextButton.styleFrom(
+                                          padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                                          minimumSize: Size.zero,
+                                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                        ),
+                                        child: Text(
+                                          'Done',
+                                          style: TextStyle(
+                                            color: isDark ? darkPrimaryColor : primaryColor,
+                                            fontWeight: FontWeight.w700,
+                                            fontSize: 14.0,
+                                          ),
                                         ),
                                       ),
-                                      Align(
-                                        alignment: Alignment.centerRight,
-                                        child: IconButton(
-                                          onPressed: _isLoading
-                                              ? null
-                                              : () => Navigator.of(context).pop(),
-                                          icon: Icon(
-                                            Icons.close,
+                                      const SizedBox(width: 8.0),
+                                    ],
+                                    IconButton(
+                                      onPressed: _isLoading
+                                          ? null
+                                          : () => Navigator.of(context).pop(),
+                                      icon: Icon(
+                                        Icons.close,
+                                        color: isDark
+                                            ? darkSubTextColor
+                                            : subTextColor,
+                                        size: 22.0,
+                                      ),
+                                      padding: EdgeInsets.zero,
+                                      constraints: const BoxConstraints(),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        // 입력 항목 영역만 Flexible + SingleChildScrollView
+                        Flexible(
+                          child: SingleChildScrollView(
+                            // 맨 위에서 아래로 당길 때 바텀 시트 닫힘 전달
+                            physics: const ClampingScrollPhysics(),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                // 일정 날짜 선택
+                                Material(
+                                  color: Colors.transparent,
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(12.0),
+                                    onTap: () async {
+                                      final localInitial = DateTime(
+                                        _selectedDate.year,
+                                        _selectedDate.month,
+                                        _selectedDate.day,
+                                      );
+                                      final picked = await showDatePicker(
+                                        context: context,
+                                        initialDate: localInitial,
+                                        firstDate: DateTime(2000),
+                                        lastDate: DateTime(2100),
+                                      );
+                                      if (picked != null) {
+                                        setState(() {
+                                          _selectedDate = DateTime.utc(
+                                            picked.year,
+                                            picked.month,
+                                            picked.day,
+                                          );
+                                          // 반복 종료일이 새 시작일보다 이전이면 +7일로 보정
+                                          if (_repeatEndDate.isBefore(_selectedDate)) {
+                                            _repeatEndDate = DateTime.utc(
+                                              _selectedDate.year,
+                                              _selectedDate.month,
+                                              _selectedDate.day + 7,
+                                            );
+                                          }
+                                        });
+                                      }
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 14.0,
+                                        vertical: 12.0,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: isDark
+                                            ? const Color(0xFF252530)
+                                            : const Color(0xFFF6F4F9),
+                                        borderRadius: BorderRadius.circular(12.0),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Icon(
+                                            Icons.calendar_today_rounded,
+                                            size: 18.0,
+                                            color: Theme.of(context).primaryColor,
+                                          ),
+                                          const SizedBox(width: 10.0),
+                                          Text(
+                                            DateFormat('yyyy. MM. dd (E)', 'en_US')
+                                                .format(_selectedDate),
+                                            style: TextStyle(
+                                              fontSize: 14.5,
+                                              fontWeight: FontWeight.w600,
+                                              color: Theme.of(context)
+                                                  .textTheme
+                                                  .bodyLarge
+                                                  ?.color,
+                                            ),
+                                          ),
+                                          const Spacer(),
+                                          Icon(
+                                            Icons.chevron_right_rounded,
+                                            size: 20.0,
                                             color: isDark
                                                 ? darkSubTextColor
                                                 : subTextColor,
-                                            size: 22.0,
                                           ),
-                                          padding: EdgeInsets.zero,
-                                          constraints: const BoxConstraints(),
-                                        ),
+                                        ],
                                       ),
-                                    ],
-                                  ),
-                                ),
-                                Expanded(
-                                  child: SingleChildScrollView(
-                                    // 맨 위에서 아래로 당길 때 바텀 시트 닫힘 전달
-                                    physics: const ClampingScrollPhysics(),
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        // 일정 날짜 선택
-                                        Material(
-                                          color: Colors.transparent,
-                                          child: InkWell(
-                                            borderRadius: BorderRadius.circular(12.0),
-                                            onTap: () async {
-                                              final localInitial = DateTime(
-                                                _selectedDate.year,
-                                                _selectedDate.month,
-                                                _selectedDate.day,
-                                              );
-                                              final picked = await showDatePicker(
-                                                context: context,
-                                                initialDate: localInitial,
-                                                firstDate: DateTime(2000),
-                                                lastDate: DateTime(2100),
-                                              );
-                                              if (picked != null) {
-                                                setState(() {
-                                                  _selectedDate = DateTime.utc(
-                                                    picked.year,
-                                                    picked.month,
-                                                    picked.day,
-                                                  );
-                                                  // 반복 종료일이 새 시작일보다 이전이면 +7일로 보정
-                                                  if (_repeatEndDate.isBefore(_selectedDate)) {
-                                                    _repeatEndDate = DateTime.utc(
-                                                      _selectedDate.year,
-                                                      _selectedDate.month,
-                                                      _selectedDate.day + 7,
-                                                    );
-                                                  }
-                                                });
-                                              }
-                                            },
-                                            child: Container(
-                                              padding: const EdgeInsets.symmetric(
-                                                horizontal: 14.0,
-                                                vertical: 12.0,
-                                              ),
-                                              decoration: BoxDecoration(
-                                                color: isDark
-                                                    ? const Color(0xFF252530)
-                                                    : const Color(0xFFF6F4F9),
-                                                borderRadius: BorderRadius.circular(12.0),
-                                              ),
-                                              child: Row(
-                                                children: [
-                                                  Icon(
-                                                    Icons.calendar_today_rounded,
-                                                    size: 18.0,
-                                                    color: Theme.of(context).primaryColor,
-                                                  ),
-                                                  const SizedBox(width: 10.0),
-                                                  Text(
-                                                    DateFormat('yyyy. MM. dd (E)', 'en_US')
-                                                        .format(_selectedDate),
-                                                    style: TextStyle(
-                                                      fontSize: 14.5,
-                                                      fontWeight: FontWeight.w600,
-                                                      color: Theme.of(context)
-                                                          .textTheme
-                                                          .bodyLarge
-                                                          ?.color,
-                                                    ),
-                                                  ),
-                                                  const Spacer(),
-                                                  Icon(
-                                                    Icons.chevron_right_rounded,
-                                                    size: 20.0,
-                                                    color: isDark
-                                                        ? darkSubTextColor
-                                                        : subTextColor,
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(height: 12.0),
-                                        // 시작 시간 & 종료 시간 선택
-                                        Row(
-                                          children: [
-                                            Expanded(
-                                              child: CustomTimePicker(
-                                                label: 'Start time',
-                                                selectedHour: startTime,
-                                                selectedMinute: startMinute,
-                                                onChanged: (pickedHour) {
-                                                  setState(() {
-                                                    startTime = pickedHour;
-                                                    // 종료 시각이 시작 시각보다 이르거나 같으면 +1시간 보정
-                                                    if (endTime * 60 + endMinute <=
-                                                        startTime * 60 + startMinute &&
-                                                        startTime < 24) {
-                                                      endTime = startTime + 1;
-                                                      endMinute = startMinute;
-                                                    }
-                                                  });
-                                                },
-                                                onMinuteChanged: (pickedMinute) {
-                                                  setState(() {
-                                                    startMinute = pickedMinute;
-                                                    // 분을 바꿨을 때 종료 시각이 시작 시각보다 이르거나 같아지면 보정
-                                                    if (endTime * 60 + endMinute <=
-                                                        startTime * 60 + startMinute &&
-                                                        startTime < 24) {
-                                                      endTime = startTime + 1;
-                                                      endMinute = startMinute;
-                                                    }
-                                                  });
-                                                },
-                                              ),
-                                            ),
-                                            const SizedBox(width: 16.0),
-                                            Expanded(
-                                              child: CustomTimePicker(
-                                                label: 'End time',
-                                                selectedHour: endTime,
-                                                selectedMinute: endMinute,
-                                                onChanged: (pickedHour) {
-                                                  setState(() {
-                                                    endTime = pickedHour;
-                                                    if (endTime == 24) endMinute = 0;
-                                                  });
-                                                },
-                                                onMinuteChanged: (pickedMinute) {
-                                                  setState(() {
-                                                    endMinute = endTime == 24 ? 0 : pickedMinute;
-                                                  });
-                                                },
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                        const SizedBox(height: 12.0),
-                                        // 일정 반복 주기 선택 영역
-                                        RepeatSelector(
-                                          selectedDate: _selectedDate,
-                                          repeatType: _repeatType,
-                                          repeatEndDate: _repeatEndDate,
-                                          onRepeatTypeChanged: (type) {
-                                            setState(() {
-                                              _repeatType = type;
-                                            });
-                                          },
-                                          onEndDateChanged: (date) {
-                                            setState(() {
-                                              _repeatEndDate = date;
-                                            });
-                                          },
-                                        ),
-                                        const SizedBox(height: 12.0),
-                                        // 일정 내용 입력창
-                                        CustomTextField(
-                                          label: 'Content',
-                                          isTime: false,
-                                          // 기존 내용을 미리 입력
-                                          initialValue: widget.existingSchedule?.content,
-                                          // 저장이 실행되면 content 변수에 텍스트 필드 값 저장
-                                          onSaved: (String? val) => content = val,
-                                          validator: contentValidator,   // 검증 함수
-                                        ),
-                                        const SizedBox(height: 12.0),
-                                        // 장소 및 메모 선택 입력 위젯
-                                        ScheduleExtraFields(
-                                          locationController: _locationController,
-                                          memoController: _memoController,
-                                        ),
-                                        const SizedBox(height: 12.0),
-                                        // 일정 색상 태그
-                                        ColorTagSelector(
-                                          selectedColor: _selectedColor,
-                                          onColorSelected: (color) {
-                                            setState(() {
-                                              _selectedColor = color;
-                                            });
-                                          },
-                                        ),
-                                        const SizedBox(height: 12.0),
-                                        // 알림 시간 선택
-                                        ReminderSelector(
-                                          selectedMinutes: _reminderMinutes,
-                                          onChanged: (minutes) async {
-                                            if (minutes == null) {
-                                              setState(() => _reminderMinutes = null);
-                                              return;
-                                            }
-
-                                            final hasPermission = await NotificationService
-                                                .instance
-                                                .ensurePermission();
-                                            if (!context.mounted) return;
-
-                                            if (hasPermission) {
-                                              setState(() => _reminderMinutes = minutes);
-                                            } else {
-                                              final goSettings = await AppDialog.showConfirm(
-                                                context,
-                                                title: 'Notification Permission',
-                                                content: 'Notifications are currently disabled!\n'
-                                                    'Would you like to open Settings to enable notifications?',
-                                                cancelText: 'Cancel',
-                                                confirmText: 'Settings',
-                                              );
-
-                                              if (goSettings == true) {
-                                                await NotificationService.instance.openNotificationSettings();
-                                              }
-                                            }
-                                          },
-                                        ),
-                                      ],
                                     ),
                                   ),
                                 ),
                                 const SizedBox(height: 12.0),
+                                // 시작 시간 & 종료 시간 선택
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: CustomTimePicker(
+                                        label: 'Start time',
+                                        selectedHour: startTime,
+                                        selectedMinute: startMinute,
+                                        onChanged: (pickedHour) {
+                                          setState(() {
+                                            startTime = pickedHour;
+                                            // 종료 시각이 시작 시각보다 이르거나 같으면 +1시간 보정
+                                            if (endTime * 60 + endMinute <=
+                                                startTime * 60 + startMinute &&
+                                                startTime < 24) {
+                                              endTime = startTime + 1;
+                                              endMinute = startMinute;
+                                            }
+                                          });
+                                        },
+                                        onMinuteChanged: (pickedMinute) {
+                                          setState(() {
+                                            startMinute = pickedMinute;
+                                            // 분을 바꿨을 때 종료 시각이 시작 시각보다 이르거나 같아지면 보정
+                                            if (endTime * 60 + endMinute <=
+                                                startTime * 60 + startMinute &&
+                                                startTime < 24) {
+                                              endTime = startTime + 1;
+                                              endMinute = startMinute;
+                                            }
+                                          });
+                                        },
+                                      ),
+                                    ),
+                                    const SizedBox(width: 16.0),
+                                    Expanded(
+                                      child: CustomTimePicker(
+                                        label: 'End time',
+                                        selectedHour: endTime,
+                                        selectedMinute: endMinute,
+                                        onChanged: (pickedHour) {
+                                          setState(() {
+                                            endTime = pickedHour;
+                                            if (endTime == 24) endMinute = 0;
+                                          });
+                                        },
+                                        onMinuteChanged: (pickedMinute) {
+                                          setState(() {
+                                            endMinute = endTime == 24 ? 0 : pickedMinute;
+                                          });
+                                        },
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 12.0),
+                                // 일정 반복 주기 선택 영역
+                                RepeatSelector(
+                                  selectedDate: _selectedDate,
+                                  repeatType: _repeatType,
+                                  repeatEndDate: _repeatEndDate,
+                                  onRepeatTypeChanged: (type) {
+                                    setState(() {
+                                      _repeatType = type;
+                                    });
+                                  },
+                                  onEndDateChanged: (date) {
+                                    setState(() {
+                                      _repeatEndDate = date;
+                                    });
+                                  },
+                                ),
+                                const SizedBox(height: 12.0),
+                                // 일정 내용 입력창
+                                CustomTextField(
+                                  label: 'Content',
+                                  isTime: false,
+                                  // 기존 내용을 미리 입력
+                                  initialValue: widget.existingSchedule?.content,
+                                  // 저장이 실행되면 content 변수에 텍스트 필드 값 저장
+                                  onSaved: (String? val) => content = val,
+                                  validator: contentValidator,   // 검증 함수
+                                ),
+                                const SizedBox(height: 12.0),
+                                // 장소 및 메모 선택 입력 위젯
+                                ScheduleExtraFields(
+                                  locationController: _locationController,
+                                  memoController: _memoController,
+                                ),
+                                const SizedBox(height: 12.0),
+                                // 일정 색상 태그
+                                ColorTagSelector(
+                                  selectedColor: _selectedColor,
+                                  onColorSelected: (color) {
+                                    setState(() {
+                                      _selectedColor = color;
+                                    });
+                                  },
+                                ),
+                                const SizedBox(height: 12.0),
+                                // 알림 시간 선택
+                                ReminderSelector(
+                                  selectedMinutes: _reminderMinutes,
+                                  onChanged: (minutes) async {
+                                    if (minutes == null) {
+                                      setState(() => _reminderMinutes = null);
+                                      return;
+                                    }
+
+                                    final hasPermission = await NotificationService
+                                        .instance
+                                        .ensurePermission();
+                                    if (!context.mounted) return;
+
+                                    if (hasPermission) {
+                                      setState(() => _reminderMinutes = minutes);
+                                    } else {
+                                      final goSettings = await AppDialog.showConfirm(
+                                        context,
+                                        title: 'Notification Permission',
+                                        content: 'Notifications are currently disabled!\n'
+                                            'Would you like to open Settings to enable notifications?',
+                                        cancelText: 'Cancel',
+                                        confirmText: 'Settings',
+                                      );
+
+                                      if (goSettings == true) {
+                                        await NotificationService.instance.openNotificationSettings();
+                                      }
+                                    }
+                                  },
+                                ),
+                                const SizedBox(height: 16.0),
                                 // 저장 및 수정 버튼 (로딩 중 중복 클릭 방지)
                                 SizedBox(
                                   width: double.infinity,
@@ -416,7 +436,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                     // 함수에 context 전달
                                     onPressed: _isLoading
                                         ? null
-                                        : () => onSavePressed(scaffoldContext),
+                                        : () => onSavePressed(context),
                                     style: ElevatedButton.styleFrom(
                                       // 버튼 배경색
                                       backgroundColor: isDark
@@ -446,13 +466,14 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                             ),
                           ),
                         ),
-                      ),
+                      ],
                     ),
-                  ),                // 로딩 중일 때 전체 화면 터치 차단 및 중앙 프로그레스 바 표시
-                if (_isLoading) const LoadingOverlay(message: 'Saving schedules...'),
-              ],
-            );
-          },
+                  ),
+                ),
+              ),
+            // 로딩 중일 때 전체 화면 터치 차단 및 중앙 프로그레스 바 표시
+            if (_isLoading) const LoadingOverlay(message: 'Saving schedules...'),
+          ],
         ),
       ),
     );
