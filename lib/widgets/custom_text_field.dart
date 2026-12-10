@@ -53,8 +53,8 @@ class CustomTextField extends StatelessWidget {
           // Content(여러 줄)일 때 글자가 상단부터 시작하도록 정렬
           textAlignVertical: isTime ? TextAlignVertical.center : TextAlignVertical.top,
           keyboardType: isTime ? TextInputType.number : TextInputType.multiline,
-          maxLines: isTime ? 1 : 3,
-          minLines: isTime ? 1 : 2,
+          minLines: 1,
+          maxLines: isTime ? 1 : 3,   // 내용이 길어지면 최대 3줄까지만 확장
           expands: false,   // 스크롤 영역 안에서 에러가 나지 않도록 false로 변경
           inputFormatters: isTime
               ? [
