@@ -8,81 +8,312 @@
 import WidgetKit
 import SwiftUI
 
-struct Provider: AppIntentTimelineProvider {
-    func placeholder(in context: Context) -> SimpleEntry {
-        SimpleEntry(date: Date(), configuration: ConfigurationAppIntent())
-    }
+private let appGroupId = "group.com.example.calendarScheduler"
 
-    func snapshot(for configuration: ConfigurationAppIntent, in context: Context) async -> SimpleEntry {
-        SimpleEntry(date: Date(), configuration: configuration)
-    }
-    
-    func timeline(for configuration: ConfigurationAppIntent, in context: Context) async -> Timeline<SimpleEntry> {
-        var entries: [SimpleEntry] = []
-
-        // Generate a timeline consisting of five entries an hour apart, starting from the current date.
-        let currentDate = Date()
-        for hourOffset in 0 ..< 5 {
-            let entryDate = Calendar.current.date(byAdding: .hour, value: hourOffset, to: currentDate)!
-            let entry = SimpleEntry(date: entryDate, configuration: configuration)
-            entries.append(entry)
-        }
-
-        return Timeline(entries: entries, policy: .atEnd)
-    }
-
-//    func relevances() async -> WidgetRelevances<ConfigurationAppIntent> {
-//        // Generate a list containing the contexts this widget is relevant in.
-//    }
-}
-
-struct SimpleEntry: TimelineEntry {
+// 위젯 타임라인 데이터 모델
+struct ScheduleEntry: TimelineEntry {
     let date: Date
     let configuration: ConfigurationAppIntent
+    let widgetDate: String
+    let widgetCount: Int
+    let compactItems: [String]
+    let todayItems: [String]
+    let weeklyRange: String
+    let weeklyCount: Int
+    let weeklyLeft: [String]
+    let weeklyRight: [String]
 }
 
-struct ScheduleWidgetExtensionEntryView : View {
-    var entry: Provider.Entry
+// App Group SharedPreferences(UserDefaults)에서 Flutter 데이터 읽기
+struct ScheduleProvider: AppIntentTimelineProvider {
+    func placeholder(in context: Context) -> ScheduleEntry {
+        ScheduleEntry(
+            date: Date(),
+            configuration: ConfigurationAppIntent(),
+            widgetDate: "Dec 10 (Thu)",
+            widgetCount: 2,
+            compactItems: ["09:00  Team Meeting  📍 Gangnam", "+ 1 more"],
+            todayItems: ["09:00  Team Meeting  📍 Gangnam", "14:00  Dentist"],
+            weeklyRange: "Dec 6 - Dec 12",
+            weeklyCount: 3,
+            weeklyLeft: ["▸ Sun 6\n• 10:00 Brunch"],
+            weeklyRight: ["▸ Thu 10\n• 09:00 Team Meeting"]
+        )
+    }
+
+    func snapshot(for configuration: ConfigurationAppIntent, in context: Context) async -> ScheduleEntry {
+        loadEntry(for: configuration)
+    }
+
+    func timeline(for configuration: ConfigurationAppIntent, in context: Context) async -> Timeline<ScheduleEntry> {
+        let entry = loadEntry(for: configuration)
+        let nextUpdate = Calendar.current.date(byAdding: .minute, value: 30, to: Date()) ?? Date().addingTimeInterval(1800)
+        return Timeline(entries: [entry], policy: .after(nextUpdate))
+    }
+
+    private func loadEntry(for configuration: ConfigurationAppIntent) -> ScheduleEntry {
+        let defaults = UserDefaults(suiteName: appGroupId)
+
+        let widgetDate = defaults?.string(forKey: "widget_date") ?? "Today"
+        let widgetCount = defaults?.integer(forKey: "widget_count") ?? 0
+        let compactItems = decodeStringArray(defaults?.string(forKey: "compact_items_json"))
+        let todayItems = decodeStringArray(defaults?.string(forKey: "widget_items_json"))
+
+        let weeklyRange = defaults?.string(forKey: "weekly_range") ?? "This Week"
+        let weeklyCount = defaults?.integer(forKey: "weekly_count") ?? 0
+        let weeklyLeft = decodeStringArray(defaults?.string(forKey: "weekly_left_json"))
+        let weeklyRight = decodeStringArray(defaults?.string(forKey: "weekly_right_json"))
+
+        return ScheduleEntry(
+            date: Date(),
+            configuration: configuration,
+            widgetDate: widgetDate.isEmpty ? "Today" : widgetDate,
+            widgetCount: widgetCount,
+            compactItems: compactItems,
+            todayItems: todayItems,
+            weeklyRange: weeklyRange.isEmpty ? "This Week" : weeklyRange,
+            weeklyCount: weeklyCount,
+            weeklyLeft: weeklyLeft,
+            weeklyRight: weeklyRight
+        )
+    }
+
+    private func decodeStringArray(_ json: String?) -> [String] {
+        guard let json = json, let data = json.data(using: .utf8),
+              let array = try? JSONSerialization.jsonObject(with: data) as? [String] else {
+            return []
+        }
+        return array
+    }
+}
+
+// 테마(System/Light/Dark) 및 배경 공통 컨테이너
+struct WidgetCardContainer<Content: View>: View {
+    @Environment(\.colorScheme) var systemColorScheme
+    let configuration: ConfigurationAppIntent
+    @ViewBuilder let content: (_ isDark: Bool) -> Content
+
+    private var isDark: Bool {
+        switch configuration.theme {
+        case .light: return false
+        case .dark: return true
+        case .system: return systemColorScheme == .dark
+        }
+    }
 
     var body: some View {
-        VStack {
-            Text("Time:")
-            Text(entry.date, style: .time)
+        let bgColor = isDark ? Color(red: 0.118, green: 0.118, blue: 0.141) : Color.white
+        let borderColor = isDark ? Color(red: 0.227, green: 0.227, blue: 0.275) : Color(red: 0.906, green: 0.886, blue: 0.933)
+        
+        content(isDark)
+            .padding(14)
+            .containerBackground(for: .widget) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(bgColor)
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .stroke(borderColor, lineWidth: 1)
+                }
+            }
+    }
+}
 
-            Text("Favorite Emoji:")
-            Text(entry.configuration.favoriteEmoji)
+// Compact Schedule 위젯 (SystemSmall)
+struct CompactScheduleWidgetView: View {
+    let entry: ScheduleEntry
+
+    var body: some View {
+        WidgetCardContainer(configuration: entry.configuration) { isDark in
+            let accent = isDark ? Color(red: 0.702, green: 0.616, blue: 0.859) : Color(red: 0.545, green: 0.384, blue: 0.839)
+            let subText = isDark ? Color(red: 0.627, green: 0.604, blue: 0.659) : Color(red: 0.420, green: 0.392, blue: 0.459)
+            let primary = isDark ? Color(red: 0.953, green: 0.941, blue: 0.969) : Color(red: 0.133, green: 0.133, blue: 0.165)
+
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text(entry.widgetDate)
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundColor(accent)
+                        .lineLimit(1)
+                    Spacer()
+                    Text("\(entry.widgetCount)")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundColor(subText)
+                }
+
+                if entry.compactItems.isEmpty {
+                    Text("No schedules today!")
+                        .font(.system(size: 12))
+                        .foregroundColor(primary)
+                        .padding(.top, 2)
+                } else {
+                    VStack(alignment: .leading, spacing: 3) {
+                        ForEach(entry.compactItems, id: \.self) { item in
+                            let isMore = item.trimmingCharacters(in: .whitespacesAndNewlines).hasPrefix("+")
+                            Text(isMore ? item : "• \(item)")
+                                .font(.system(size: 12.5))
+                                .foregroundColor(isMore ? accent : primary)
+                                .lineLimit(1)
+                        }
+                    }
+                }
+                Spacer(minLength: 0)
+            }
         }
     }
 }
 
-struct ScheduleWidgetExtension: Widget {
-    let kind: String = "ScheduleWidgetExtension"
+struct CompactScheduleWidget: Widget {
+    let kind: String = "CompactScheduleWidget"
 
     var body: some WidgetConfiguration {
-        AppIntentConfiguration(kind: kind, intent: ConfigurationAppIntent.self, provider: Provider()) { entry in
-            ScheduleWidgetExtensionEntryView(entry: entry)
-                .containerBackground(.fill.tertiary, for: .widget)
+        AppIntentConfiguration(kind: kind, intent: ConfigurationAppIntent.self, provider: ScheduleProvider()) { entry in
+            CompactScheduleWidgetView(entry: entry)
+        }
+        .configurationDisplayName("Compact Schedule")
+        .description("Quick view of today's schedules!")
+        .supportedFamilies([.systemSmall])
+        .contentMarginsDisabled()
+    }
+}
+
+// Today's Schedule 위젯 (SystemMedium)
+struct TodayScheduleWidgetView: View {
+    let entry: ScheduleEntry
+
+    var body: some View {
+        WidgetCardContainer(configuration: entry.configuration) { isDark in
+            let accent = isDark ? Color(red: 0.702, green: 0.616, blue: 0.859) : Color(red: 0.545, green: 0.384, blue: 0.839)
+            let subText = isDark ? Color(red: 0.627, green: 0.604, blue: 0.659) : Color(red: 0.420, green: 0.392, blue: 0.459)
+            let primary = isDark ? Color(red: 0.953, green: 0.941, blue: 0.969) : Color(red: 0.133, green: 0.133, blue: 0.165)
+
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text(entry.widgetDate)
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundColor(accent)
+                    Spacer()
+                    Text("\(entry.widgetCount) schedules")
+                        .font(.system(size: 12))
+                        .foregroundColor(subText)
+                }
+
+                if entry.todayItems.isEmpty {
+                    Text("No schedules today!")
+                        .font(.system(size: 13))
+                        .foregroundColor(primary)
+                        .padding(.top, 4)
+                } else {
+                    VStack(alignment: .leading, spacing: 3) {
+                        ForEach(entry.todayItems, id: \.self) { item in
+                            let isMore = item.trimmingCharacters(in: .whitespacesAndNewlines).hasPrefix("+")
+                            Text(isMore ? item : "• \(item)")
+                                .font(.system(size: 12.5))
+                                .foregroundColor(isMore ? accent : primary)
+                                .lineLimit(1)
+                        }
+                    }
+                }
+                Spacer(minLength: 0)
+            }
         }
     }
 }
 
-extension ConfigurationAppIntent {
-    fileprivate static var smiley: ConfigurationAppIntent {
-        let intent = ConfigurationAppIntent()
-        intent.favoriteEmoji = "😀"
-        return intent
-    }
-    
-    fileprivate static var starEyes: ConfigurationAppIntent {
-        let intent = ConfigurationAppIntent()
-        intent.favoriteEmoji = "🤩"
-        return intent
+struct TodayScheduleWidget: Widget {
+    let kind: String = "TodayScheduleWidget"
+
+    var body: some WidgetConfiguration {
+        AppIntentConfiguration(kind: kind, intent: ConfigurationAppIntent.self, provider: ScheduleProvider()) { entry in
+            TodayScheduleWidgetView(entry: entry)
+        }
+        .configurationDisplayName("Today's Schedule")
+        .description("Detailed list of today's schedules with location and memo.")
+        .supportedFamilies([.systemMedium])
+        .contentMarginsDisabled()
     }
 }
 
-#Preview(as: .systemSmall) {
-    ScheduleWidgetExtension()
-} timeline: {
-    SimpleEntry(date: .now, configuration: .smiley)
-    SimpleEntry(date: .now, configuration: .starEyes)
+// Weekly Schedule 위젯 (SystemMedium / SystemLarge - 일~수 / 목~토 2단 분할)
+struct WeeklyScheduleWidgetView: View {
+    let entry: ScheduleEntry
+
+    var body: some View {
+        WidgetCardContainer(configuration: entry.configuration) { isDark in
+            let accent = isDark ? Color(red: 0.702, green: 0.616, blue: 0.859) : Color(red: 0.545, green: 0.384, blue: 0.839)
+            let subText = isDark ? Color(red: 0.627, green: 0.604, blue: 0.659) : Color(red: 0.420, green: 0.392, blue: 0.459)
+            let primary = isDark ? Color(red: 0.953, green: 0.941, blue: 0.969) : Color(red: 0.133, green: 0.133, blue: 0.165)
+
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text(entry.weeklyRange)
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundColor(accent)
+                    Spacer()
+                    Text("\(entry.weeklyCount) schedules")
+                        .font(.system(size: 12))
+                        .foregroundColor(subText)
+                }
+
+                HStack(alignment: .top, spacing: 8) {
+                    weeklyColumnView(
+                        groups: entry.weeklyLeft,
+                        emptyText: "No schedules! (Sun-Wed)",
+                        primary: primary,
+                        accent: accent
+                    )
+
+                    Rectangle()
+                        .fill(accent.opacity(0.3))
+                        .frame(width: 1)
+
+                    weeklyColumnView(
+                        groups: entry.weeklyRight,
+                        emptyText: "No schedules! (Thu-Sat)",
+                        primary: primary,
+                        accent: accent
+                    )
+                }
+                Spacer(minLength: 0)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func weeklyColumnView(groups: [String], emptyText: String, primary: Color, accent: Color) -> some View {
+        if groups.isEmpty {
+            Text(emptyText)
+                .font(.system(size: 11.5))
+                .foregroundColor(primary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(groups, id: \.self) { group in
+                    VStack(alignment: .leading, spacing: 2) {
+                        ForEach(group.components(separatedBy: "\n"), id: \.self) { line in
+                            let isMore = line.trimmingCharacters(in: .whitespaces).hasPrefix("+")
+                            Text(line)
+                                .font(.system(size: 11.5))
+                                .foregroundColor(isMore ? accent : primary)
+                                .lineLimit(1)
+                        }
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
+struct WeeklyScheduleWidget: Widget {
+    let kind: String = "WeeklyScheduleWidget"
+
+    var body: some WidgetConfiguration {
+        AppIntentConfiguration(kind: kind, intent: ConfigurationAppIntent.self, provider: ScheduleProvider()) { entry in
+            WeeklyScheduleWidgetView(entry: entry)
+        }
+        .configurationDisplayName("Weekly Schedule")
+        .description("Weekly schedules split into Sun-Wed and Thu-Sat!")
+        .supportedFamilies([.systemLarge])
+        .contentMarginsDisabled()
+    }
 }

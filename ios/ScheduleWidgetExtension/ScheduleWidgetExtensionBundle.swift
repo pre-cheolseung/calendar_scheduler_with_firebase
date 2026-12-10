@@ -11,6 +11,8 @@ import SwiftUI
 @main
 struct ScheduleWidgetExtensionBundle: WidgetBundle {
     var body: some Widget {
-        ScheduleWidgetExtension()
+        CompactScheduleWidget()
+        TodayScheduleWidget()
+        WeeklyScheduleWidget()
     }
 }

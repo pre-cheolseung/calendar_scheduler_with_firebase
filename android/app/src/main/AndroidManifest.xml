@@ -29,6 +29,17 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- 2가지 위젯 설정 -->
+        <!-- 뒤로가기 및 홈 버튼으로 창을 닫을 때 자동으로 finish() 되도록 처리 -->
+        <activity
+            android:name=".WidgetConfigActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity="">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <!-- 안드로이드 알림 권한 및 리시버 설정 -->
@@ -38,6 +49,42 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED"/>
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
             </intent-filter>
+        </receiver>
+        <!-- 홈 화면 위젯 설정 -->
+        <receiver
+            android:name=".TodayScheduleWidgetProvider"
+            android:label="Today's Schedule"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/today_schedule_widget_info" />
+        </receiver>
+        <!-- 홈 화면 컴팩트 위젯 설정 -->
+        <receiver
+            android:name=".CompactScheduleWidgetProvider"
+            android:label="Compact Schedule"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/compact_schedule_widget_info" />
+        </receiver>
+        <!-- 홈 화면 주간 위젯 설정 -->
+        <receiver
+            android:name=".WeeklyScheduleWidgetProvider"
+            android:label="Weekly Schedule"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/weekly_schedule_widget_info" />
         </receiver>
         <meta-data
             android:name="flutterEmbedding"

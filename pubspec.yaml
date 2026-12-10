@@ -41,6 +41,7 @@ dependencies:
   flutter_local_notifications: ^23.0.4
   flutter_secure_storage: ^11.2.0 # 스마트폰 암호화 저장소 접근을 가능하게 하는 플러그인
   google_sign_in: ^6.2.2 # 구글 로그인 플러그인 (^7.2.0 캘린더 권한 팝업이 생성되지 않는 이슈로 하위 버전 사용)
+  home_widget: ^0.10.0
   http: ^1.6.0
   intl: ^0.20.3 # 다국어화 기능을 제공하는 플러그인
   provider: ^6.1.5+1 # 글로벌 상태 관리를 가능하게 하는 플러그인

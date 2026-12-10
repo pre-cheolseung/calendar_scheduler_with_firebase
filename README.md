@@ -42,6 +42,7 @@ An app for saving and viewing schedules by date and time.
 - flutter_local_notifications: ^23.0.4
 - flutter_secure_storage: ^11.2.0
 - google_sign_in: ^7.2.0
+- home_widget: ^0.10.0
 - http: ^1.6.0
 - intl: ^0.20.3
 - provider: ^6.1.5+1

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 위젯 라이트 모드 -->
+<resources>
+    <color name="widget_bg">#FFFFFF</color>
+    <color name="widget_border">#E7E2EE</color>
+    <color name="widget_accent">#8B62D6</color>
+    <color name="widget_text_primary">#22222A</color>
+    <color name="widget_text_sub">#6B6475</color>
+</resources>

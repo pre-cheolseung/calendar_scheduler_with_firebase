@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 위젯 다크 모드 -->
+<resources>
+    <color name="widget_bg">#1E1E24</color>
+    <color name="widget_border">#3A3A46</color>
+    <color name="widget_accent">#B39DDB</color>
+    <color name="widget_text_primary">#F3F0F7</color>
+    <color name="widget_text_sub">#A09AA8</color>
+</resources>
