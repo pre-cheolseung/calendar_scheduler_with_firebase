@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:calendar_scheduler/consts/colors.dart';
+import 'package:calendar_scheduler/services/holiday_service.dart';
 import 'package:calendar_scheduler/utils/date_formatter.dart';
 
 // 선택 날짜와 해당되는 일정을 보여주는 위젯
@@ -17,32 +18,78 @@ class TodayBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    // 보라색 배너 위 시인성을 맞춘 공휴일 및 일요일(붉은색) & 토요일(푸른색) 통일 색상
+    final holidayColor = isDark ? const Color(0xFFFF8A8A) : const Color(0xFFFFD6D6);
+    final saturdayColor = isDark ? const Color(0xFF90CAF9) : const Color(0xFFD6ECFF);
+
+    final holidayName = HolidayService.instance.getHolidayName(selectedDate);
+    final isSunday = selectedDate.weekday == DateTime.sunday;
+    final isSaturday = selectedDate.weekday == DateTime.saturday;
+
     // 기본으로 사용할 글꼴
     final textStyle = TextStyle(
       color: isDark ? darkPrimaryColor : Colors.white,
       fontWeight: FontWeight.w600,
     );
+    // 선택된 날짜의 배너 글자색 결정
+    Color dateTextColor = isDark ? darkPrimaryColor : Colors.white;
+    if (holidayName != null || isSunday) {
+      dateTextColor = holidayColor;
+    } else if (isSaturday) {
+      dateTextColor = saturdayColor;
+    }
 
     return Container(
+      height: 38.0,   // 공휴일 배지 유무와 관계없이 배너 높이 고정
       color: isDark ? const Color(0xFF2B2438) : primaryColor,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 16.0,
-          vertical: 8.0,
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              DateFormatter.formatDividerDate(selectedDate),   // 'November 30, 2026' 형태로 표시
-              style: textStyle,
-            ),
-            Text(
-              'Number of schedules : $count',   // 일정 개수 표시
-              style: textStyle,
-            ),
-          ],
-        ),
+      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          // 날짜 + 공휴일 배지를 하나의 그룹으로 묶어 바로 옆에 밀착
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                DateFormatter.formatDividerDate(selectedDate),   // 'November 30, 2026' 형태로 표시
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: dateTextColor,
+                ),
+              ),
+              if (holidayName != null) ...[
+                const SizedBox(width: 6.0),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7.0,
+                    vertical: 1.5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: holidayColor.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(10.0),
+                    border: Border.all(
+                      color: holidayColor.withValues(alpha: 0.5),
+                      width: 0.8,
+                    ),
+                  ),
+                  child: Text(
+                    holidayName,
+                    style: TextStyle(
+                      color: holidayColor,
+                      height: 1.2,
+                      fontSize: 11.0,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+          Text(
+            'Number of schedules : $count',   // 일정 개수 표시
+            style: textStyle,
+          ),
+        ],
       ),
     );
   }

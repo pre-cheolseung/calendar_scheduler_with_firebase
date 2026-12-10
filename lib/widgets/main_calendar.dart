@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:calendar_scheduler/consts/colors.dart';
+import 'package:calendar_scheduler/services/holiday_service.dart';
 
 import 'package:table_calendar/table_calendar.dart';
 
@@ -28,6 +29,8 @@ class MainCalendar extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final accentColor = isDark ? darkPrimaryColor : primaryColor;
     final cellColor = isDark ? darkSurfaceColor : surfaceColor;
+    final holidayColor = isDark ? const Color(0xFFFF6B6B) : Colors.redAccent;
+    final saturdayColor = isDark ? const Color(0xFF64B5F6) : Colors.blueAccent;
     // 반복되는 박스 스타일
     final defaultBoxDecoration = BoxDecoration(
       borderRadius: BorderRadius.circular(6.0),
@@ -40,77 +43,228 @@ class MainCalendar extends StatelessWidget {
       fontWeight: FontWeight.w600,
     );
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        return SizedBox(
-          width: constraints.maxWidth.floorToDouble(),   // 소수점 픽셀 제거 (정수 너비로 고정)
-          child: TableCalendar(
-            // locale: 'ko_kr',   // 한국어로 언어 변경
-            rowHeight: 56.0,   // 숫자와 점 사이 공간 확보
-            calendarFormat: calendarFormat,   // 현재 월간 및 주간 모드 적용
-            onFormatChanged: onFormatChanged,   // 상하 스와이프 전환 연결
-            availableGestures: AvailableGestures.all,
-            onDaySelected: onDaySelected,
-            onPageChanged: onPageChanged,
-            eventLoader: eventLoader,   // 달력에 이벤트 로더 연결
-            // 날짜 선택 시 실행할 함수
-            selectedDayPredicate: (date) =>   // 선택된 날짜를 구분할 로직
-              date.year == selectedDate.year &&
-              date.month == selectedDate.month &&
-              date.day == selectedDate.day,
-            focusedDay: selectedDate,   // 화면에 보여지는 날
-            firstDay: DateTime(2000, 1, 1),   // 첫째 날
-            lastDay: DateTime(2199, 12, 31),   // 마지막 날
-            // 달력 최상단 스타일
-            headerStyle: HeaderStyle(
-              formatButtonVisible: false,   // 달력 크기 선택 옵션 삭제
-              titleCentered: true,   // 제목 중앙에 위치
-              // 제목 글꼴
-              titleTextStyle: TextStyle(
-                fontSize: 16.0,
-                fontWeight: FontWeight.w700,
-              )
-            ),
-            calendarStyle: CalendarStyle(
-              isTodayHighlighted: false,
-              defaultDecoration: defaultBoxDecoration,   // 기본 날짜
-              weekendDecoration: defaultBoxDecoration,   // 주말 날짜
-              todayDecoration: defaultBoxDecoration,     // 오늘 날짜
-              outsideDecoration: defaultBoxDecoration,   // 이전/다음 달 날짜
-              disabledDecoration: defaultBoxDecoration,  // 비활성 날짜
-              // 선택된 날짜
-              selectedDecoration: BoxDecoration(
-                color: cellColor,
-                borderRadius: BorderRadius.circular(6.0),
-                shape: BoxShape.rectangle,   // Default circle 해제
-                border: Border.all(
-                  color: accentColor,
-                  width: 1.5,   // 다크 모드에서도 보라색 테두리가 잘 보이도록 1.5로 살짝 강조
+    return AnimatedBuilder(
+      animation: HolidayService.instance,
+      builder: (context, _) {
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            return SizedBox(
+              width: constraints.maxWidth.floorToDouble(),   // 소수점 픽셀 제거 (정수 너비로 고정)
+              child: TableCalendar(
+                // locale: 'ko_kr',   // 한국어로 언어 변경
+                rowHeight: 58.0,   // 숫자와 점 사이 공간 확보
+                calendarFormat: calendarFormat,   // 현재 월간 및 주간 모드 적용
+                onFormatChanged: onFormatChanged,   // 상하 스와이프 전환 연결
+                availableGestures: AvailableGestures.all,
+                onDaySelected: onDaySelected,
+                onPageChanged: onPageChanged,
+                eventLoader: eventLoader,   // 달력에 이벤트 로더 연결
+                // 날짜 선택 시 실행할 함수
+                selectedDayPredicate: (date) =>   // 선택된 날짜를 구분할 로직
+                  date.year == selectedDate.year &&
+                  date.month == selectedDate.month &&
+                  date.day == selectedDate.day,
+                holidayPredicate: (date) => HolidayService.instance.getHolidayName(date) != null,
+                focusedDay: selectedDate,   // 화면에 보여지는 날
+                firstDay: DateTime(2000, 1, 1),   // 첫째 날
+                lastDay: DateTime(2199, 12, 31),   // 마지막 날
+                // 달력 최상단 스타일
+                headerStyle: const HeaderStyle(
+                  formatButtonVisible: false,   // 달력 크기 선택 옵션 삭제
+                  titleCentered: true,   // 제목 중앙에 위치
+                  // 제목 글꼴
+                  titleTextStyle: TextStyle(
+                    fontSize: 16.0,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                calendarStyle: CalendarStyle(
+                  isTodayHighlighted: false,
+                  defaultDecoration: defaultBoxDecoration,   // 기본 날짜
+                  weekendDecoration: defaultBoxDecoration,   // 주말 날짜
+                  todayDecoration: defaultBoxDecoration,     // 오늘 날짜
+                  outsideDecoration: defaultBoxDecoration,   // 이전 및 다음 달 날짜
+                  disabledDecoration: defaultBoxDecoration,  // 비활성 날짜
+                  holidayDecoration: defaultBoxDecoration,   // 공휴일
+                  // 선택된 날짜
+                  selectedDecoration: BoxDecoration(
+                    color: cellColor,
+                    borderRadius: BorderRadius.circular(6.0),
+                    shape: BoxShape.rectangle,   // Default circle 해제
+                    border: Border.all(
+                      color: accentColor,
+                      width: 1.5,   // 다크 모드에서도 보라색 테두리가 잘 보이도록 1.5로 살짝 강조
+                    ),
+                  ),
+                  defaultTextStyle: defaultTextStyle,   // 기본 글꼴
+                  weekendTextStyle: defaultTextStyle,   // 주말 글꼴
+                  // 공휴일
+                  holidayTextStyle: defaultTextStyle.copyWith(
+                    color: holidayColor,
+                  ),
+                  // 선택된 날짜
+                  selectedTextStyle: defaultTextStyle.copyWith(
+                    color: accentColor,   // 선택된 날짜 글자색만 강조
+                  ),
+                  // 이전 및 다음 달 날짜만 흐리게 구분
+                  outsideTextStyle: defaultTextStyle.copyWith(
+                    color: isDark ? Colors.white24 : subTextColor.withValues(alpha: 0.35),
+                  ),
+                  markersMaxCount: 1,   // 일정이 여러 개여도 점은 1개만 표시
+                  markerSize: 4.5,   // 점 크기
+                  markersAutoAligned: false,   // 자동 테두리 고정 해제
+                  markersAlignment: Alignment.bottomCenter,
+                  markersOffset: const PositionedOffset(bottom: 10.0),
+                  markerDecoration: BoxDecoration(
+                    color: accentColor,
+                    shape: BoxShape.circle,   // 마커 점은 동그라미로 표시
+                  ),
+                ),
+                calendarBuilders: CalendarBuilders(
+                  // 일반 날짜 (평일 / 토요일 파란색 / 일요일 빨간색)
+                  defaultBuilder: (context, day, focusedDay) {
+                    return _buildDayCell(
+                      day: day,
+                      isOutside: false,
+                      isSelected: false,
+                      cellColor: cellColor,
+                      accentColor: accentColor,
+                      holidayColor: holidayColor,
+                      saturdayColor: saturdayColor,
+                      defaultTextStyle: defaultTextStyle,
+                      isDark: isDark,
+                    );
+                  },
+                  // 공휴일 날짜 (빨간 숫자 + 공휴일 이름)
+                  holidayBuilder: (context, day, focusedDay) {
+                    final isOutside = day.month != focusedDay.month;
+                    return _buildDayCell(
+                      day: day,
+                      isOutside: isOutside,
+                      isSelected: false,
+                      cellColor: cellColor,
+                      accentColor: accentColor,
+                      holidayColor: holidayColor,
+                      saturdayColor: saturdayColor,
+                      defaultTextStyle: defaultTextStyle,
+                      isDark: isDark,
+                    );
+                  },
+                  // 이전 및 다음 달 날짜 (항상 흐리게 처리)
+                  outsideBuilder: (context, day, focusedDay) {
+                    return _buildDayCell(
+                      day: day,
+                      isOutside: true,
+                      isSelected: false,
+                      cellColor: cellColor,
+                      accentColor: accentColor,
+                      holidayColor: holidayColor,
+                      saturdayColor: saturdayColor,
+                      defaultTextStyle: defaultTextStyle,
+                      isDark: isDark,
+                    );
+                  },
+                  // 선택된 날짜 (보라색 테두리 유지 + 주말 및 공휴일 색상·이름 반영)
+                  selectedBuilder: (context, day, focusedDay) {
+                    return _buildDayCell(
+                      day: day,
+                      isOutside: false,
+                      isSelected: true,
+                      cellColor: cellColor,
+                      accentColor: accentColor,
+                      holidayColor: holidayColor,
+                      saturdayColor: saturdayColor,
+                      defaultTextStyle: defaultTextStyle,
+                      isDark: isDark,
+                    );
+                  },
                 ),
               ),
-              defaultTextStyle: defaultTextStyle,   // 기본 글꼴
-              weekendTextStyle: defaultTextStyle,   // 주말 글꼴
-              // 선택된 날짜
-              selectedTextStyle: defaultTextStyle.copyWith(
-                color: accentColor,   // 선택된 날짜 글자색만 강조
-              ),
-              // 이전 및 다음 달 날짜만 흐리게 구분
-              outsideTextStyle: defaultTextStyle.copyWith(
-                color: isDark ? Colors.white24 : subTextColor.withValues(alpha: 0.35),
-              ),
-              markersMaxCount: 1,   // 일정이 여러 개여도 점은 1개만 표시
-              markerSize: 4.5,   // 점 크기
-              markersAutoAligned: false,   // 자동 테두리 고정 해제
-              markersAlignment: Alignment.bottomCenter,
-              markersOffset: const PositionedOffset(bottom: 10.0),
-              markerDecoration: BoxDecoration(
-                color: accentColor,
-                shape: BoxShape.circle,   // 마커 점은 동그라미로 표시
-              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildDayCell({
+    required DateTime day,
+    required bool isOutside,
+    required bool isSelected,
+    required Color cellColor,
+    required Color accentColor,
+    required Color holidayColor,
+    required Color saturdayColor,
+    required TextStyle defaultTextStyle,
+    required bool isDark,
+  }) {
+    final holidayName = HolidayService.instance.getHolidayName(day);
+    final isSunday = day.weekday == DateTime.sunday;
+    final isSaturday = day.weekday == DateTime.saturday;
+
+    // 우선순위: 공휴일 및 일요일(빨간색) > 토요일(파란색) > 선택됨(보라색) > 일반 날짜
+    Color textColor;
+    if (holidayName != null || isSunday) {
+      textColor = holidayColor;
+    } else if (isSaturday) {
+      textColor = saturdayColor;
+    } else if (isSelected) {
+      textColor = accentColor;
+    } else {
+      textColor = defaultTextStyle.color ?? subTextColor;
+    }
+
+    // 이전 및 다음 달 날짜는 토요일·일요일·공휴일 포함 모두 투명도(0.32) 적용해 흐리게 구분
+    if (isOutside) {
+      textColor = textColor.withValues(alpha: isDark ? 0.28 : 0.35);
+    }
+
+    // 선택 테두리 색상: 공휴일 및 일요일(빨간색) > 토요일(파란색) > 평일(보라색)
+    Color selectedBorderColor = accentColor;
+    if (holidayName != null || isSunday) {
+      selectedBorderColor = holidayColor;
+    } else if (isSaturday) {
+      selectedBorderColor = saturdayColor;
+    }
+
+    return Container(
+      margin: const EdgeInsets.all(6.0),
+      decoration: BoxDecoration(
+        color: cellColor,
+        borderRadius: BorderRadius.circular(6.0),
+        border: isSelected
+            ? Border.all(color: accentColor, width: 1.5)
+            : null,
+      ),
+      alignment: Alignment.center,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            '${day.day}',
+            style: defaultTextStyle.copyWith(
+              color: textColor,
+              fontSize: holidayName != null ? 13.5 : 14.0,
             ),
           ),
-        );
-      }
+          if (holidayName != null) ...[
+            const SizedBox(height: 1.0),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2.0),
+              child: Text(
+                holidayName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: textColor,
+                  fontSize: 8.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

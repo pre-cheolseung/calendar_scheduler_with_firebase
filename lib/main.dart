@@ -10,6 +10,7 @@ import 'package:calendar_scheduler/repositories/auth_repository.dart';
 import 'package:calendar_scheduler/repositories/google_calendar_repository.dart';
 import 'package:calendar_scheduler/repositories/schedule_repository.dart';
 import 'package:calendar_scheduler/screens/splash_screen.dart';
+import 'package:calendar_scheduler/services/holiday_service.dart';
 import 'package:calendar_scheduler/services/home_widget_service.dart';
 import 'package:calendar_scheduler/services/notification_service.dart';
 
@@ -45,8 +46,9 @@ void main() async {
   );
 
   await initializeDateFormatting();   // intl 패키지 초기화 (다국어화)
-  await NotificationService.instance.init();   // 알림 서비스 초기화
+  await HolidayService.instance.init();   // 공휴일 서비스 초기화
   await HomeWidgetService.instance.init();   // 홈 화면 위젯 서비스 초기화
+  await NotificationService.instance.init();   // 알림 서비스 초기화
 
   final authRepository = AuthRepository();   // AuthRepository 인스턴스를 딱 한 번만 생성해서 두 곳에서 공유
 
