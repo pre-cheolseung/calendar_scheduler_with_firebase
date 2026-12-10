@@ -421,6 +421,78 @@ class ScheduleProvider extends ChangeNotifier {
     notifyListeners();   // 리슨하는 위젯들 업데이트 (HomeScreen 위젯의 build 함수 재실행)
   }
 
+  // 일정 완료 여부(isDone)를 토글하는 함수
+  Future<void> toggleScheduleDone(ScheduleModel schedule) async {
+    final targetDate = RepeatDateHelper.normalizeDate(schedule.date);
+    final toggledSchedule = schedule.copyWith(isDone: !schedule.isDone);
+
+    // 긍정적 응답 구간: 캐시에서 즉시 상태 반전 + 미완료(상단) 및 완료(하단) 시간순 재정렬
+    cache.update(
+      targetDate,
+      (value) => RepeatDateHelper.sortSchedules(
+        value.map((e) => e.id == schedule.id ? toggledSchedule : e).toList(),
+      ),
+      ifAbsent: () => [toggledSchedule],
+    );
+
+    _syncHomeWidget();
+    notifyListeners();
+
+    // 구글 캘린더에서 가져온 외부 일정은 로컬 상태 및 알림만 반영
+    if (schedule.id.startsWith('google_')) {
+      if (toggledSchedule.isDone) {
+        await NotificationService.instance.cancelReminder(schedule.id);
+      } else {
+        await NotificationService.instance.scheduleReminder(toggledSchedule);
+      }
+      return;
+    }
+
+    // Firebase 서버에 완료 상태 저장 (updateSchedule과 동일한 방식)
+    final uuid = Uuid();
+    final tempId = uuid.v4();
+    final tempSchedule = toggledSchedule.copyWith(id: tempId);
+
+    cache.update(
+      targetDate,
+      (value) => value.map((e) => e.id == schedule.id ? tempSchedule : e).toList(),
+    );
+
+    try {
+      final savedId = await scheduleRepository.createSchedule(
+        schedule: toggledSchedule.copyWith(date: targetDate),
+      );
+      await scheduleRepository.deleteSchedule(id: schedule.id);
+
+      final finalSchedule = toggledSchedule.copyWith(
+        id: savedId,
+        date: targetDate,
+      );
+
+      cache.update(
+        targetDate,
+        (value) => value.map((e) => e.id == tempId ? finalSchedule : e).toList(),
+      );
+
+      if (finalSchedule.isDone) {
+        await NotificationService.instance.cancelReminder(schedule.id);
+      } else {
+        await NotificationService.instance.cancelReminder(schedule.id);
+        await NotificationService.instance.scheduleReminder(finalSchedule);
+      }
+    } catch (e) {
+      // 실패 시 원래 상태로 롤백
+      cache.update(
+        targetDate,
+        (value) => RepeatDateHelper.sortSchedules(
+          value.map((e) => e.id == tempId ? schedule : e).toList(),
+        ),
+      );
+    }
+
+    _syncHomeWidget();
+    notifyListeners();
+  }
 
   // 단일 일정을 삭제하는 함수 (_deletingIds 등록 후 완료되면 해제)
   Future<void> deleteSchedule({

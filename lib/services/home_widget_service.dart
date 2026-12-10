@@ -31,6 +31,7 @@ class HomeWidgetService {
 
     // 이미 종료된 일정은 제외하고, 진행 중이거나 다가올 일정만 시간순 정렬
     final sorted = todaySchedules.where((s) {
+      if (s.isDone) return false;
       final endMinutes = s.endTime * 60 + s.endMinute;
       return endMinutes > nowMinutes;
     }).toList()

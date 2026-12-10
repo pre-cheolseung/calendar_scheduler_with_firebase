@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:calendar_scheduler/consts/colors.dart';
 import 'package:calendar_scheduler/models/schedule_model.dart';
 import 'package:calendar_scheduler/providers/schedule_provider.dart';
+import 'package:calendar_scheduler/services/holiday_service.dart';
 import 'package:calendar_scheduler/utils/repeat_date_helper.dart';
 import 'package:calendar_scheduler/widgets/app_dialog.dart';
 import 'package:calendar_scheduler/widgets/app_snack_bar.dart';
@@ -28,6 +29,8 @@ class WeeklyScheduleList extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final accentColor = isDark ? darkPrimaryColor : primaryColor;
     final mutedTextColor = isDark ? darkSubTextColor : subTextColor;
+    final holidayColor = isDark ? const Color(0xFFFF6B6B) : Colors.redAccent;
+    final saturdayColor = isDark ? const Color(0xFF64B5F6) : Colors.blueAccent;
     final provider = context.watch<ScheduleProvider>();   // Provider 변경이 있을 때마다 build 함수 재실행
     final weekDays = RepeatDateHelper.getWeekDays(selectedDate);
 
@@ -64,6 +67,18 @@ class WeeklyScheduleList extends StatelessWidget {
         final schedules = daysWithSchedules[groupIndex].schedules;
         final isSelectedDay = day == selectedDate;
 
+        // day와 isSelectedDay가 정의된 itemBuilder 내부에서 계산!
+        final holidayName = HolidayService.instance.getHolidayName(day);
+        final isSunday = day.weekday == DateTime.sunday;
+        final isSaturday = day.weekday == DateTime.saturday;
+
+        Color headerDateColor = isSelectedDay ? accentColor : mutedTextColor;
+        if (holidayName != null || isSunday) {
+          headerDateColor = holidayColor;
+        } else if (isSaturday) {
+          headerDateColor = saturdayColor;
+        }
+
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -86,11 +101,32 @@ class WeeklyScheduleList extends StatelessWidget {
                   Text(
                     DateFormat('MM. dd (E)', 'en_US').format(day),
                     style: TextStyle(
-                      color: isSelectedDay ? accentColor : mutedTextColor,
+                      color: headerDateColor,
                       fontSize: 13.0,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
+                  if (holidayName != null) ...[
+                    const SizedBox(width: 6.0),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6.0,
+                        vertical: 1.0,
+                      ),
+                      decoration: BoxDecoration(
+                        color: holidayColor.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(8.0),
+                      ),
+                      child: Text(
+                        holidayName,
+                        style: TextStyle(
+                          color: holidayColor,
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
                   const SizedBox(width: 6.0),
                   Text(
                     '${schedules.length}',
@@ -222,6 +258,8 @@ class WeeklyScheduleList extends StatelessWidget {
                 : hexToColor(schedule.colorHex, isDark: isDark),
             isGoogleEvent: schedule.id.startsWith('google_'),
             hasReminder: schedule.reminderMinutes != null,
+            isDone: schedule.isDone,
+            onToggleDone: () => provider.toggleScheduleDone(schedule),
           ),
         ),
       ),

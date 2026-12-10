@@ -20,15 +20,38 @@ class RepeatDateHelper {
   // }
   // 분 단위 시간 지원
   static List<ScheduleModel> sortSchedules(List<ScheduleModel> list) {
+    final now = DateTime.now();
+    final today = DateTime.utc(now.year, now.month, now.day);
+    final nowMinutes = now.hour * 60 + now.minute;
+
+    int getGroupPriority(ScheduleModel s) {
+      // 완료 체크된 일정은 무조건 최하단 (그룹 2)
+      if (s.isDone) return 2;
+
+      // 오늘 날짜인 경우, 이미 종료 시간이 지난 일정은 중간으로 내림 (그룹 1)
+      final sDate = normalizeDate(s.date);
+      if (sDate.isAtSameMomentAs(today)) {
+        final endMinutes = s.endTime * 60 + s.endMinute;
+        if (endMinutes <= nowMinutes) return 1;
+      }
+
+      // 진행 중이거나 앞으로 다가올 일정 (및 다른 날짜의 미완료 일정)은 최상단 (그룹 0)
+      return 0;
+    }
+
     final sorted = [...list];
     sorted.sort((a, b) {
-      final aStart = a.startTime * 60 + a.startMinute;
-      final bStart = b.startTime * 60 + b.startMinute;
-      if (aStart != bStart) return aStart.compareTo(bStart);
-
-      final aEnd = a.endTime * 60 + a.endMinute;
-      final bEnd = b.endTime * 60 + b.endMinute;
-      return aEnd.compareTo(bEnd);
+      // 완료 여부가 다르면 미완료(false)가 위, 완료(true)가 아래로 이동
+      final groupCompare = getGroupPriority(a).compareTo(getGroupPriority(b));
+      if (groupCompare != 0) return groupCompare;
+      
+      // 같은 그룹 내에서는 시작 시간순 정렬
+      final startCompare = (a.startTime * 60 + a.startMinute)
+          .compareTo(b.startTime * 60 + b.startMinute);
+      if (startCompare != 0) return startCompare;
+      // 시작 시간이 같으면 종료 시간순 정렬
+      return (a.endTime * 60 + a.endMinute)
+          .compareTo(b.endTime * 60 + b.endMinute);
     });
     return sorted;
   }

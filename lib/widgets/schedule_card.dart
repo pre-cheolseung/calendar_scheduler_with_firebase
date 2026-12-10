@@ -14,6 +14,8 @@ class ScheduleCard extends StatelessWidget {
   final Color tagColor;   // 일정 색상 태그
   final bool isGoogleEvent;   // 구글 일정 여부
   final bool hasReminder;   // 알림 설정 여부
+  final bool isDone;   // 일정 완료 여부
+  final VoidCallback? onToggleDone;   // 완료 체크박스 탭 콜백
 
   const ScheduleCard({
     super.key,
@@ -27,54 +29,97 @@ class ScheduleCard extends StatelessWidget {
     this.tagColor = primaryColor,   // Default: 기본 색상
     this.isGoogleEvent = false,
     this.hasReminder = false,   // Default: false
+    this.isDone = false,
+    this.onToggleDone,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,   // 라이트 및 다크 모드 카드 배경색 자동 적용
-        border: Border.all(
-          color: tagColor.withValues(alpha: 0.4),   // 카드 외곽선도 태그 색상에 맞춰 은은하게 통일
-          width: 1.0,
+    return AnimatedOpacity(
+      duration: const Duration(milliseconds: 200),
+      opacity: isDone ? 0.55 : 1.0,   // 완료된 일정은 은은하게 흐림 처리
+      child: Container(
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardColor,   // 라이트 및 다크 모드 카드 배경색 자동 적용
+          border: Border.all(
+            color: tagColor.withValues(alpha: isDone ? 0.25 : 0.4),
+            width: 1.0,
+          ),
+          borderRadius: BorderRadius.circular(8.0),
         ),
-        borderRadius: BorderRadius.circular(8.0),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        // 높이를 내부 위젯들의 최대 높이로 설정
-        child: IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // 카드 왼쪽 색상 태그 바
-              Container(
-                width: 4.0,
-                decoration: BoxDecoration(
-                  color: tagColor,
-                  borderRadius: BorderRadius.circular(4.0),
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          // 높이를 내부 위젯들의 최대 높이로 설정
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // 카드 왼쪽 색상 태그 바
+                Container(
+                  width: 4.0,
+                  decoration: BoxDecoration(
+                    color: tagColor,
+                    borderRadius: BorderRadius.circular(4.0),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12.0),
-              // 시작과 종료 시간을 보여주는 위젯 (시간 글자 색도 tagColor로 통일)
-              _Time(
-                startTime: startTime,
-                endTime: endTime,
-                startMinute: startMinute,
-                endMinute: endMinute,
-                color: tagColor,
-              ),
-              const SizedBox(width: 16.0),
-              // 일정 내용, 장소, 메모, 알림 여부를 보여주는 위젯 (알림 여부 색도 tagColor로 통일)
-              _Content(
-                content: content,
-                location: location,
-                memo: memo,
-                color: tagColor,
-                isGoogleEvent: isGoogleEvent,
-                hasReminder: hasReminder,
-              ),
-            ],
+                const SizedBox(width: 12.0),
+                // 시작과 종료 시간을 보여주는 위젯 (시간 글자 색도 tagColor로 통일)
+                _Time(
+                  startTime: startTime,
+                  endTime: endTime,
+                  startMinute: startMinute,
+                  endMinute: endMinute,
+                  color: tagColor,
+                  isDone: isDone,
+                ),
+                const SizedBox(width: 16.0),
+                // 일정 내용, 장소, 메모, 알림 여부를 보여주는 위젯 (알림 여부 색도 tagColor로 통일)
+                _Content(
+                  content: content,
+                  location: location,
+                  memo: memo,
+                  color: tagColor,
+                  isGoogleEvent: isGoogleEvent,
+                  hasReminder: hasReminder,
+                  isDone: isDone,
+                ),
+                // 우측 완료 체크박스 버튼
+                if (onToggleDone != null) ...[
+                  const SizedBox(width: 12.0),
+                  Center(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: onToggleDone,
+                      child: Padding(
+                        padding: const EdgeInsets.all(4.0),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          height: 22.0,
+                          width: 22.0,
+                          decoration: BoxDecoration(
+                            color: isDone ? tagColor : Colors.transparent,
+                            borderRadius: BorderRadius.circular(6.0),
+                            border: Border.all(
+                              color: isDone
+                                  ? tagColor
+                                  : tagColor.withValues(alpha: 0.65),
+                              width: 1.8,
+                            ),
+                          ),
+                          child: isDone
+                              ? const Icon(
+                                  Icons.check_rounded,
+                                  color: Colors.white,
+                                  size: 15.0,
+                                )
+                              : null,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ),
         ),
       ),
@@ -89,6 +134,7 @@ class _Time extends StatelessWidget {
   final int startMinute;   // 종료 분
   final int endMinute;   // 종료 분
   final Color color;   // 시간 글자 색
+  final bool isDone;   // 일정 완료 여부
 
   const _Time({
     required this.startTime,
@@ -96,6 +142,7 @@ class _Time extends StatelessWidget {
     required this.startMinute,
     required this.endMinute,
     required this.color,
+    this.isDone = false,
   });
 
   @override
@@ -104,6 +151,8 @@ class _Time extends StatelessWidget {
       color: color,   // 전달받은 tagColor 사용
       fontSize: 16.0,
       fontWeight: FontWeight.w600,
+      decoration: isDone ? TextDecoration.lineThrough : null,
+      decorationColor: color,
     );
 
     // 시간을 위에서 아래로 배치
@@ -118,9 +167,7 @@ class _Time extends StatelessWidget {
         Text(
           // 숫자가 두 자릿수가 안 되면 0을 삽입
           '${endTime.toString().padLeft(2, '0')}:${endMinute.toString().padLeft(2, '0')}',
-          style: textStyle.copyWith(
-            fontSize: 10.0,
-          ),
+          style: textStyle.copyWith(fontSize: 10.0),
         ),
       ],
     );
@@ -135,6 +182,7 @@ class _Content extends StatelessWidget {
   final Color color;   // 알림 여부 색
   final bool isGoogleEvent;   // 구글 일정 여부
   final bool hasReminder;   // 알림 설정 여부
+  final bool isDone;   // 일정 완료 여부
 
   const _Content({
     required this.content,
@@ -143,6 +191,7 @@ class _Content extends StatelessWidget {
     this.color = primaryColor,
     this.isGoogleEvent = false,
     this.hasReminder = false,
+    this.isDone = false,
   });
 
   @override
@@ -151,6 +200,7 @@ class _Content extends StatelessWidget {
     final mutedColor = isDark ? darkSubTextColor : subTextColor;
     final hasLocation = location != null && location!.isNotEmpty;
     final hasMemo = memo != null && memo!.isNotEmpty;
+    final decoration = isDone ? TextDecoration.lineThrough : null;
     
     // 최대한 넓게 확장
     return Expanded(
@@ -175,6 +225,8 @@ class _Content extends StatelessWidget {
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.onSurface,   // 라이트 -> 검정, 다크 -> 흰색 자동 전환
                     fontWeight: FontWeight.w500,
+                    decoration: decoration,
+                    decorationColor: mutedColor,
                   ),
                 ),
               ),
@@ -207,6 +259,8 @@ class _Content extends StatelessWidget {
                     style: TextStyle(
                       color: mutedColor,
                       fontSize: 12.0,
+                      decoration: decoration,
+                      decorationColor: mutedColor,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -232,6 +286,8 @@ class _Content extends StatelessWidget {
                     style: TextStyle(
                       color: mutedColor.withValues(alpha: 0.85),
                       fontSize: 12.0,
+                      decoration: decoration,
+                      decorationColor: mutedColor,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

@@ -19,8 +19,8 @@ class TodayBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     // 보라색 배너 위 시인성을 맞춘 공휴일 및 일요일(붉은색) & 토요일(푸른색) 통일 색상
-    final holidayColor = isDark ? const Color(0xFFFF8A8A) : const Color(0xFFFFD6D6);
-    final saturdayColor = isDark ? const Color(0xFF90CAF9) : const Color(0xFFD6ECFF);
+    final holidayColor = isDark ? const Color(0xFFFF8A8A) : const Color(0xFFFFECEC);
+    final saturdayColor = isDark ? const Color(0xFF90CAF9) : const Color(0xFFE3F2FD);
 
     final holidayName = HolidayService.instance.getHolidayName(selectedDate);
     final isSunday = selectedDate.weekday == DateTime.sunday;

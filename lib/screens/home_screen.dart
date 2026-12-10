@@ -90,6 +90,7 @@ class _HomeScreenState extends State<HomeScreen> {
         // 사용자가 다른 앱이나 홈 화면으로 나갔다가 다시 우리 앱으로 돌아오는 순간을 감지
         AppLifecycleObserver(
           onResumed: () {
+            provider.getSchedules(date: provider.selectedDate);   // 시간이 지난 일정 정렬 즉시 갱신
             if (!isGoogleUser) return;
             // 구글 캘린더 일정만 단독으로 새로고침
             provider.refreshGoogleEventsForMonth(
@@ -255,10 +256,7 @@ class _HomeScreenState extends State<HomeScreen> {
     // 일정이 1~2개뿐이어도 항상 당겨서 새로고침 가능하도록 설정
     return ListView.separated(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.symmetric(
-        horizontal: 16.0,
-        vertical: 8.0,
-      ),
+      padding: const EdgeInsets.fromLTRB(16.0, 8.0, 16.0, 80.0),
       itemCount: schedules.length,
       separatorBuilder: (_, _) => const SizedBox(height: 8.0),
       itemBuilder: (context, index) {
@@ -367,6 +365,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     : hexToColor(schedule.colorHex, isDark: isDark),
                 isGoogleEvent: schedule.id.startsWith('google_'),
                 hasReminder: schedule.reminderMinutes != null,
+                isDone: schedule.isDone,
+                onToggleDone: () => provider.toggleScheduleDone(schedule),
               ),
             ),
           ),

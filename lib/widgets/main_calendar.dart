@@ -233,7 +233,10 @@ class MainCalendar extends StatelessWidget {
         color: cellColor,
         borderRadius: BorderRadius.circular(6.0),
         border: isSelected
-            ? Border.all(color: accentColor, width: 1.5)
+            ? Border.all(
+                color: selectedBorderColor,
+                width: 1.5,
+              )
             : null,
       ),
       alignment: Alignment.center,
