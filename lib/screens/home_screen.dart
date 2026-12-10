@@ -167,9 +167,17 @@ class _HomeScreenState extends State<HomeScreen> {
                     // 달력을 좌우로 넘겨 다른 달로 이동할 때도 해당 월 전체 일정 수신
                     onPageChanged: (focusedDay) {
                       provider.getSchedulesForMonth(focusedDay);
-                      // 주간(Week) 모드일 때는 주를 넘기는 즉시 해당 주로 선택 날짜도 함께 이동
+                      // 주간 모드일 때는 주를 넘기는 즉시 해당 주로 선택 날짜도 함께 이동
                       if (_calendarFormat == CalendarFormat.week) {
                         onDaySelected(focusedDay, focusedDay, context);
+                      // 월간 모드일 때는 오늘이 속한 달이면 오늘 날짜, 다른 달이면 그 달의 1일로 자동 선택
+                      } else {
+                        final now = DateTime.now();
+                        final targetDay = (focusedDay.year == now.year &&
+                                focusedDay.month == now.month)
+                            ? DateTime.utc(now.year, now.month, now.day)
+                            : DateTime.utc(focusedDay.year, focusedDay.month, 1);
+                        onDaySelected(targetDay, targetDay, context);
                       }
                     },
                     // 해당 날짜 캐시에 일정이 있으면 리스트 반환 (달력에 점 표시)

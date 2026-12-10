@@ -54,7 +54,9 @@ An app for saving and viewing schedules by date and time.
 
 ## Features
 
-- Supports light mode and dark mode
+- Screen rotation lock (portrait only)
+- Home screen widget support
+- Support for Light and Dark Modes
 - Sign up and log in
   - JWT
   - Firebase
@@ -75,9 +77,12 @@ An app for saving and viewing schedules by date and time.
 - Tap a date to view the events for that specific date
   - Sort by start time (if same, sort by end time)
   - Mark dates with a dot
-  - Weekly query
+  - Week-level views available (clicking a date scrolls to the top for that date)
+  - Check how many events are scheduled for the given date
   - Filter by category (color tags and Google Calendar)
-- Check how many events are on the selected dates
+  - The previous schedule is moved to the bottom
+  - Schedule completion can be marked with checkboxes
+    (schedules are divided with a translucent card and horizontal lines)
 - Keyword search available
 - Google Calendar integration (read-only)
   - Real-time inquiry
@@ -94,6 +99,8 @@ An app for saving and viewing schedules by date and time.
 
 ## 기능
 
+- 화면 회전 잠금 (세로 화면 전용)
+- 홈 화면 위젯 지원
 - 라이트 모드 및 다크 모드 지원
 - 회원가입 및 로그인
   - JWT
@@ -115,9 +122,11 @@ An app for saving and viewing schedules by date and time.
 - 달력의 날짜를 눌러서 특정 날짜의 일정을 조회
   - 시작 시간순(같으면 종료 시간순)으로 정렬
   - 일정이 있는 날짜에 점 표시
-  - 주 단위 조회 가능
+  - 주 단위 조회 가능 (날짜를 누르면 해당 날짜가 가장 위로 스크롤)
+  - 해당 날짜에 몇 개의 일정이 있는지 확인
   - 카테고리(색상 태그 및 구글 일정) 필터링
-- 선택한 날짜에 몇 개의 일정이 있는지 확인
+  - 지난 시간 일정은 하단으로 이동
+  - 체크박스로 일정 완료 표시 가능 (일정 카드 반투명 및 가로선으로 구분)
 - 키워드 검색 가능
 - 구글 캘린더 연동 (읽기 전용)
   - 실시간 조회
