@@ -191,6 +191,30 @@ class _HomeScreenState extends State<HomeScreen> {
                   TodayBanner(
                     selectedDate: selectedDate,
                     count: isWeekMode ? weekTotalCount : filteredSchedules.length,   // 일정 개수 입력
+                    onPrevPressed: () {
+                      final step = isWeekMode ? 7 : 1;
+                      final target = DateTime.utc(
+                        selectedDate.year,
+                        selectedDate.month,
+                        selectedDate.day - step,
+                      );
+                      if (target.month != selectedDate.month) {
+                        provider.getSchedulesForMonth(target);
+                      }
+                      onDaySelected(target, target, context);
+                    },
+                    onNextPressed: () {
+                      final step = isWeekMode ? 7 : 1;
+                      final target = DateTime.utc(
+                        selectedDate.year,
+                        selectedDate.month,
+                        selectedDate.day + step,
+                      );
+                      if (target.month != selectedDate.month) {
+                        provider.getSchedulesForMonth(target);
+                      }
+                      onDaySelected(target, target, context);
+                    },
                   ),
                   const SizedBox(height: 8.0),
                   // 카테고리 필터 위젯

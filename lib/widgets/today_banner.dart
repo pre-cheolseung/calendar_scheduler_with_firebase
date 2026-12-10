@@ -8,11 +8,15 @@ import 'package:calendar_scheduler/utils/date_formatter.dart';
 class TodayBanner extends StatelessWidget {
   final DateTime selectedDate;   // 선택된 날짜
   final int count;   // 일정 개수
+  final VoidCallback? onPrevPressed;   // 이전 날짜(또는 주) 이동 콜백
+  final VoidCallback? onNextPressed;   // 다음 날짜(또는 주) 이동 콜백
 
   const TodayBanner({
     super.key,
     required this.selectedDate,
     required this.count,
+    this.onPrevPressed,
+    this.onNextPressed,
   });
 
   @override
@@ -21,6 +25,7 @@ class TodayBanner extends StatelessWidget {
     // 보라색 배너 위 시인성을 맞춘 공휴일 및 일요일(붉은색) & 토요일(푸른색) 통일 색상
     final holidayColor = isDark ? const Color(0xFFFF8A8A) : const Color(0xFFFFECEC);
     final saturdayColor = isDark ? const Color(0xFF90CAF9) : const Color(0xFFE3F2FD);
+    final arrowColor = isDark ? darkPrimaryColor : Colors.white;
 
     final holidayName = HolidayService.instance.getHolidayName(selectedDate);
     final isSunday = selectedDate.weekday == DateTime.sunday;
@@ -42,14 +47,27 @@ class TodayBanner extends StatelessWidget {
     return Container(
       height: 38.0,   // 공휴일 배지 유무와 관계없이 배너 높이 고정
       color: isDark ? const Color(0xFF2B2438) : primaryColor,
-      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+      padding: const EdgeInsets.symmetric(horizontal: 12.0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // 날짜 + 공휴일 배지를 하나의 그룹으로 묶어 바로 옆에 밀착
+          // [ < 버튼 + 날짜 + 공휴일 배지 + > 버튼 ] 그룹
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (onPrevPressed != null)
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onPrevPressed,
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 10.0, top: 4.0, bottom: 4.0),
+                    child: Icon(
+                      Icons.chevron_left_rounded,
+                      color: arrowColor.withValues(alpha: 0.85),
+                      size: 20.0,
+                    ),
+                  ),
+                ),
               Text(
                 DateFormatter.formatDividerDate(selectedDate),   // 'November 30, 2026' 형태로 표시
                 style: TextStyle(
@@ -83,6 +101,19 @@ class TodayBanner extends StatelessWidget {
                   ),
                 ),
               ],
+              if (onNextPressed != null)
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onNextPressed,
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 10.0, top: 4.0, bottom: 4.0),
+                    child: Icon(
+                      Icons.chevron_right_rounded,
+                      color: arrowColor.withValues(alpha: 0.85),
+                      size: 20.0,
+                    ),
+                  ),
+                ),
             ],
           ),
           Text(

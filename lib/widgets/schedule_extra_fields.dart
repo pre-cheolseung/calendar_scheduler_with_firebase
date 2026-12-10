@@ -71,7 +71,7 @@ class ScheduleExtraFields extends StatelessWidget {
           decoration: InputDecoration(
             hintText: 'Add memo (optional)',
             hintStyle: TextStyle(
-              color: Colors.grey.shade400,
+              color: hintColor,
               fontSize: 14.0,
             ),
             prefixIcon: Icon(
