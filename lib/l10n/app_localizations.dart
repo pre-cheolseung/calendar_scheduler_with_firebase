@@ -608,6 +608,12 @@ abstract class AppLocalizations {
   /// **'Monthly'**
   String get repeatMonthly;
 
+  /// No description provided for @repeatYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get repeatYearly;
+
   /// No description provided for @reminderNone.
   ///
   /// In en, this message translates to:

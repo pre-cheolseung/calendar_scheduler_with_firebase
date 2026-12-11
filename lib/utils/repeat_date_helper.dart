@@ -68,6 +68,7 @@ class RepeatDateHelper {
 
     DateTime current = start;
     int monthOffset = 0;
+    int yearOffset = 0;
 
     while (!current.isAfter(end)) {
       if (repeatType == RepeatType.weekdays) {
@@ -94,6 +95,16 @@ class RepeatDateHelper {
             start.day > lastDayOfTargetMonth ? lastDayOfTargetMonth : start.day;
 
         current = DateTime.utc(targetYear, targetMonth, clampedDay);
+      } else if (repeatType == RepeatType.yearly) {
+        dates.add(current);
+        yearOffset++;
+        final targetYear = start.year + yearOffset;
+        final lastDayOfTargetMonth =
+            DateTime.utc(targetYear, start.month + 1, 0).day;
+        final clampedDay =
+            start.day > lastDayOfTargetMonth ? lastDayOfTargetMonth : start.day;
+
+        current = DateTime.utc(targetYear, start.month, clampedDay);
       }
     }
 

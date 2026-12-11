@@ -94,6 +94,7 @@
   "repeatWeekdays": "평일 (월~금)",
   "repeatWeekly": "매주",
   "repeatMonthly": "매월",
+  "repeatYearly": "매년",
 
   "reminderNone": "없음",
   "reminderOnTime": "정시",

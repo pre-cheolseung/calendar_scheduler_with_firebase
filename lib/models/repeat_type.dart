@@ -4,7 +4,8 @@ enum RepeatType {
   daily('Daily'),
   weekdays('Weekdays'),
   weekly('Weekly'),
-  monthly('Monthly');
+  monthly('Monthly'),
+  yearly('Yearly');
 
   final String label;
   const RepeatType(this.label);

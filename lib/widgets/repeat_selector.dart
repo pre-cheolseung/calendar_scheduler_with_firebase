@@ -15,7 +15,6 @@ class RepeatSelector extends StatelessWidget {
 
   const RepeatSelector({
     super.key,
-
     required this.selectedDate,
     required this.repeatType,
     required this.repeatEndDate,
@@ -139,9 +138,9 @@ class RepeatSelector extends StatelessWidget {
           ? selectedDate
           : repeatEndDate,
       firstDate: selectedDate,
-      // 과도한 데이터 생성 방지를 위해 최대 1년 후까지만 선택 허용
+      // 과도한 데이터 생성 방지를 위해 최대 5년 후까지만 선택 허용
       lastDate: DateTime(
-        selectedDate.year + 1,
+        selectedDate.year + (repeatType == RepeatType.yearly ? 5 : 1),
         selectedDate.month,
         selectedDate.day,
       ),
@@ -165,6 +164,8 @@ class RepeatSelector extends StatelessWidget {
       return l10n.repeatWeekly;
     case RepeatType.monthly:
       return l10n.repeatMonthly;
+    case RepeatType.yearly:
+      return l10n.repeatYearly;
   }
   }
 }

@@ -115,6 +115,7 @@
   "repeatWeekdays": "Weekdays",
   "repeatWeekly": "Weekly",
   "repeatMonthly": "Monthly",
+  "repeatYearly": "Yearly",
 
   "reminderNone": "None",
   "reminderOnTime": "On time",
