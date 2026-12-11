@@ -581,24 +581,6 @@ class ScheduleProvider extends ChangeNotifier {
     notifyListeners();   // 리슨하는 위젯들 업데이트 (HomeScreen 위젯의 build 함수 재실행)
   }
 
-  // 구글 캘린더 일정의 알림을 기기 로컬 푸시 알림에 일괄 동기화
-  // scheduleReminder 내부에서 이미 지난 시간은 자동으로 건너뛰고
-  // 기존 예약이 있으면 덮어쓰므로 중복 울림 걱정 없이 안전하게 호출
-  Future<void> _syncGoogleReminders(
-    Map<DateTime, List<ScheduleModel>> googleEvents,
-  ) async {
-    for (final list in googleEvents.values) {
-      for (final googleSchedule in list) {
-        if (googleSchedule.reminderMinutes != null) {
-          await NotificationService.instance.scheduleReminder(googleSchedule);
-        } else {
-          // 구글 캘린더에서 알림을 끈 일정은 기존 예약이 있다면 함께 취소
-          await NotificationService.instance.cancelReminder(googleSchedule.id);
-        }
-      }
-    }
-  }
-
   // 오늘 날짜 일정을 바탕화면 홈 위젯에 동기화
   void _syncHomeWidget() {
     final now = DateTime.now();
