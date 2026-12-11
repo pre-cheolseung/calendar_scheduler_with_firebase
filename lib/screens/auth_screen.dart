@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:calendar_scheduler/consts/colors.dart';
 import 'package:calendar_scheduler/providers/auth_provider.dart';
+import 'package:calendar_scheduler/providers/locale_provider.dart';
 import 'package:calendar_scheduler/providers/schedule_provider.dart';
 import 'package:calendar_scheduler/widgets/loading_overlay.dart';
 import 'package:calendar_scheduler/screens/home_screen.dart';
@@ -61,6 +62,71 @@ class _AuthScreenState extends State<AuthScreen> {
       children: [
         Scaffold(
           backgroundColor: Theme.of(context).scaffoldBackgroundColor,   // 라이트 -> 흰색, 다크 -> 딥차콜
+          appBar: AppBar(
+            backgroundColor: Theme.of(context).scaffoldBackgroundColor,   // 라이트 -> 흰색, 다크 -> 딥차콜
+            elevation: 0,
+            automaticallyImplyLeading: false,
+            actions: [
+              Padding(
+                padding: const EdgeInsets.only(right: 16.0),
+                child: Center(
+                  child: Builder(
+                    builder: (context) {
+                      final localeProvider = context.watch<LocaleProvider>();
+                      final isKorean = localeProvider.isKorean(context);
+
+                      return InkWell(
+                        borderRadius: BorderRadius.circular(20.0),
+                        onTap: () {
+                          localeProvider.setLocale(
+                            isKorean ? const Locale('en') : const Locale('ko'),
+                          );
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12.0,
+                            vertical: 6.0,
+                          ),
+                          decoration: BoxDecoration(
+                            color: isDark
+                                ? const Color(0xFF252530)
+                                : const Color(0xFFF6F4F9),
+                            borderRadius: BorderRadius.circular(20.0),
+                            border: Border.all(
+                              color: isDark
+                                  ? const Color(0xFF3A3A46)
+                                  : Colors.grey.shade200,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.language_rounded,
+                                size: 16.0,
+                                color: isDark ? darkPrimaryColor : primaryColor,
+                              ),
+                              const SizedBox(width: 6.0),
+                              Text(
+                                isKorean ? '한국어' : 'English',
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: isDark
+                                      ? Colors.white.withValues(alpha: 0.9)
+                                      : Colors.black87,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ],
+          ),
           // 레이아웃 오버플로우 에러 방지
           body: SafeArea(
             child: LayoutBuilder(

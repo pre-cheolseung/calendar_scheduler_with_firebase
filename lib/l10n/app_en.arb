@@ -1,0 +1,38 @@
+{
+  "@@locale": "en",
+  "appTitle": "Calendar Scheduler",
+  "welcome": "Welcome!",
+  "login": "Log in",
+  "logout": "Log out",
+  "save": "Save",
+  "update": "Update",
+  "done": "Done",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "scheduleCount": "Number of schedules : {count}",
+  "@scheduleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "logoutConfirmPrefix": "Are you sure you want to log out of\n",
+  "logoutConfirmSuffix": "?",
+  "logoutConfirmNoEmail": "Are you sure you want to log out?",
+  "loggedOutInfo": "You have been logged out!",
+  "deleteAccount": "Delete Account",
+  "deleteAccountConfirm": "All your schedules will be permanently deleted!\nAre you sure you want to delete your account?",
+  "delete": "Delete",
+  "accountDeletedInfo": "Your account has been deleted!",
+  "incorrectPassword": "Incorrect password!",
+  "deleteAccountFailedWithCode": "Failed to delete account! ({code})",
+  "@deleteAccountFailedWithCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteAccountFailed": "Failed to delete account!"
+}

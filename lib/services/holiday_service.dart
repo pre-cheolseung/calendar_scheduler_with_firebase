@@ -112,10 +112,10 @@ class HolidayService extends ChangeNotifier {
           notifyListeners();
         }
       } else {
-        debugPrint('Holiday API Error (${response.statusCode}): ${response.body}');
+        // debugPrint('Holiday API Error (${response.statusCode}): ${response.body}');
       }
     } catch (e) {
-      debugPrint('Holiday sync skipped: $e');
+      // debugPrint('Holiday sync skipped: $e');
     }
   }
 }

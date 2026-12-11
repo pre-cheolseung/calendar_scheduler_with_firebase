@@ -30,6 +30,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations: # Flutter 공식 다국어 위젯(달력 및 날짜 선택기 등) 번역 지원
+    sdk: flutter
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
@@ -59,7 +61,34 @@ dev_dependencies:
   # activated in the `analysis_options.yaml` file located at the root of your
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
+  flutter_launcher_icons: ^0.14.4
   flutter_lints: ^6.0.0
+  flutter_native_splash: ^2.4.8
+
+# 앱 아이콘 설정 (logo_icon.png + 소프트 라벤더 배경)
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/img/logo_icon.png"
+  min_sdk_android: 21
+  remove_alpha_ios: true # App Store 심사 필수 (iOS 아이콘 투명 배경 제거)
+  background_color_ios: "#E2D6F9" # iOS 아이콘 배경
+  adaptive_icon_background: "#E2D6F9" # 소프트 라벤더 배경
+  adaptive_icon_foreground: "assets/img/logo_icon.png"
+  # adaptive_icon_padding: true # 안드로이드 원형 아이콘 안에 로고 전체가 잘리지 않게 여백 자동 확보
+
+# 스플래시 화면 자동 생성 설정 (라이트 & 다크 모드 자동 대응)
+flutter_native_splash:
+  color: "#E2D6F9" # 라이트 모드 배경색 (소프트 라벤더)
+  color_dark: "#121216" # 다크 모드 배경색 (밤에 흰 화면 번쩍임 방지)
+  image: "assets/img/logo_splash.png"
+  image_dark: "assets/img/logo_splash.png"
+
+  android_12:
+    color: "#E2D6F9" # 라이트 모드 배경색 (소프트 라벤더)
+    color_dark: "#121216" # 다크 모드 배경색 (밤에 흰 화면 번쩍임 방지)
+    image: "assets/img/logo_splash.png"
+    image_dark: "assets/img/logo_splash.png"
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -70,6 +99,7 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+  generate: true # ARB 파일에서 다국어 Dart 코드 자동 생성 활성화
 
   # To add assets to your application, add an assets section, like this:
   assets:

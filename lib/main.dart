@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:calendar_scheduler/consts/app_theme.dart';
+import 'package:calendar_scheduler/l10n/app_localizations.dart';
 import 'package:calendar_scheduler/firebase_options.dart'; 
 import 'package:calendar_scheduler/providers/auth_provider.dart';
+import 'package:calendar_scheduler/providers/locale_provider.dart';
 import 'package:calendar_scheduler/providers/schedule_provider.dart';
 import 'package:calendar_scheduler/providers/theme_provider.dart';
 import 'package:calendar_scheduler/repositories/auth_repository.dart';
@@ -56,6 +58,8 @@ void main() async {
     MultiProvider(
       providers: [
         // Provider 하위 위젯에 제공
+        ChangeNotifierProvider(create: (_) => LocaleProvider()),
+        // Provider 하위 위젯에 제공
         ChangeNotifierProvider(
           create: (_) => AuthProvider(
             authRepository: authRepository,   // 위에서 만든 동일한 변수 전달
@@ -70,15 +74,27 @@ void main() async {
             ),
           ),
         ),
+        // Provider 하위 위젯에 제공
         ChangeNotifierProvider(create: (_) => ThemeProvider()),
       ],
       child: Consumer<ThemeProvider>(
         builder: (context, themeProvider, _) {
+          final localeProvider = context.watch<LocaleProvider>();
+
           return MaterialApp(
             debugShowCheckedModeBanner: false,   // 우측 상단 DEBUG 빨간색 배너 삭제
             theme: AppTheme.lightTheme,
             darkTheme: AppTheme.darkTheme,
             themeMode: themeProvider.themeMode,   // 사용자 선택 테마 반영
+            locale: localeProvider.locale,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            localeResolutionCallback: (deviceLocale, supportedLocales) {
+              if (deviceLocale?.languageCode == 'ko') {
+                return const Locale('ko');
+              }
+              return const Locale('en');
+            },
             home: const SplashScreen(),   // 초기 화면 SplashScreen
           );
         },

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:calendar_scheduler/consts/colors.dart';
+import 'package:calendar_scheduler/l10n/app_localizations.dart';   // 다국어 클래스
 import 'package:calendar_scheduler/providers/auth_provider.dart';
 import 'package:calendar_scheduler/providers/schedule_provider.dart';
 import 'package:calendar_scheduler/screens/auth_screen.dart';
@@ -18,6 +19,7 @@ class AccountDialogHelper {
   // 로그아웃 확인 다이얼로그 및 처리
   static Future<void> confirmAndLogout(BuildContext context) async {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = AppLocalizations.of(context)!;   // context에서 현재 언어 번역기 호출
     // await 실행 전에 context에서 필요한 객체들을 미리 호출
     final authProvider = context.read<AuthProvider>();
     final scheduleProvider = context.read<ScheduleProvider>();
@@ -26,7 +28,7 @@ class AccountDialogHelper {
     // 로그아웃 확인 다이얼로그 표시
     final shouldLogout = await AppDialog.showDanger(
       context,
-      title: 'Log out',
+      title: l10n.logout,
       contentWidget: userEmail != null
           ? Text.rich(
               textAlign: TextAlign.center,
@@ -37,8 +39,8 @@ class AccountDialogHelper {
                   height: 1.5,
                 ),
                 children: [
-                  const TextSpan(
-                    text: 'Are you sure you want to log out of\n',
+                  TextSpan(
+                    text: l10n.logoutConfirmPrefix,
                   ),
                   TextSpan(
                     text: userEmail,
@@ -47,13 +49,13 @@ class AccountDialogHelper {
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  const TextSpan(text: '?'),
+                  TextSpan(text: l10n.logoutConfirmSuffix),
                 ],
               ),
             )
           : null,
-      content: userEmail == null ? 'Are you sure you want to log out?' : null,
-      confirmText: 'Log out',
+      content: userEmail == null ? l10n.logoutConfirmNoEmail : null,
+      confirmText: l10n.logout,
     );
 
     // 사용자가 'Log out'을 눌렀을 때 실제 로그아웃 진행
@@ -65,7 +67,7 @@ class AccountDialogHelper {
     if (!context.mounted) return;
 
     scheduleProvider.clearCache();
-    AppSnackBar.showInfo(context, 'You have been logged out!');
+    AppSnackBar.showInfo(context, l10n.loggedOutInfo);
 
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const AuthScreen()),
@@ -79,16 +81,16 @@ class AccountDialogHelper {
     required VoidCallback onLoadingStart,
     required VoidCallback onLoadingEnd,
   }) async {
+    final l10n = AppLocalizations.of(context)!;
     final authProvider = context.read<AuthProvider>();
     final scheduleProvider = context.read<ScheduleProvider>();
 
     // 탈퇴 최종 확인 경고 팝업
     final confirmed = await AppDialog.showDanger(
       context,
-      title: 'Delete Account',
-      content: 'All your schedules will be permanently deleted!\n'
-          'Are you sure you want to delete your account?',
-      confirmText: 'Delete',
+      title: l10n.deleteAccount,
+      content: l10n.deleteAccountConfirm,
+      confirmText: l10n.delete,
     );
     if (confirmed != true || !context.mounted) return;
 
@@ -107,7 +109,7 @@ class AccountDialogHelper {
       await authProvider.deleteAccount(password: password);
 
       if (!context.mounted) return;
-      AppSnackBar.showInfo(context, 'Your account has been deleted!');
+      AppSnackBar.showInfo(context, l10n.accountDeletedInfo);
 
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(builder: (_) => const AuthScreen()),
@@ -117,12 +119,12 @@ class AccountDialogHelper {
       if (!context.mounted) return;
       if (e.code == 'canceled') return;
       final msg = e.code == 'wrong-password' || e.code == 'invalid-credential'
-          ? 'Incorrect password!'
-          : 'Failed to delete account! (${e.code})';
+          ? l10n.incorrectPassword
+          : l10n.deleteAccountFailedWithCode(e.code);
       AppSnackBar.showError(context, msg);
     } catch (e) {
       if (!context.mounted) return;
-      AppSnackBar.showError(context, 'Failed to delete account!');
+      AppSnackBar.showError(context, l10n.deleteAccountFailed);
     } finally {
       onLoadingEnd();
     }
