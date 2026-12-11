@@ -581,12 +581,13 @@ class ScheduleProvider extends ChangeNotifier {
     notifyListeners();   // 리슨하는 위젯들 업데이트 (HomeScreen 위젯의 build 함수 재실행)
   }
 
-  // 오늘 날짜 일정을 바탕화면 홈 위젯에 동기화
+  // 오늘 날짜 일정을 바탕화면 홈 위젯 및 브리핑 알림에 동기화
   void _syncHomeWidget() {
     final now = DateTime.now();
     final today = DateTime.utc(now.year, now.month, now.day);
     final todaySchedules = cache[today] ?? [];
     HomeWidgetService.instance.updateTodaySchedules(todaySchedules);
     HomeWidgetService.instance.updateWeeklySchedules(cache); 
+    NotificationService.instance.updateDailyBriefing(todaySchedules); 
   }
 }

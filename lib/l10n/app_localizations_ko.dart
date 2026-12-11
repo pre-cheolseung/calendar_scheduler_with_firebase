@@ -296,11 +296,79 @@ class AppLocalizationsKo extends AppLocalizations {
   String get reminder1h => '1시간 전';
 
   @override
+  String reminderStartingNow(String start, String end) {
+    return '지금 시작 ($start - $end)';
+  }
+
+  @override
+  String reminderStartsInMinutes(int minutes, String start, String end) {
+    return '$minutes분 후 시작 ($start - $end)';
+  }
+
+  @override
+  String get channelScheduleRemindersName => '일정 알림';
+
+  @override
+  String get channelScheduleRemindersDesc => '예정된 일정 시작 전 알림';
+
+  @override
+  String get briefingMenuOff => '일정 브리핑: 끔';
+
+  @override
+  String briefingMenuOn(String time) {
+    return '일정 브리핑: $time';
+  }
+
+  @override
+  String get briefingDialogTitle => '오늘 일정 브리핑';
+
+  @override
+  String briefingDialogContent(String time) {
+    return '매일 $time에 오늘 등록된 일정 요약을 알림으로 받아봅니다!';
+  }
+
+  @override
+  String get briefingChangeTime => '시간 변경';
+
+  @override
+  String get briefingTurnOff => '알림 끄기';
+
+  @override
+  String briefingEnabledInfo(String time) {
+    return '매일 $time에 일정 브리핑 알림이 설정되었습니다!';
+  }
+
+  @override
+  String get briefingDisabledInfo => '일정 브리핑 알림이 꺼졌습니다!';
+
+  @override
+  String get briefingEmptyTitle => '오늘의 일정 브리핑';
+
+  @override
+  String get briefingEmptyBody => '오늘 예정된 일정이 없습니다. 여유로운 하루 보내세요!';
+
+  @override
+  String briefingCountTitle(int count) {
+    return '오늘 일정 $count개';
+  }
+
+  @override
+  String briefingFirstBody(String time, String content) {
+    return '첫 일정: $time $content';
+  }
+
+  @override
+  String get channelDailyBriefingName => '오늘 일정 브리핑';
+
+  @override
+  String get channelDailyBriefingDesc => '매일 아침 오늘의 일정 요약 알림';
+
+  @override
   String get notificationPermissionTitle => '알림 권한 안내';
 
   @override
   String get notificationPermissionContent =>
-      '현재 알림 권한이 꺼져 있습니다!\n알림을 받으려면 설정에서 권한을 허용해 주세요.';
+      '현재 알림 권한이 꺼져 있습니다!\n알림을 받으려면 설정에서 권한을 허용해 주세요!';
 
   @override
   String get searchHint => '내용, 장소 또는 메모 검색...';
@@ -332,13 +400,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get deleteAllRecurring => '모든 반복 일정';
 
   @override
-  String get logoutConfirmPrefix => '정말 다음 계정에서 로그아웃하시겠습니까?\n';
+  String get logoutConfirmPrefix => '다음 계정에서 로그아웃하시겠습니까?\n';
 
   @override
   String get logoutConfirmSuffix => '';
 
   @override
-  String get logoutConfirmNoEmail => '정말 로그아웃하시겠습니까?';
+  String get logoutConfirmNoEmail => '로그아웃하시겠습니까?';
 
   @override
   String get loggedOutInfo => '로그아웃되었습니다!';
@@ -347,7 +415,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get deleteAccount => '회원 탈퇴';
 
   @override
-  String get deleteAccountConfirm => '모든 일정이 영구적으로 삭제됩니다!\n정말 계정을 삭제하시겠습니까?';
+  String get deleteAccountConfirm => '모든 일정이 영구적으로 삭제됩니다!\n계정을 삭제하시겠습니까?';
 
   @override
   String get accountDeletedInfo => '계정이 삭제되었습니다!';

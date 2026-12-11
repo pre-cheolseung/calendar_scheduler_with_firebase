@@ -1,5 +1,8 @@
 import 'dart:ui';
 
+import 'package:flutter/material.dart';
+
+import 'package:calendar_scheduler/l10n/app_localizations.dart';
 import 'package:calendar_scheduler/models/schedule_model.dart';
 
 import 'package:app_settings/app_settings.dart';
@@ -12,9 +15,12 @@ import 'package:timezone/timezone.dart' as tz;
 class NotificationService {
   NotificationService._();
   static final NotificationService instance = NotificationService._();
+  final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
 
-  final FlutterLocalNotificationsPlugin _plugin =
-      FlutterLocalNotificationsPlugin();
+  static const int _dailyBriefingId = 999999;
+  static const String _briefingEnabledKey = 'daily_briefing_enabled';
+  static const String _briefingHourKey = 'daily_briefing_hour';
+  static const String _briefingMinuteKey = 'daily_briefing_minute';
 
   // 앱 시작 시 1회 초기화 및 권한 요청
   Future<void> init() async {
@@ -112,18 +118,15 @@ class NotificationService {
     /**********************************************************************/
     
     final isKo = await _isKorean();
+    final l10n = lookupAppLocalizations(Locale(isKo ? 'ko' : 'en'));
 
     final startStr =
         '${schedule.startTime.toString().padLeft(2, '0')}:${schedule.startMinute.toString().padLeft(2, '0')}';
     final endStr =
         '${schedule.endTime.toString().padLeft(2, '0')}:${schedule.endMinute.toString().padLeft(2, '0')}';
-    final timeInfo = isKo
-        ? (minutes == 0
-            ? '지금 시작 ($startStr - $endStr)'
-            : '$minutes분 후 시작 ($startStr - $endStr)')
-        : (minutes == 0
-            ? 'Starting now ($startStr - $endStr)'
-            : 'Starts in $minutes min ($startStr - $endStr)');
+    final timeInfo = minutes == 0
+        ? l10n.reminderStartingNow(startStr, endStr)
+        : l10n.reminderStartsInMinutes(minutes, startStr, endStr);
     // 구글 일정일 때 · Google Calendar가 표시
     final parts = <String>[
       timeInfo,
@@ -141,15 +144,15 @@ class NotificationService {
       //     : timeInfo,
       body: parts.join(' · '),   // 둘째 줄(본문): 시간 범위 및 장소, 알림 출처
       scheduledDate: tz.TZDateTime.from(notifyTime, tz.local),
-      notificationDetails: const NotificationDetails(
+      notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           'schedule_reminders',
-          'Schedule Reminders',
-          channelDescription: 'Notifications before scheduled events',
+          l10n.channelScheduleRemindersName,
+          channelDescription: l10n.channelScheduleRemindersDesc,
           importance: Importance.high,
           priority: Priority.high,
         ),
-        iOS: DarwinNotificationDetails(),
+        iOS: const DarwinNotificationDetails(),
       ),
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
     );
@@ -168,5 +171,90 @@ class NotificationService {
   // 스마트폰의 앱 알림 설정 화면으로 바로 이동
   Future<void> openNotificationSettings() async {
     await AppSettings.openAppSettings(type: AppSettingsType.notification);
+  }
+
+  // 브리핑 알림 설정 조회 (켜져 있으면 TimeOfDay 반환, 꺼져 있으면 null)
+  Future<TimeOfDay?> getDailyBriefingTime() async {
+    final prefs = await SharedPreferences.getInstance();
+    final enabled = prefs.getBool(_briefingEnabledKey) ?? false;
+    if (!enabled) return null;
+    final hour = prefs.getInt(_briefingHourKey) ?? 8;
+    final minute = prefs.getInt(_briefingMinuteKey) ?? 0;
+    return TimeOfDay(hour: hour, minute: minute);
+  }
+
+  // 브리핑 알림 켜기 및 시간 저장 후 오늘 일정 기준으로 즉시 예약
+  Future<void> setDailyBriefing(
+    TimeOfDay time,
+    List<ScheduleModel> todaySchedules,
+  ) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_briefingEnabledKey, true);
+    await prefs.setInt(_briefingHourKey, time.hour);
+    await prefs.setInt(_briefingMinuteKey, time.minute);
+    await updateDailyBriefing(todaySchedules);
+  }
+
+  // 브리핑 알림 끄기 및 예약 취소
+  Future<void> disableDailyBriefing() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_briefingEnabledKey, false);
+    await _plugin.cancel(id: _dailyBriefingId);
+  }
+
+  // 오늘 일정 목록이 바뀔 때마다 매일 지정 시각의 브리핑 알림 내용을 최신화
+  Future<void> updateDailyBriefing(List<ScheduleModel> todaySchedules) async {
+    final time = await getDailyBriefingTime();
+    await _plugin.cancel(id: _dailyBriefingId);
+    if (time == null) return;
+
+    final isKo = await _isKorean();
+    final l10n = lookupAppLocalizations(Locale(isKo ? 'ko' : 'en'));
+    final activeSchedules = todaySchedules.where((s) => !s.isDone).toList();
+
+    final String title;
+    final String body;
+    if (activeSchedules.isEmpty) {
+      title = l10n.briefingEmptyTitle;
+      body = l10n.briefingEmptyBody;
+    } else {
+      final first = activeSchedules.first;
+      final firstTime =
+          '${first.startTime.toString().padLeft(2, '0')}:${first.startMinute.toString().padLeft(2, '0')}';
+      title = l10n.briefingCountTitle(activeSchedules.length);
+      body = l10n.briefingFirstBody(firstTime, first.content);
+    }
+
+    final now = tz.TZDateTime.now(tz.local);
+    var scheduled = tz.TZDateTime(
+      tz.local,
+      now.year,
+      now.month,
+      now.day,
+      time.hour,
+      time.minute,
+    );
+    if (scheduled.isBefore(now)) {
+      scheduled = scheduled.add(const Duration(days: 1));
+    }
+
+    await _plugin.zonedSchedule(
+      id: _dailyBriefingId,
+      title: title,
+      body: body,
+      scheduledDate: scheduled,
+      notificationDetails: NotificationDetails(
+        android: AndroidNotificationDetails(
+          'daily_briefing',
+          l10n.channelDailyBriefingName,
+          channelDescription: l10n.channelDailyBriefingDesc,
+          importance: Importance.high,
+          priority: Priority.high,
+        ),
+        iOS: const DarwinNotificationDetails(),
+      ),
+      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      matchDateTimeComponents: DateTimeComponents.time,   // 매일 같은 시각 반복!
+    );
   }
 }

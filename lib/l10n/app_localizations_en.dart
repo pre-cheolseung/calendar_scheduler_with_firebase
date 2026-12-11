@@ -299,6 +299,76 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminder1h => '1h before';
 
   @override
+  String reminderStartingNow(String start, String end) {
+    return 'Starting now ($start - $end)';
+  }
+
+  @override
+  String reminderStartsInMinutes(int minutes, String start, String end) {
+    return 'Starts in $minutes min ($start - $end)';
+  }
+
+  @override
+  String get channelScheduleRemindersName => 'Schedule Reminders';
+
+  @override
+  String get channelScheduleRemindersDesc =>
+      'Notifications before scheduled events';
+
+  @override
+  String get briefingMenuOff => 'Daily Briefing: OFF';
+
+  @override
+  String briefingMenuOn(String time) {
+    return 'Daily Briefing: $time';
+  }
+
+  @override
+  String get briefingDialogTitle => 'Daily Briefing';
+
+  @override
+  String briefingDialogContent(String time) {
+    return 'Get a daily summary of today\'s schedules at $time!';
+  }
+
+  @override
+  String get briefingChangeTime => 'Change Time';
+
+  @override
+  String get briefingTurnOff => 'Turn Off';
+
+  @override
+  String briefingEnabledInfo(String time) {
+    return 'Daily briefing set for $time!';
+  }
+
+  @override
+  String get briefingDisabledInfo => 'Daily briefing turned off!';
+
+  @override
+  String get briefingEmptyTitle => 'Today\'s Schedule Briefing';
+
+  @override
+  String get briefingEmptyBody =>
+      'No schedules planned for today. Have a relaxing day!';
+
+  @override
+  String briefingCountTitle(int count) {
+    return '$count schedule(s) today';
+  }
+
+  @override
+  String briefingFirstBody(String time, String content) {
+    return 'First: $time $content';
+  }
+
+  @override
+  String get channelDailyBriefingName => 'Daily Briefing';
+
+  @override
+  String get channelDailyBriefingDesc => 'Daily morning schedule summary';
+
+  @override
   String get notificationPermissionTitle => 'Notification Permission';
 
   @override
@@ -336,13 +406,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteAllRecurring => 'All recurring';
 
   @override
-  String get logoutConfirmPrefix => 'Are you sure you want to log out of\n';
+  String get logoutConfirmPrefix => 'Are you want to log out of\n';
 
   @override
   String get logoutConfirmSuffix => '?';
 
   @override
-  String get logoutConfirmNoEmail => 'Are you sure you want to log out?';
+  String get logoutConfirmNoEmail => 'Are you want to log out?';
 
   @override
   String get loggedOutInfo => 'You have been logged out!';
@@ -352,7 +422,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountConfirm =>
-      'All your schedules will be permanently deleted!\nAre you sure you want to delete your account?';
+      'All your schedules will be permanently deleted!\nAre you want to delete your account?';
 
   @override
   String get accountDeletedInfo => 'Your account has been deleted!';

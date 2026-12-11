@@ -3,7 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:calendar_scheduler/consts/colors.dart';
 import 'package:calendar_scheduler/l10n/app_localizations.dart';
 import 'package:calendar_scheduler/providers/locale_provider.dart';
+import 'package:calendar_scheduler/providers/schedule_provider.dart';
 import 'package:calendar_scheduler/providers/theme_provider.dart';
+import 'package:calendar_scheduler/services/notification_service.dart';
+import 'package:calendar_scheduler/utils/repeat_date_helper.dart';
+import 'package:calendar_scheduler/widgets/app_dialog.dart';
+import 'package:calendar_scheduler/widgets/app_snack_bar.dart';
 
 import 'package:provider/provider.dart';
 import 'package:table_calendar/table_calendar.dart';
@@ -156,7 +161,7 @@ class HomeTopBar extends StatelessWidget {
               side: BorderSide(color: isDark ? const Color(0xFF3A3A46) : Colors.grey.shade200,),
             ),
             tooltip: l10n.accountTooltip,
-            onSelected: (value) {
+            onSelected: (value) async {
               if (value == 'theme') {
                 final themeProvider = context.read<ThemeProvider>();
                 final nextMode = switch (themeProvider.themeMode) {
@@ -171,6 +176,8 @@ class HomeTopBar extends StatelessWidget {
                 localeProvider.setLocale(
                   isKo ? const Locale('en') : const Locale('ko'),
                 );
+              } else if (value == 'briefing') {
+                await _onBriefingMenuPressed(context);
               } else if (value == 'logout') {
                 onLogoutPressed();
               } else if (value == 'delete') {
@@ -215,6 +222,37 @@ class HomeTopBar extends StatelessWidget {
                       const SizedBox(width: 8.0),
                       Text(l10n.languageLabel),
                     ],
+                  ),
+                ),
+                const PopupMenuDivider(height: 1),
+                PopupMenuItem(
+                  value: 'briefing',
+                  height: 44.0,
+                  child: FutureBuilder<TimeOfDay?>(
+                    future: NotificationService.instance.getDailyBriefingTime(),
+                    builder: (context, snapshot) {
+                      final time = snapshot.data;
+                      final timeStr = time == null
+                          ? null
+                          : '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+                      return Row(
+                        children: [
+                          Icon(
+                            time != null
+                                ? Icons.notifications_active_outlined
+                                : Icons.notifications_off_outlined,
+                            color: accentColor,
+                            size: 18.0,
+                          ),
+                          const SizedBox(width: 8.0),
+                          Text(
+                            timeStr != null
+                                ? l10n.briefingMenuOn(timeStr)
+                                : l10n.briefingMenuOff,
+                          ),
+                        ],
+                      );
+                    },
                   ),
                 ),
                 const PopupMenuDivider(height: 1),
@@ -269,5 +307,77 @@ class HomeTopBar extends StatelessWidget {
     return date.year == now.year &&
         date.month == now.month &&
         date.day == now.day;
+  }
+
+  // 브리핑 메뉴 함수
+  Future<void> _onBriefingMenuPressed(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
+    final provider = context.read<ScheduleProvider>();
+    final today = RepeatDateHelper.normalizeDate(DateTime.now());
+    final todaySchedules = provider.cache[today] ?? [];
+    final current = await NotificationService.instance.getDailyBriefingTime();
+    if (!context.mounted) return;
+
+    // 꺼져 있을 때 누르면 권한 확인 후 기본 08:00으로 즉시 ON
+    if (current == null) {
+      final hasPermission = await NotificationService.instance.ensurePermission();
+      if (!context.mounted) return;
+      if (!hasPermission) {
+        final goSettings = await AppDialog.showConfirm(
+          context,
+          title: l10n.notificationPermissionTitle,
+          content: l10n.notificationPermissionContent,
+          confirmText: l10n.settings,
+        );
+        if (goSettings == true) {
+          await NotificationService.instance.openNotificationSettings();
+        }
+        return;
+      }
+
+      const defaultTime = TimeOfDay(hour: 8, minute: 0);
+      await NotificationService.instance.setDailyBriefing(
+        defaultTime,
+        todaySchedules,
+      );
+      if (!context.mounted) return;
+      AppSnackBar.showSuccess(context, l10n.briefingEnabledInfo('08:00'));
+      return;
+    }
+
+    // 이미 켜져 있을 때 누르면 [시간 변경] 및 [알림 끄기] 선택 팝업 표시
+    final currentStr =
+        '${current.hour.toString().padLeft(2, '0')}:${current.minute.toString().padLeft(2, '0')}';
+    final action = await AppDialog.showThreeOptions<String>(
+      context,
+      title: l10n.briefingDialogTitle,
+      content: l10n.briefingDialogContent(currentStr),
+      firstOptionText: l10n.briefingChangeTime,
+      firstOptionValue: 'change',
+      secondOptionText: l10n.briefingTurnOff,
+      secondOptionValue: 'off',
+    );
+    if (!context.mounted || action == null) return;
+
+    if (action == 'off') {
+      await NotificationService.instance.disableDailyBriefing();
+      if (!context.mounted) return;
+      AppSnackBar.showInfo(context, l10n.briefingDisabledInfo);
+    } else if (action == 'change') {
+      final picked = await showTimePicker(
+        context: context,
+        initialTime: current,
+      );
+      if (picked == null || !context.mounted) return;
+
+      await NotificationService.instance.setDailyBriefing(
+        picked,
+        todaySchedules,
+      );
+      if (!context.mounted) return;
+      final newStr =
+          '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
+      AppSnackBar.showSuccess(context, l10n.briefingEnabledInfo(newStr));
+    }
   }
 }

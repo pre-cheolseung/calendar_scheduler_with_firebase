@@ -656,6 +656,114 @@ abstract class AppLocalizations {
   /// **'1h before'**
   String get reminder1h;
 
+  /// No description provided for @reminderStartingNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting now ({start} - {end})'**
+  String reminderStartingNow(String start, String end);
+
+  /// No description provided for @reminderStartsInMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts in {minutes} min ({start} - {end})'**
+  String reminderStartsInMinutes(int minutes, String start, String end);
+
+  /// No description provided for @channelScheduleRemindersName.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule Reminders'**
+  String get channelScheduleRemindersName;
+
+  /// No description provided for @channelScheduleRemindersDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications before scheduled events'**
+  String get channelScheduleRemindersDesc;
+
+  /// No description provided for @briefingMenuOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Briefing: OFF'**
+  String get briefingMenuOff;
+
+  /// No description provided for @briefingMenuOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Briefing: {time}'**
+  String briefingMenuOn(String time);
+
+  /// No description provided for @briefingDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Briefing'**
+  String get briefingDialogTitle;
+
+  /// No description provided for @briefingDialogContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a daily summary of today\'s schedules at {time}!'**
+  String briefingDialogContent(String time);
+
+  /// No description provided for @briefingChangeTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Time'**
+  String get briefingChangeTime;
+
+  /// No description provided for @briefingTurnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn Off'**
+  String get briefingTurnOff;
+
+  /// No description provided for @briefingEnabledInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily briefing set for {time}!'**
+  String briefingEnabledInfo(String time);
+
+  /// No description provided for @briefingDisabledInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily briefing turned off!'**
+  String get briefingDisabledInfo;
+
+  /// No description provided for @briefingEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Schedule Briefing'**
+  String get briefingEmptyTitle;
+
+  /// No description provided for @briefingEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No schedules planned for today. Have a relaxing day!'**
+  String get briefingEmptyBody;
+
+  /// No description provided for @briefingCountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} schedule(s) today'**
+  String briefingCountTitle(int count);
+
+  /// No description provided for @briefingFirstBody.
+  ///
+  /// In en, this message translates to:
+  /// **'First: {time} {content}'**
+  String briefingFirstBody(String time, String content);
+
+  /// No description provided for @channelDailyBriefingName.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Briefing'**
+  String get channelDailyBriefingName;
+
+  /// No description provided for @channelDailyBriefingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily morning schedule summary'**
+  String get channelDailyBriefingDesc;
+
   /// No description provided for @notificationPermissionTitle.
   ///
   /// In en, this message translates to:
@@ -725,7 +833,7 @@ abstract class AppLocalizations {
   /// No description provided for @logoutConfirmPrefix.
   ///
   /// In en, this message translates to:
-  /// **'Are you sure you want to log out of\n'**
+  /// **'Are you want to log out of\n'**
   String get logoutConfirmPrefix;
 
   /// No description provided for @logoutConfirmSuffix.
@@ -737,7 +845,7 @@ abstract class AppLocalizations {
   /// No description provided for @logoutConfirmNoEmail.
   ///
   /// In en, this message translates to:
-  /// **'Are you sure you want to log out?'**
+  /// **'Are you want to log out?'**
   String get logoutConfirmNoEmail;
 
   /// No description provided for @loggedOutInfo.
@@ -755,7 +863,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountConfirm.
   ///
   /// In en, this message translates to:
-  /// **'All your schedules will be permanently deleted!\nAre you sure you want to delete your account?'**
+  /// **'All your schedules will be permanently deleted!\nAre you want to delete your account?'**
   String get deleteAccountConfirm;
 
   /// No description provided for @accountDeletedInfo.

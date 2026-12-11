@@ -124,6 +124,75 @@
   "reminder10m": "10m before",
   "reminder30m": "30m before",
   "reminder1h": "1h before",
+  "reminderStartingNow": "Starting now ({start} - {end})",
+  "@reminderStartingNow": {
+    "placeholders": {
+      "start": { "type": "String" },
+      "end": { "type": "String" }
+    }
+  },
+  "reminderStartsInMinutes": "Starts in {minutes} min ({start} - {end})",
+  "@reminderStartsInMinutes": {
+    "placeholders": {
+      "minutes": { "type": "int" },
+      "start": { "type": "String" },
+      "end": { "type": "String" }
+    }
+  },
+  "channelScheduleRemindersName": "Schedule Reminders",
+  "channelScheduleRemindersDesc": "Notifications before scheduled events",
+  "briefingMenuOff": "Daily Briefing: OFF",
+  "briefingMenuOn": "Daily Briefing: {time}",
+  "@briefingMenuOn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "briefingDialogTitle": "Daily Briefing",
+  "briefingDialogContent": "Get a daily summary of today's schedules at {time}!",
+  "@briefingDialogContent": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "briefingChangeTime": "Change Time",
+  "briefingTurnOff": "Turn Off",
+  "briefingEnabledInfo": "Daily briefing set for {time}!",
+  "@briefingEnabledInfo": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "briefingDisabledInfo": "Daily briefing turned off!",
+  "briefingEmptyTitle": "Today's Schedule Briefing",
+  "briefingEmptyBody": "No schedules planned for today. Have a relaxing day!",
+  "briefingCountTitle": "{count} schedule(s) today",
+  "@briefingCountTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "briefingFirstBody": "First: {time} {content}",
+  "@briefingFirstBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "content": {
+        "type": "String"
+      }
+    }
+  },
+  "channelDailyBriefingName": "Daily Briefing",
+  "channelDailyBriefingDesc": "Daily morning schedule summary",
   "notificationPermissionTitle": "Notification Permission",
   "notificationPermissionContent": "Notifications are currently disabled!\nWould you like to open Settings to enable notifications?",
 
@@ -145,12 +214,12 @@
   "deleteThisOnly": "This only",
   "deleteAllRecurring": "All recurring",
 
-  "logoutConfirmPrefix": "Are you sure you want to log out of\n",
+  "logoutConfirmPrefix": "Are you want to log out of\n",
   "logoutConfirmSuffix": "?",
-  "logoutConfirmNoEmail": "Are you sure you want to log out?",
+  "logoutConfirmNoEmail": "Are you want to log out?",
   "loggedOutInfo": "You have been logged out!",
   "deleteAccount": "Delete Account",
-  "deleteAccountConfirm": "All your schedules will be permanently deleted!\nAre you sure you want to delete your account?",
+  "deleteAccountConfirm": "All your schedules will be permanently deleted!\nAre you want to delete your account?",
   "accountDeletedInfo": "Your account has been deleted!",
   "deleteAccountFailed": "Failed to delete account!",
   "deleteAccountFailedWithCode": "Failed to delete account! ({code})",
