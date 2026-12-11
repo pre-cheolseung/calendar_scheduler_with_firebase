@@ -10,6 +10,9 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
+  String get languageLabel => '언어: 한국어';
+
+  @override
   String get appTitle => '캘린더 스케줄러';
 
   @override

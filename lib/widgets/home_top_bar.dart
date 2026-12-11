@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:calendar_scheduler/consts/colors.dart';
 import 'package:calendar_scheduler/l10n/app_localizations.dart';
+import 'package:calendar_scheduler/providers/locale_provider.dart';
 import 'package:calendar_scheduler/providers/theme_provider.dart';
 
 import 'package:provider/provider.dart';
@@ -164,6 +165,12 @@ class HomeTopBar extends StatelessWidget {
                   ThemeMode.dark => ThemeMode.system,
                 };
                 themeProvider.setThemeMode(nextMode);
+              } else if (value == 'language') {
+                final localeProvider = context.read<LocaleProvider>();
+                final isKo = localeProvider.isKorean(context);
+                localeProvider.setLocale(
+                  isKo ? const Locale('en') : const Locale('ko'),
+                );
               } else if (value == 'logout') {
                 onLogoutPressed();
               } else if (value == 'delete') {
@@ -191,6 +198,22 @@ class HomeTopBar extends StatelessWidget {
                       ),
                       const SizedBox(width: 8.0),
                       Text(themeLabel),
+                    ],
+                  ),
+                ),
+                const PopupMenuDivider(height: 1),
+                PopupMenuItem(
+                  value: 'language',
+                  height: 44.0,
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.language_rounded,
+                        color: accentColor,
+                        size: 18.0,
+                      ),
+                      const SizedBox(width: 8.0),
+                      Text(l10n.languageLabel),
                     ],
                   ),
                 ),

@@ -98,6 +98,12 @@ abstract class AppLocalizations {
     Locale('ko'),
   ];
 
+  /// No description provided for @languageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Language: English'**
+  String get languageLabel;
+
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:

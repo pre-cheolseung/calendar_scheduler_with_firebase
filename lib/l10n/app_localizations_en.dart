@@ -10,6 +10,9 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get languageLabel => 'Language: English';
+
+  @override
   String get appTitle => 'Calendar Scheduler';
 
   @override

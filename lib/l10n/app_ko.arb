@@ -1,5 +1,6 @@
 {
   "@@locale": "ko",
+  "languageLabel": "언어: 한국어",
   "appTitle": "캘린더 스케줄러",
 
   "save": "저장",

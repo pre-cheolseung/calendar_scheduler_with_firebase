@@ -1,5 +1,6 @@
 {
   "@@locale": "en",
+  "languageLabel": "Language: English",
   "appTitle": "Calendar Scheduler",
 
   "save": "Save",
