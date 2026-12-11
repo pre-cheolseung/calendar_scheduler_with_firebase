@@ -31,6 +31,11 @@ class AuthRepository {
     return credential.user;
   }
 
+  // 비밀번호 재설정 이메일 발송
+  Future<void> sendPasswordResetEmail(String email) async {
+    await FirebaseAuth.instance.sendPasswordResetEmail(email: email.trim());
+  }
+
   // 이메일 회원가입
   Future<User?> registerWithEmail({
     required String email,

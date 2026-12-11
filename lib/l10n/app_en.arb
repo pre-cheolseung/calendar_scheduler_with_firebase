@@ -61,6 +61,13 @@
     }
   },
 
+  "forgotPassword": "Forgot password?",
+  "resetPasswordTitle": "Reset Password",
+  "resetPasswordContent": "Enter your registered email address!\nWe will send you a password reset link!",
+  "sendResetLink": "Send Link",
+  "resetPasswordSent": "Password reset email sent!\nCheck your inbox!",
+  "resetPasswordFailed": "Failed to send reset email!\nPlease check your email address!",
+
   "today": "Today",
   "monthView": "Month",
   "weekView": "Week",

@@ -350,6 +350,42 @@ abstract class AppLocalizations {
   /// **'Sign up failed! ({code})'**
   String signUpFailedWithCode(String code);
 
+  /// No description provided for @forgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get forgotPassword;
+
+  /// No description provided for @resetPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Password'**
+  String get resetPasswordTitle;
+
+  /// No description provided for @resetPasswordContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your registered email address!\nWe will send you a password reset link!'**
+  String get resetPasswordContent;
+
+  /// No description provided for @sendResetLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Link'**
+  String get sendResetLink;
+
+  /// No description provided for @resetPasswordSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Password reset email sent!\nCheck your inbox!'**
+  String get resetPasswordSent;
+
+  /// No description provided for @resetPasswordFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to send reset email!\nPlease check your email address!'**
+  String get resetPasswordFailed;
+
   /// No description provided for @today.
   ///
   /// In en, this message translates to:

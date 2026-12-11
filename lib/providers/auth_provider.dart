@@ -63,6 +63,11 @@ class AuthProvider extends ChangeNotifier {
     );
   }
 
+  // 비밀번호 재설정 이메일 발송
+  Future<void> sendPasswordResetEmail(String email) async {
+    await authRepository.sendPasswordResetEmail(email);
+  }
+
   // 이메일 회원가입
   Future<void> register({
     required String email,

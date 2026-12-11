@@ -9,6 +9,7 @@ import 'package:calendar_scheduler/widgets/loading_overlay.dart';
 import 'package:calendar_scheduler/screens/home_screen.dart';
 import 'package:calendar_scheduler/screens/sign_up_screen.dart';
 import 'package:calendar_scheduler/utils/auth_helper.dart';
+import 'package:calendar_scheduler/widgets/app_dialog.dart';
 import 'package:calendar_scheduler/widgets/app_snack_bar.dart';
 import 'package:calendar_scheduler/widgets/login_text_field.dart';
 
@@ -247,6 +248,27 @@ class _AuthScreenState extends State<AuthScreen> {
                               ),
                             ],
                           ),
+                          // 비밀번호 재설정
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton(
+                              onPressed: _onForgotPasswordPressed,
+                              style: TextButton.styleFrom(
+                                foregroundColor: isDark ? darkSubTextColor : subTextColor,
+                                padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 6.0),
+                                minimumSize: Size.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
+                              child: Text(
+                                l10n.forgotPassword,
+                                style: const TextStyle(
+                                  fontSize: 13.0,
+                                  fontWeight: FontWeight.w600,
+                                  decoration: TextDecoration.underline,
+                                ),
+                              ),
+                            ),
+                          ),
                           const SizedBox(height: 20.0),
                           // 메인 로그인 버튼
                           ElevatedButton(
@@ -460,6 +482,40 @@ class _AuthScreenState extends State<AuthScreen> {
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(builder: (_) => const HomeScreen()),
     );
+  }
+
+  // 비밀번호 재설정 이메일 발송 다이얼로그 및 처리
+  Future<void> _onForgotPasswordPressed() async {
+    if (_isLoading) return;
+    final l10n = AppLocalizations.of(context)!;
+
+    final targetEmail = await AppDialog.showTextInput(
+      context,
+      title: l10n.resetPasswordTitle,
+      content: l10n.resetPasswordContent,
+      hintText: l10n.emailHint,
+      initialValue: _emailController.text.trim(),
+      confirmText: l10n.sendResetLink,
+      keyboardType: TextInputType.emailAddress,
+    );
+
+    if (targetEmail == null || targetEmail.isEmpty || !mounted) return;
+    if (!AuthHelper.isValidEmail(targetEmail)) {
+      AppSnackBar.showError(context, l10n.invalidEmailFormatError);
+      return;
+    }
+
+    setState(() => _isLoading = true);
+    try {
+      await context.read<AuthProvider>().sendPasswordResetEmail(targetEmail);
+      if (!mounted) return;
+      AppSnackBar.showSuccess(context, l10n.resetPasswordSent);
+    } catch (_) {
+      if (!mounted) return;
+      AppSnackBar.showError(context, l10n.resetPasswordFailed);
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   // 구글 소셜 로그인 처리 함수

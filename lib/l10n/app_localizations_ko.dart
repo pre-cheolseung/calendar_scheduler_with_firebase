@@ -140,6 +140,25 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get forgotPassword => '비밀번호를 잊으셨나요?';
+
+  @override
+  String get resetPasswordTitle => '비밀번호 재설정';
+
+  @override
+  String get resetPasswordContent =>
+      '가입하신 이메일 주소를 입력해 주세요!\n비밀번호 재설정 링크를 보내드립니다!';
+
+  @override
+  String get sendResetLink => '링크 전송';
+
+  @override
+  String get resetPasswordSent => '비밀번호 재설정 메일을 발송했습니다!\n메일함을 확인해 주세요!';
+
+  @override
+  String get resetPasswordFailed => '재설정 메일 발송에 실패했습니다!\n이메일 주소를 확인해 주세요!';
+
+  @override
   String get today => '오늘';
 
   @override

@@ -143,6 +143,118 @@ class AppDialog {
     );
   }
 
+  // 일반 텍스트 입력 확인용 다이얼로그 (비밀번호 재설정 이메일 입력 등)
+  static Future<String?> showTextInput(
+    BuildContext context, {
+    required String title,
+    String? content,
+    String? hintText,
+    String? initialValue,
+    String? cancelText,
+    String? confirmText,
+    TextInputType keyboardType = TextInputType.text,
+  }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = AppLocalizations.of(context)!;
+    final accentColor = isDark ? darkPrimaryColor : primaryColor;
+    final mutedTextColor = isDark ? darkSubTextColor : subTextColor;
+    final resolvedCancel = cancelText ?? l10n.cancel;
+    final resolvedConfirm = confirmText ?? l10n.confirm;
+    final controller = TextEditingController(text: initialValue);
+
+    return showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Theme.of(context).cardColor,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16.0),
+        ),
+        title: Text(
+          title,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: isDark ? Colors.white.withValues(alpha: 0.92) : Colors.black87,
+            fontSize: 18.0,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (content != null) ...[
+              Text(
+                content,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: mutedTextColor,
+                  fontSize: 13.5,
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 14.0),
+            ],
+            TextField(
+              controller: controller,
+              autofocus: true,
+              keyboardType: keyboardType,
+              cursorColor: accentColor,
+              style: TextStyle(
+                color: isDark ? Colors.white.withValues(alpha: 0.92) : Colors.black87,
+              ),
+              decoration: InputDecoration(
+                filled: true,
+                fillColor: isDark ? darkFieldFillColor : const Color(0xFFF5F6F8),
+                hintText: hintText,
+                hintStyle: TextStyle(
+                  color: isDark ? Colors.white38 : Colors.grey.shade400,
+                  fontSize: 14.5,
+                ),
+                isDense: true,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 12.0,
+                  vertical: 12.0,
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10.0),
+                  borderSide: BorderSide(
+                    color: isDark ? const Color(0xFF3A3A46) : Colors.grey.shade300,
+                  ),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10.0),
+                  borderSide: BorderSide(
+                    color: accentColor,
+                    width: 1.5,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        actionsAlignment: MainAxisAlignment.spaceEvenly,
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(null),
+            child: Text(
+              resolvedCancel,
+              style: TextStyle(color: mutedTextColor),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(controller.text.trim()),
+            child: Text(
+              resolvedConfirm,
+              style: TextStyle(
+                color: accentColor,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   // 세 가지 선택지 다이얼로그 (취소 / 단일 삭제 / 전체 삭제 형식)
   static Future<T?> showThreeOptions<T>(
     BuildContext context, {

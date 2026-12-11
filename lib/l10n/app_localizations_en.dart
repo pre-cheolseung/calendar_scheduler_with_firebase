@@ -141,6 +141,27 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get forgotPassword => 'Forgot password?';
+
+  @override
+  String get resetPasswordTitle => 'Reset Password';
+
+  @override
+  String get resetPasswordContent =>
+      'Enter your registered email address!\nWe will send you a password reset link!';
+
+  @override
+  String get sendResetLink => 'Send Link';
+
+  @override
+  String get resetPasswordSent =>
+      'Password reset email sent!\nCheck your inbox!';
+
+  @override
+  String get resetPasswordFailed =>
+      'Failed to send reset email!\nPlease check your email address!';
+
+  @override
   String get today => 'Today';
 
   @override
