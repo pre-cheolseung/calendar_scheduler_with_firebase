@@ -1,15 +1,11 @@
 import 'package:flutter/material.dart';
 
 import 'package:calendar_scheduler/consts/colors.dart';
-import 'package:calendar_scheduler/models/schedule_model.dart';
 import 'package:calendar_scheduler/providers/schedule_provider.dart';
 import 'package:calendar_scheduler/services/holiday_service.dart';
 import 'package:calendar_scheduler/utils/repeat_date_helper.dart';
-import 'package:calendar_scheduler/widgets/app_dialog.dart';
-import 'package:calendar_scheduler/widgets/app_snack_bar.dart';
 import 'package:calendar_scheduler/widgets/category_filter_bar.dart';
-import 'package:calendar_scheduler/widgets/schedule_bottom_sheet.dart';
-import 'package:calendar_scheduler/widgets/schedule_card.dart';
+import 'package:calendar_scheduler/widgets/schedule_item_tile.dart';
 
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -181,129 +177,15 @@ class _WeeklyScheduleListState extends State<WeeklyScheduleList> {
                 ),
               ),
               // 해당 날짜의 일정 카드 리스트
-              ...schedules.map((schedule) => _buildScheduleItem(context, provider, schedule)),
+              ...schedules.map(
+                (schedule) => ScheduleItemTile(
+                  schedule: schedule,
+                  targetDate: schedule.date,
+                ),
+              ),
             ],
           );
         }).toList(),
-      ),
-    );
-  }
-
-  Widget _buildScheduleItem(
-    BuildContext context,
-    ScheduleProvider provider,
-    ScheduleModel schedule,
-  ) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    bool deleteAll = false;
-
-    return Dismissible(
-      key: ValueKey(schedule.id),   // 유니크한 키 값
-      direction: DismissDirection.endToStart,   // 밀기 방향 (오른쪽에서 왼쪽)
-      // 삭제 전 구글 일정 여부 및 반복 일정 여부 확인
-      confirmDismiss: (DismissDirection direction) async {
-        if (schedule.id.startsWith('google_')) {
-          AppSnackBar.showInfo(
-            context,
-            'Google Calendar events are read-only.',
-          );
-          return false;   // 카드가 삭제되지 않고 원래 자리로 복귀
-        }
-        if (!provider.hasMatchingSchedules(schedule)) {
-          deleteAll = false;
-          return true;
-        }
-
-        final result = await AppDialog.showThreeOptions<String>(
-          context,
-          title: 'Delete Schedule',
-          content: 'This looks like a recurring schedule.\n'
-              'How would you like to delete it?',
-          firstOptionText: 'This only',
-          firstOptionValue: 'Single',
-          secondOptionText: 'All recurring',
-          secondOptionValue: 'All',
-        );
-        if (result == null) return false;
-
-        deleteAll = (result == 'All');
-        return true;
-      },
-      // 밀었을 때 실행할 함수
-      onDismissed: (DismissDirection direction) {
-        if (deleteAll) {
-          provider.deleteMatchingSchedules(schedule);
-        } else {
-          provider.deleteSchedule(
-            id: schedule.id,
-            date: schedule.date,
-          );
-        }
-      },
-      // 밀었을 때 뒤편에 보이는 빨간색 삭제 배경
-      background: Padding(
-        padding: const EdgeInsets.only(
-          bottom: 8.0,
-          left: 8.0,
-          right: 8.0,
-        ),
-        child: Container(
-          decoration: BoxDecoration(
-            color: errorColor,
-            borderRadius: BorderRadius.circular(8.0),
-          ),
-          alignment: Alignment.centerRight,
-          padding: const EdgeInsets.only(right: 20.0),
-          child: const Icon(
-            Icons.delete,
-            color: Colors.white,
-          ),
-        ),
-      ),
-      // 카드를 탭하면 올라오는 수정 시트
-      child: Padding(
-        padding: const EdgeInsets.only(
-          bottom: 8.0,
-          left: 8.0,
-          right: 8.0,
-        ),
-        child: GestureDetector(
-          onTap: () {
-            if (schedule.id.startsWith('google_')) {
-              AppSnackBar.showInfo(
-                context,
-                'Google Calendar events are read-only!',
-              );
-              return;
-            }
-            showModalBottomSheet(
-              context: context,
-              backgroundColor: Colors.transparent,
-              isDismissible: true,
-              isScrollControlled: true,
-              builder: (_) => ScheduleBottomSheet(
-                selectedDate: schedule.date,
-                existingSchedule: schedule,   // 탭한 일정 전달
-              ),
-            );
-          },
-          child: ScheduleCard(
-            startTime: schedule.startTime,
-            endTime: schedule.endTime,
-            startMinute: schedule.startMinute,
-            endMinute: schedule.endMinute,
-            content: schedule.content,
-            location: schedule.location,
-            memo: schedule.memo,
-            tagColor: schedule.id.startsWith('google_')
-                ? (isDark ? darkGoogleEventColor : googleEventColor)
-                : hexToColor(schedule.colorHex, isDark: isDark),
-            isGoogleEvent: schedule.id.startsWith('google_'),
-            hasReminder: schedule.reminderMinutes != null,
-            isDone: schedule.isDone,
-            onToggleDone: () => provider.toggleScheduleDone(schedule),
-          ),
-        ),
       ),
     );
   }

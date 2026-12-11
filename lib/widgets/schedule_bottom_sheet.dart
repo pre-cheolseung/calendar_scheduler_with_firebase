@@ -10,12 +10,12 @@ import 'package:calendar_scheduler/widgets/app_snack_bar.dart';
 import 'package:calendar_scheduler/widgets/color_tag_selector.dart';
 import 'package:calendar_scheduler/widgets/custom_text_field.dart';
 import 'package:calendar_scheduler/widgets/custom_time_picker.dart';
+import 'package:calendar_scheduler/widgets/date_picker_card.dart';
 import 'package:calendar_scheduler/widgets/loading_overlay.dart';
 import 'package:calendar_scheduler/widgets/reminder_selector.dart';
 import 'package:calendar_scheduler/widgets/repeat_selector.dart';
 import 'package:calendar_scheduler/widgets/schedule_extra_fields.dart';
 
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 // 일정 BottomSheet (생성 및 수정 공용)
@@ -217,83 +217,21 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 // 일정 날짜 선택
-                                Material(
-                                  color: Colors.transparent,
-                                  child: InkWell(
-                                    borderRadius: BorderRadius.circular(12.0),
-                                    onTap: () async {
-                                      final localInitial = DateTime(
-                                        _selectedDate.year,
-                                        _selectedDate.month,
-                                        _selectedDate.day,
-                                      );
-                                      final picked = await showDatePicker(
-                                        context: context,
-                                        initialDate: localInitial,
-                                        firstDate: DateTime(2000),
-                                        lastDate: DateTime(2100),
-                                      );
-                                      if (picked != null) {
-                                        setState(() {
-                                          _selectedDate = DateTime.utc(
-                                            picked.year,
-                                            picked.month,
-                                            picked.day,
-                                          );
-                                          // 반복 종료일이 새 시작일보다 이전이면 +7일로 보정
-                                          if (_repeatEndDate.isBefore(_selectedDate)) {
-                                            _repeatEndDate = DateTime.utc(
-                                              _selectedDate.year,
-                                              _selectedDate.month,
-                                              _selectedDate.day + 7,
-                                            );
-                                          }
-                                        });
+                                DatePickerCard(
+                                  selectedDate: _selectedDate,
+                                  onDateChanged: (newDate) {
+                                    setState(() {
+                                      _selectedDate = newDate;
+                                      // 반복 종료일이 새 시작일보다 이전이면 +7일로 보정
+                                      if (_repeatEndDate.isBefore(_selectedDate)) {
+                                        _repeatEndDate = DateTime.utc(
+                                          _selectedDate.year,
+                                          _selectedDate.month,
+                                          _selectedDate.day + 7,
+                                        );
                                       }
-                                    },
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 14.0,
-                                        vertical: 12.0,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: isDark
-                                            ? const Color(0xFF252530)
-                                            : const Color(0xFFF6F4F9),
-                                        borderRadius: BorderRadius.circular(12.0),
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          Icon(
-                                            Icons.calendar_today_rounded,
-                                            size: 18.0,
-                                            color: Theme.of(context).primaryColor,
-                                          ),
-                                          const SizedBox(width: 10.0),
-                                          Text(
-                                            DateFormat('yyyy. MM. dd (E)', 'en_US')
-                                                .format(_selectedDate),
-                                            style: TextStyle(
-                                              fontSize: 14.5,
-                                              fontWeight: FontWeight.w600,
-                                              color: Theme.of(context)
-                                                  .textTheme
-                                                  .bodyLarge
-                                                  ?.color,
-                                            ),
-                                          ),
-                                          const Spacer(),
-                                          Icon(
-                                            Icons.chevron_right_rounded,
-                                            size: 20.0,
-                                            color: isDark
-                                                ? darkSubTextColor
-                                                : subTextColor,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
+                                    });
+                                  },
                                 ),
                                 const SizedBox(height: 12.0),
                                 // 시작 시간 & 종료 시간 선택
@@ -535,7 +473,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
             await provider.createRepeatedSchedules(
               baseSchedule: ScheduleModel(
                 id: 'new_model',   // 임시 ID (어떤 값을 넣어도 서버에서 자동으로 생성된 값으로 대체)
-                date: widget.selectedDate,
+                date: _selectedDate,
                 startTime: startTime,
                 endTime: endTime,
                 startMinute: startMinute,
@@ -555,7 +493,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
           await provider.createRepeatedSchedules(
             baseSchedule: ScheduleModel(
               id: 'new_model',   // 임시 ID (어떤 값을 넣어도 서버에서 자동으로 생성된 값으로 대체)
-              date: widget.selectedDate,
+              date: _selectedDate,
               startTime: startTime,
               endTime: endTime,
               startMinute: startMinute,
@@ -614,4 +552,3 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
     return null;
   }
 }
-

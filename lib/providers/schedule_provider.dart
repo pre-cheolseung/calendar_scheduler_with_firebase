@@ -4,15 +4,16 @@ import 'package:calendar_scheduler/models/repeat_type.dart';
 import 'package:calendar_scheduler/models/schedule_model.dart';
 import 'package:calendar_scheduler/repositories/google_calendar_repository.dart';
 import 'package:calendar_scheduler/repositories/schedule_repository.dart';
+import 'package:calendar_scheduler/services/google_sync_service.dart';
 import 'package:calendar_scheduler/services/home_widget_service.dart';
 import 'package:calendar_scheduler/services/notification_service.dart';
 import 'package:calendar_scheduler/utils/repeat_date_helper.dart';
+import 'package:calendar_scheduler/utils/schedule_search_helper.dart';
 
 import 'package:uuid/uuid.dart';
 
 class ScheduleProvider extends ChangeNotifier {
   final ScheduleRepository scheduleRepository;   // 일정 저장소
-  final GoogleCalendarRepository googleCalendarRepository;   // 구글 캘린더 저장소
 
   DateTime selectedDate = RepeatDateHelper.normalizeDate(DateTime.now());   // 선택한 날짜
   Map<DateTime, List<ScheduleModel>> cache = {};   // 일정 정보를 저장해 둘 변수
@@ -20,14 +21,16 @@ class ScheduleProvider extends ChangeNotifier {
   final Set<String> _deletingIds = {};   // 현재 서버에서 삭제 진행 중인 일정 ID 목록
   final Set<String> _loadedMonths = {};   // 이미 불러온 연-월 기록 (2026-12)
 
-  DateTime? _lastAutoRefreshTime;   // 자동 새로고침 쿨타임 기록
-  bool isSyncingGoogle = false;   // 중복 동기화 방지
+  late final GoogleSyncService _googleSyncHelper;   // 구글 캘린더 동기화 서비스
+  bool get isSyncingGoogle => _googleSyncHelper.isSyncing;   // 중복 동기화 방지
 
   // 생성자
   ScheduleProvider({
     required this.scheduleRepository,
-    required this.googleCalendarRepository,
-  }) : super();
+    required GoogleCalendarRepository googleCalendarRepository,
+  }) {
+    _googleSyncHelper = GoogleSyncService(repository: googleCalendarRepository);
+  }
 
   // 오늘 일정만 최우선으로 즉시 로딩
   Future<void> initTodaySchedule() async {
@@ -115,91 +118,33 @@ class ScheduleProvider extends ChangeNotifier {
       }
     }
 
-    // 한 달 치 구글 캘린더 일정도 함께 조회하여 캐시에 병합
-    try {
-      final googleEventsMap = await googleCalendarRepository.getEventsForRange(
-        start: firstDay,
-        end: lastDay,
-      );
-
-      await _syncGoogleReminders(googleEventsMap);   // 구글 일정 로컬 푸시 알림 동기화
-
-      if (googleEventsMap.isNotEmpty) {
-        googleEventsMap.forEach((date, googleList) {
-          final existing = cache[date] ?? [];
-          // 기존 앱 일정 + 새로운 구글 일정 병합 (중복 ID 제거)
-          final nonGoogle =
-              existing.where((e) => !e.id.startsWith('google_')).toList();
-          cache[date] = RepeatDateHelper.sortSchedules([
-            ...nonGoogle,
-            ...googleList,
-          ]);
-        });
-
-        _syncHomeWidget();
-        notifyListeners();   // 리슨하는 위젯들 업데이트 (HomeScreen 위젯의 build 함수 재실행)
-      }
-    } catch (_) {
-      // 구글 권한 거부 또는 네트워크 오류 시에도 앱 기본 일정은 정상 표시
+    // 특정 월의 구글 캘린더 일정을 조회하여 기존 캐시에 병합 (병합된 데이터가 있으면 true 반환)
+    final hasGoogleUpdates = await _googleSyncHelper.fetchAndMergeMonth(
+      firstDay: firstDay,
+      lastDay: lastDay,
+      cache: cache,
+    );
+    if (hasGoogleUpdates) {
+      _syncHomeWidget();
+      notifyListeners();
     }
   }
 
-  // 구글 캘린더 일정만 단독으로 새로고침
+  // 구글 캘린더 일정만 단독으로 새로고침 (자동 새로고침 10초 쿨타임 포함)
   Future<bool> refreshGoogleEventsForMonth(
     DateTime month, {
     bool isAuto = false,
   }) async {
-    if (isSyncingGoogle) return false;
-
-    // 자동 새로고침(isAuto: true)일 때는 10초 쿨타임을 두어 불필요한 중복 호출 방지
-    if (isAuto && _lastAutoRefreshTime != null) {
-      final elapsed = DateTime.now().difference(_lastAutoRefreshTime!);
-      if (elapsed.inSeconds < 10) return false;
-    }
-
-    isSyncingGoogle = true;
-    if (isAuto) _lastAutoRefreshTime = DateTime.now();
-
-    // 한 달 치 구글 캘린더 일정을 조회하여 캐시에 병합
-    try {
-      final firstDay = DateTime.utc(month.year, month.month, 1);
-      final lastDay = DateTime.utc(month.year, month.month + 1, 0);
-
-      final googleEventsMap = await googleCalendarRepository.getEventsForRange(
-        start: firstDay,
-        end: lastDay,
-      );
-
-      await _syncGoogleReminders(googleEventsMap);   // 구글 일정 로컬 푸시 알림 동기화
-
-      for (int day = 1; day <= lastDay.day; day++) {
-        final date = DateTime.utc(firstDay.year, firstDay.month, day);
-        final existing = cache[date] ?? [];
-        // 기존 앱 일정 + 새로운 구글 일정 병합 (중복 ID 제거)
-        final nonGoogle =
-            existing.where((e) => !e.id.startsWith('google_')).toList();
-        final updatedGoogle = googleEventsMap[date] ?? [];
-
-        final merged = RepeatDateHelper.sortSchedules([
-          ...nonGoogle,
-          ...updatedGoogle,
-        ]);
-
-        if (merged.isEmpty) {
-          cache.remove(date);
-        } else {
-          cache[date] = merged;
-        }
-      }
-
+    final updated = await _googleSyncHelper.refreshMonth(
+      month: month,
+      cache: cache,
+      isAuto: isAuto,
+    );
+    if (updated) {
       _syncHomeWidget();
       notifyListeners();
-      return true;
-    } catch (_) {
-      return false;
-    } finally {
-      isSyncingGoogle = false;
     }
+    return updated;
   }
 
   // 일정을 생성하는 함수
@@ -616,56 +561,20 @@ class ScheduleProvider extends ChangeNotifier {
     notifyListeners();   // 리슨하는 위젯들 업데이트 (HomeScreen 위젯의 build 함수 재실행)
   }
 
-  // 캐시에 저장된 일정 중 키워드가 포함된 일정 검색
-  List<ScheduleModel> searchSchedules(String query) {
-    final trimmed = query.trim().toLowerCase();
-    if (trimmed.isEmpty) return [];
+  // 키워드가 포함된 일정 검색 (날짜순 -> 시작 시간순 정렬)
+  List<ScheduleModel> searchSchedules(String query) =>
+    ScheduleSearchHelper.search(cache, query);
 
-    final List<ScheduleModel> results = [];
-
-    for (final schedules in cache.values) {
-      for (final item in schedules) {
-        if (item.content.toLowerCase().contains(trimmed) ||
-            (item.location?.toLowerCase().contains(trimmed) ?? false) ||
-            (item.memo?.toLowerCase().contains(trimmed) ?? false)) {
-          results.add(item);
-        }
-      }
-    }
-
-    // 날짜순에서 시작 시간순으로 정렬
-    results.sort((a, b) {
-      final dateCompare = a.date.compareTo(b.date);
-      if (dateCompare != 0) return dateCompare;
-      return a.startTime.compareTo(b.startTime);
-    });
-
-    return results;
-  }
-
-  // 반복 일정 존재 여부 확인 (캐시에 시간과 내용이 동일한 다른 일정이 2개 이상 있는지 확인)
-  bool hasMatchingSchedules(ScheduleModel target) {
-    int matchCount = 0;
-
-    for (final schedules in cache.values) {
-      for (final item in schedules) {
-        if (item.startTime == target.startTime &&
-            item.endTime == target.endTime &&
-            item.content == target.content) {
-          matchCount++;
-          if (matchCount >= 2) return true;
-        }
-      }
-    }
-
-    return false;
-  }
+  // 시간과 내용이 동일한 다른 일정이 2개 이상 있는지 확인 (반복 일정 여부 판별)
+  bool hasMatchingSchedules(ScheduleModel target) =>
+    ScheduleSearchHelper.hasMatchingSchedules(cache, target);
 
   // 로그아웃 시 일정 캐시 및 선택 날짜 초기화
   void clearCache() {
     cache.clear();
     _loadedMonths.clear();
     _deletingIds.clear();
+    _googleSyncHelper.reset();
     selectedDate = RepeatDateHelper.normalizeDate(DateTime.now());
 
     HomeWidgetService.instance.clear();   // 로그아웃 및 회원탈퇴 시 바탕화면 위젯 초기화

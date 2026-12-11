@@ -6,10 +6,8 @@ import 'package:calendar_scheduler/consts/colors.dart';
 import 'package:calendar_scheduler/models/schedule_model.dart';
 import 'package:calendar_scheduler/providers/auth_provider.dart';
 import 'package:calendar_scheduler/providers/schedule_provider.dart';
-import 'package:calendar_scheduler/screens/auth_screen.dart';
-import 'package:calendar_scheduler/services/notification_service.dart';
 import 'package:calendar_scheduler/utils/repeat_date_helper.dart';
-import 'package:calendar_scheduler/widgets/app_dialog.dart';
+import 'package:calendar_scheduler/widgets/account_dialog_helper.dart';
 import 'package:calendar_scheduler/widgets/app_lifecycle_observer.dart';
 import 'package:calendar_scheduler/widgets/app_snack_bar.dart';
 import 'package:calendar_scheduler/widgets/category_filter_bar.dart';
@@ -17,12 +15,11 @@ import 'package:calendar_scheduler/widgets/home_top_bar.dart';
 import 'package:calendar_scheduler/widgets/loading_overlay.dart';
 import 'package:calendar_scheduler/widgets/main_calendar.dart';
 import 'package:calendar_scheduler/widgets/schedule_bottom_sheet.dart';
-import 'package:calendar_scheduler/widgets/schedule_card.dart';
+import 'package:calendar_scheduler/widgets/schedule_item_tile.dart';
 import 'package:calendar_scheduler/widgets/schedule_search_sheet.dart';
 import 'package:calendar_scheduler/widgets/today_banner.dart';
 import 'package:calendar_scheduler/widgets/weekly_schedule_list.dart';
 
-import 'package:firebase_auth/firebase_auth.dart' hide AuthProvider;
 import 'package:provider/provider.dart';   // Provider 호출
 import 'package:table_calendar/table_calendar.dart';
 
@@ -150,8 +147,14 @@ class _HomeScreenState extends State<HomeScreen> {
                       );
                     },
                     // 로그아웃 실행 후 안내 스낵바 표시 및 로그인 화면(AuthScreen)으로 복귀
-                    onLogoutPressed: _onLogoutPressed,
-                    onDeleteAccountPressed: _onDeleteAccountPressed,
+                    onLogoutPressed: () => AccountDialogHelper.confirmAndLogout(context),
+                    onDeleteAccountPressed: () => AccountDialogHelper.confirmAndDeleteAccount(
+                      context,
+                      onLoadingStart: () => setState(() => _isLoading = true),
+                      onLoadingEnd: () {
+                        if (mounted) setState(() => _isLoading = false);
+                      },
+                    ),
                   ),
                   // 달력 위젯 (일정이 있는 날짜에 마커 점 표시 + 월간 5줄 및 주간 1줄 전환 지원)
                   MainCalendar(
@@ -294,115 +297,10 @@ class _HomeScreenState extends State<HomeScreen> {
       separatorBuilder: (_, _) => const SizedBox(height: 8.0),
       itemBuilder: (context, index) {
         final schedule = schedules[index];   // 현재 index에 해당되는 일정
-        bool deleteAll = false;
-        return Dismissible(
-          key: ValueKey(schedule.id),   // 유니크한 키 값
-          direction: DismissDirection.endToStart,   // 밀기 방향 (오른쪽에서 왼쪽)
-          // 삭제 전 구글 일정 여부 및 반복 일정 여부 확인
-          confirmDismiss: (DismissDirection direction) async {
-            if (schedule.id.startsWith('google_')) {
-              AppSnackBar.showInfo(
-                context,
-                'Google Calendar events are read-only!',
-              );
-              return false;   // 카드가 삭제되지 않고 원래 자리로 복귀
-            }
-            if (!provider.hasMatchingSchedules(schedule)) {
-              deleteAll = false;
-              return true;
-            }
-
-            final result = await AppDialog.showThreeOptions<String>(
-              context,
-              title: 'Delete Schedule',
-              content: 'This looks like a recurring schedule!\n'
-                  'How would you like to delete it?',
-              firstOptionText: 'This only',
-              firstOptionValue: 'Single',
-              secondOptionText: 'All recurring',
-              secondOptionValue: 'All',
-            );
-            if (result == null) return false;
-
-            deleteAll = (result == 'All');
-            return true;
-          },
-          // 밀었을 때 실행할 함수
-          onDismissed: (DismissDirection direction) {
-            if (deleteAll) {
-              provider.deleteMatchingSchedules(schedule);
-            } else {
-              provider.deleteSchedule(
-                id: schedule.id,
-                date: selectedDate,
-              );
-            }
-          },
-          // 밀었을 때 뒤편에 보이는 빨간색 삭제 배경
-          background: Padding(
-            padding: const EdgeInsets.only(
-              bottom: 8.0,
-              left: 8.0,
-              right: 8.0,
-            ),
-            child: Container(
-              decoration: BoxDecoration(
-                color: const Color(0xFFFF3B30),   // iOS 표준 시스템 레드
-                borderRadius: BorderRadius.circular(8.0),
-              ),
-              alignment: Alignment.centerRight,
-              padding: const EdgeInsets.only(right: 20.0),
-              child: const Icon(
-                Icons.delete,
-                color: Colors.white,
-              ),
-            ),
-          ),
-          // 카드를 탭하면 올라오는 수정 시트
-          child: Padding(
-            padding: const EdgeInsets.only(
-              bottom: 8.0,
-              left: 8.0,
-              right: 8.0,
-            ),
-            child: GestureDetector(
-              onTap: () {
-                if (schedule.id.startsWith('google_')) {
-                  AppSnackBar.showInfo(
-                    context,
-                    'Google Calendar events are read-only!',
-                  );
-                  return;
-                }
-                showModalBottomSheet(
-                  context: context,
-                  backgroundColor: Colors.transparent,
-                  isDismissible: true,
-                  isScrollControlled: true,
-                  builder: (_) => ScheduleBottomSheet(
-                    selectedDate: selectedDate,
-                    existingSchedule: schedule,   // 탭한 일정 전달
-                  ),
-                );
-              },
-              child: ScheduleCard(
-                startTime: schedule.startTime,
-                endTime: schedule.endTime,
-                startMinute: schedule.startMinute,
-                endMinute: schedule.endMinute,
-                content: schedule.content,
-                location: schedule.location,
-                memo: schedule.memo,
-                tagColor: schedule.id.startsWith('google_')
-                    ? (isDark ? darkGoogleEventColor : googleEventColor)
-                    : hexToColor(schedule.colorHex, isDark: isDark),
-                isGoogleEvent: schedule.id.startsWith('google_'),
-                hasReminder: schedule.reminderMinutes != null,
-                isDone: schedule.isDone,
-                onToggleDone: () => provider.toggleScheduleDone(schedule),
-              ),
-            ),
-          ),
+        // 해당 날짜의 일정 카드 리스트
+        return ScheduleItemTile(
+          schedule: schedule,
+          targetDate: selectedDate,
         );
       },
     );
@@ -416,7 +314,7 @@ class _HomeScreenState extends State<HomeScreen> {
     provider.getSchedules(date: selectedDate);
   }
 
-  // 구글 캘린더 수동 동기화 공통 함수 (상단 버튼 & 당겨서 새로고침)
+  // 구글 캘린더 수동 동기화 공통 함수 (상단 버튼 및 당겨서 새로고침)
   Future<void> _onRefreshGoogle() async {
     final isGoogleUser = context.read<AuthProvider>().isGoogleUser;
     if (!isGoogleUser) return;
@@ -429,114 +327,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
     if (success) {
       AppSnackBar.showSuccess(context, 'Google Calendar synced!');
-    }
-  }
-
-  // 로그아웃 버튼을 누를 때 실행할 함수
-  Future<void> _onLogoutPressed() async {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    // await 실행 전에 context에서 필요한 객체들을 미리 꺼냄
-    final authProvider = context.read<AuthProvider>();
-    final scheduleProvider = context.read<ScheduleProvider>();
-    final userEmail = authProvider.userEmail;
-
-    // 로그아웃 확인 다이얼로그 표시
-    final shouldLogout = await AppDialog.showDanger(
-      context,
-      title: 'Log out',
-      contentWidget: userEmail != null
-          ? Text.rich(
-              textAlign: TextAlign.center,
-              TextSpan(
-                style: TextStyle(
-                  color: isDark ? darkSubTextColor : subTextColor,
-                  fontSize: 14.5,
-                  height: 1.5,
-                ),
-                children: [
-                  const TextSpan(
-                    text: 'Are you sure you want to log out of\n',
-                  ),
-                  TextSpan(
-                    text: userEmail,
-                    style: TextStyle(
-                      color: isDark ? darkPrimaryColor : primaryColor,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const TextSpan(text: '?'),
-                ],
-              ),
-            )
-          : null,
-      content: userEmail == null ? 'Are you sure you want to log out?' : null,
-      confirmText: 'Log out',
-    );
-    // 사용자가 'Log out'을 눌렀을 때 실제 로그아웃 진행
-    if (shouldLogout != true || !mounted) return;
-
-    // 예약된 알림 전체 취소 -> 로그아웃 -> 캐시 초기화 (두 프로바이더 모두 정리)
-    await NotificationService.instance.cancelAll();   // 예약된 로컬 알림 모두 취소
-    await authProvider.logout();
-    if (!mounted) return;
-
-    scheduleProvider.clearCache();
-    AppSnackBar.showInfo(context, 'You have been logged out!');
-
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const AuthScreen()),
-      (route) => false,
-    );
-  }
-
-  // 계정 삭제 버튼을 누를 때 실행할 함수
-  Future<void> _onDeleteAccountPressed() async {
-    final authProvider = context.read<AuthProvider>();
-    final scheduleProvider = context.read<ScheduleProvider>();
-
-    // 탈퇴 최종 확인 경고 팝업
-    final confirmed = await AppDialog.showDanger(
-      context,
-      title: 'Delete Account',
-      content: 'All your schedules will be permanently deleted!\n'
-          'Are you sure you want to delete your account?',
-      confirmText: 'Delete',
-    );
-    if (confirmed != true || !mounted) return;
-
-    // 이메일 가입자라면 본인 확인용 비밀번호 입력받음
-    String? password;
-    if (!authProvider.isGoogleUser) {
-      password = await AppDialog.showPasswordInput(context);
-      if (password == null || password.isEmpty || !mounted) return;
-    }
-
-    setState(() => _isLoading = true);
-
-    try {
-      // Firestore 일정 먼저 삭제 후 계정 삭제 진행
-      await scheduleProvider.deleteAllUserData();
-      await authProvider.deleteAccount(password: password);
-
-      if (!mounted) return;
-      AppSnackBar.showInfo(context, 'Your account has been deleted!');
-
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const AuthScreen()),
-        (route) => false,
-      );
-    } on FirebaseAuthException catch (e) {
-      if (!mounted) return;
-      if (e.code == 'canceled') return;
-      final msg = e.code == 'wrong-password' || e.code == 'invalid-credential'
-          ? 'Incorrect password!'
-          : 'Failed to delete account! (${e.code})';
-      AppSnackBar.showError(context, msg);
-    } catch (e) {
-      if (!mounted) return;
-      AppSnackBar.showError(context, 'Failed to delete account!');
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
     }
   }
 }
