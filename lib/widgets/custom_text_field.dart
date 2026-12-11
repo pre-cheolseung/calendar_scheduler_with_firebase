@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:calendar_scheduler/consts/colors.dart';
+import 'package:calendar_scheduler/l10n/app_localizations.dart';
 
 class CustomTextField extends StatelessWidget {
   final String label;   // 텍스트 필드 제목
@@ -22,6 +23,7 @@ class CustomTextField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = AppLocalizations.of(context)!;
     final accentColor = isDark ? darkPrimaryColor : primaryColor;
 
     // 공통 테두리 스타일 정의
@@ -74,12 +76,12 @@ class CustomTextField extends StatelessWidget {
               horizontal: 12.0,
               vertical: isTime ? 10.0 : 12.0,
             ),
-            hintText: isTime ? '0 ~ 24' : 'Please enter the content!',
+            hintText: isTime ? '0 ~ 24' : l10n.enterContentError,
             hintStyle: TextStyle(
               color: isDark ? Colors.white38 : Colors.grey.shade400,
               fontSize: 14.0,
             ),
-            suffixText: isTime ? "o'clock" : null,
+            suffixText: isTime ? l10n.oclockSuffix : null,
             suffixStyle: TextStyle(
               color: isDark ? Colors.white60 : Colors.grey.shade600,
               fontWeight: FontWeight.w600,

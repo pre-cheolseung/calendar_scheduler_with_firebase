@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:calendar_scheduler/consts/colors.dart';
+import 'package:calendar_scheduler/l10n/app_localizations.dart';
 import 'package:calendar_scheduler/models/schedule_model.dart';
 import 'package:calendar_scheduler/providers/schedule_provider.dart';
 
@@ -27,6 +28,7 @@ class _ScheduleSearchSheetState extends State<ScheduleSearchSheet> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = AppLocalizations.of(context)!;
     final accentColor = isDark ? darkPrimaryColor : primaryColor;
     final fillColor = isDark ? darkFieldFillColor : const Color(0xFFF5F6F8);
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
@@ -94,7 +96,7 @@ class _ScheduleSearchSheetState extends State<ScheduleSearchSheet> {
                   });
                 },
                 decoration: InputDecoration(
-                  hintText: 'Search content, location, or memo...',
+                  hintText: l10n.searchHint,
                   hintStyle: TextStyle(
                     color: isDark ? Colors.white38 : Colors.grey.shade400,
                     fontSize: 15.0,
@@ -136,7 +138,7 @@ class _ScheduleSearchSheetState extends State<ScheduleSearchSheet> {
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      '${results.length} found',
+                      l10n.searchResultsFound(results.length),
                       style: TextStyle(
                         fontSize: 12.0,
                         fontWeight: FontWeight.w600,
@@ -150,7 +152,7 @@ class _ScheduleSearchSheetState extends State<ScheduleSearchSheet> {
                 child: _query.trim().isEmpty
                     ? Center(
                         child: Text(
-                          'Enter a keyword to search!',
+                          l10n.searchEnterKeyword,
                           style: TextStyle(
                             color: isDark
                                 ? Colors.white38
@@ -161,7 +163,7 @@ class _ScheduleSearchSheetState extends State<ScheduleSearchSheet> {
                     : results.isEmpty
                         ? Center(
                             child: Text(
-                              'No matching schedules found!',
+                              l10n.searchNoMatching,
                               style: TextStyle(
                                 color: isDark
                                     ? darkSubTextColor
@@ -196,7 +198,11 @@ class _ScheduleSearchSheetState extends State<ScheduleSearchSheet> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final accentColor = isDark ? darkPrimaryColor : primaryColor;
     final tagColor = hexToColor(item.colorHex);
-    final formattedDate = DateFormat('yyyy-MM-dd (E)', 'en_US').format(item.date);
+    final isKo = Localizations.localeOf(context).languageCode == 'ko';
+    final formattedDate = DateFormat(
+      'yyyy-MM-dd (E)',
+      isKo ? 'ko_KR' : 'en_US',
+    ).format(item.date);
     final startStr =
         '${item.startTime.toString().padLeft(2, '0')}:${item.startMinute.toString().padLeft(2, '0')}';
     final endStr =

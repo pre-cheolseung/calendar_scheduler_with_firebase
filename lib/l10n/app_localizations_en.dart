@@ -13,15 +13,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'Calendar Scheduler';
 
   @override
-  String get welcome => 'Welcome!';
-
-  @override
-  String get login => 'Log in';
-
-  @override
-  String get logout => 'Log out';
-
-  @override
   String get save => 'Save';
 
   @override
@@ -34,12 +25,282 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancel => 'Cancel';
 
   @override
+  String get confirm => 'Confirm';
+
+  @override
   String get delete => 'Delete';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get welcome => 'Welcome!';
+
+  @override
+  String get login => 'Log in';
+
+  @override
+  String get logout => 'Log out';
+
+  @override
+  String get signUp => 'Sign up';
+
+  @override
+  String get createAccountPrompt => 'Create a new account!';
+
+  @override
+  String get alreadyHaveAccountPrompt => 'Already have an account?';
+
+  @override
+  String get noAccountPrompt => 'Don\'t have an account?';
+
+  @override
+  String get signUpCompleteWelcome => 'Sign up complete! Welcome!';
+
+  @override
+  String get rememberEmail => 'Remember email';
+
+  @override
+  String get autoLogin => 'Auto login';
+
+  @override
+  String get orDivider => 'OR';
+
+  @override
+  String get continueWithGoogle => 'Continue with Google';
+
+  @override
+  String get emailHint => 'E-mail';
+
+  @override
+  String get passwordHint => 'Password';
+
+  @override
+  String get passwordLengthHint => 'Password (6~12 characters)';
+
+  @override
+  String get confirmPasswordHint => 'Confirm Password';
+
+  @override
+  String get enterPasswordHint => 'Enter your password!';
+
+  @override
+  String get confirmPasswordTitle => 'Confirm Password';
+
+  @override
+  String get enterEmailError => 'Please enter your e-mail!';
+
+  @override
+  String get invalidEmailFormatError => 'Please enter a valid e-mail format!';
+
+  @override
+  String get enterPasswordError => 'Please enter your password!';
+
+  @override
+  String get passwordLengthError => 'Please enter a password 6~12 characters!';
+
+  @override
+  String get confirmPasswordError => 'Please confirm your password!';
+
+  @override
+  String get passwordsDoNotMatchError => 'Passwords do not match!';
+
+  @override
+  String get incorrectPassword => 'Incorrect password!';
+
+  @override
+  String get authInvalidCredential => 'Invalid email or password!';
+
+  @override
+  String get authEmailInUse => 'This email is already registered!';
+
+  @override
+  String get authWeakPassword =>
+      'Password is too weak! (at least 6 characters)';
+
+  @override
+  String get authInvalidEmail => 'Invalid email format!';
+
+  @override
+  String get googleSignInFailed => 'Google sign-in failed!';
+
+  @override
+  String get unknownError => 'An unknown error has occurred!';
+
+  @override
+  String authFailedWithCode(String code) {
+    return 'Authentication failed! ($code)';
+  }
+
+  @override
+  String signUpFailedWithCode(String code) {
+    return 'Sign up failed! ($code)';
+  }
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String get monthView => 'Month';
+
+  @override
+  String get weekView => 'Week';
+
+  @override
+  String get syncGoogleCalendarTooltip => 'Sync Google Calendar';
+
+  @override
+  String get searchSchedulesTooltip => 'Search schedules';
+
+  @override
+  String get accountTooltip => 'Account';
+
+  @override
+  String get themeSystem => 'Theme: System';
+
+  @override
+  String get themeLight => 'Theme: Light';
+
+  @override
+  String get themeDark => 'Theme: Dark';
+
+  @override
+  String get googleCalendarSynced => 'Google Calendar synced!';
 
   @override
   String scheduleCount(int count) {
     return 'Number of schedules : $count';
   }
+
+  @override
+  String get noSchedulesForDay => 'No schedules for this day!';
+
+  @override
+  String get noSchedulesForWeek => 'No schedules for this week!';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get tagPurple => 'Purple';
+
+  @override
+  String get tagBlue => 'Blue';
+
+  @override
+  String get tagMint => 'Mint';
+
+  @override
+  String get tagCoral => 'Coral';
+
+  @override
+  String get tagAmber => 'Amber';
+
+  @override
+  String get startTimeLabel => 'Start time';
+
+  @override
+  String get endTimeLabel => 'End time';
+
+  @override
+  String get contentLabel => 'Content';
+
+  @override
+  String get enterContentError => 'Please enter the content!';
+
+  @override
+  String get endTimeAfterStartError => 'End time must be after start time!';
+
+  @override
+  String get addLocationHint => 'Add location (Optional)';
+
+  @override
+  String get addMemoHint => 'Add memo (Optional)';
+
+  @override
+  String get oclockSuffix => 'o\'clock';
+
+  @override
+  String get hourUnit => 'h';
+
+  @override
+  String get minuteUnit => 'm';
+
+  @override
+  String get savingSchedules => 'Saving schedules...';
+
+  @override
+  String get repeatLabel => 'Repeat';
+
+  @override
+  String get repeatEndDate => 'End date';
+
+  @override
+  String get repeatNone => 'None';
+
+  @override
+  String get repeatDaily => 'Daily';
+
+  @override
+  String get repeatWeekdays => 'Weekdays';
+
+  @override
+  String get repeatWeekly => 'Weekly';
+
+  @override
+  String get repeatMonthly => 'Monthly';
+
+  @override
+  String get reminderNone => 'None';
+
+  @override
+  String get reminderOnTime => 'On time';
+
+  @override
+  String get reminder10m => '10m before';
+
+  @override
+  String get reminder30m => '30m before';
+
+  @override
+  String get reminder1h => '1h before';
+
+  @override
+  String get notificationPermissionTitle => 'Notification Permission';
+
+  @override
+  String get notificationPermissionContent =>
+      'Notifications are currently disabled!\nWould you like to open Settings to enable notifications?';
+
+  @override
+  String get searchHint => 'Search content, location, or memo...';
+
+  @override
+  String searchResultsFound(int count) {
+    return '$count found';
+  }
+
+  @override
+  String get searchEnterKeyword => 'Enter a keyword to search!';
+
+  @override
+  String get searchNoMatching => 'No matching schedules found!';
+
+  @override
+  String get googleEventReadOnly => 'Google Calendar events are read-only!';
+
+  @override
+  String get deleteScheduleTitle => 'Delete Schedule';
+
+  @override
+  String get deleteRecurringContent =>
+      'This looks like a recurring schedule!\nHow would you like to delete it?';
+
+  @override
+  String get deleteThisOnly => 'This only';
+
+  @override
+  String get deleteAllRecurring => 'All recurring';
 
   @override
   String get logoutConfirmPrefix => 'Are you sure you want to log out of\n';
@@ -64,13 +325,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountDeletedInfo => 'Your account has been deleted!';
 
   @override
-  String get incorrectPassword => 'Incorrect password!';
+  String get deleteAccountFailed => 'Failed to delete account!';
 
   @override
   String deleteAccountFailedWithCode(String code) {
     return 'Failed to delete account! ($code)';
   }
-
-  @override
-  String get deleteAccountFailed => 'Failed to delete account!';
 }

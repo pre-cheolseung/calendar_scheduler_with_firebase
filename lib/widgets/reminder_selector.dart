@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:calendar_scheduler/consts/colors.dart';
+import 'package:calendar_scheduler/l10n/app_localizations.dart';
 
 class ReminderSelector extends StatelessWidget {
   final int? selectedMinutes;
@@ -12,20 +13,20 @@ class ReminderSelector extends StatelessWidget {
     required this.onChanged,
   });
 
-  static const Map<int?, String> _options = {
-    null: 'None',
-    0: 'On time',
-    10: '10m before',
-    30: '30m before',
-    60: '1h before',
-  };
-
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = AppLocalizations.of(context)!;
     final accentColor = isDark ? darkPrimaryColor : primaryColor;
     final mutedTextColor = isDark ? darkSubTextColor : subTextColor;
     final chipBgColor = isDark ? darkFieldFillColor : textFieldFillColor;
+    final options = <int?, String>{
+      null: l10n.reminderNone,
+      0: l10n.reminderOnTime,
+      10: l10n.reminder10m,
+      30: l10n.reminder30m,
+      60: l10n.reminder1h,
+    };
 
     return Row(
       children: [
@@ -39,7 +40,7 @@ class ReminderSelector extends StatelessWidget {
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
-              children: _options.entries.map((entry) {
+              children: options.entries.map((entry) {
                 final isSelected = selectedMinutes == entry.key;
                 return Padding(
                   padding: const EdgeInsets.only(right: 8.0),

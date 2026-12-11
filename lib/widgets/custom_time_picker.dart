@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import 'package:calendar_scheduler/consts/colors.dart';
+import 'package:calendar_scheduler/l10n/app_localizations.dart';
 
 class CustomTimePicker extends StatelessWidget {
   final String label;   // 라벨 ('Start time', 'End time')
@@ -85,6 +86,7 @@ class CustomTimePicker extends StatelessWidget {
   // 스크롤 휠 시간 선택 팝업 (실시간 반영 + 빈 공간 탭 시 유지)
   void _showPickerModal(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = AppLocalizations.of(context)!;
     final accentColor = isDark ? darkPrimaryColor : primaryColor;
     int tempHour = selectedHour;
     int tempMinute = _minuteOptions.contains(selectedMinute) ? selectedMinute : 0;
@@ -113,7 +115,7 @@ class CustomTimePicker extends StatelessWidget {
                         TextButton(
                           onPressed: () => Navigator.pop(context),
                           child: Text(
-                            'Cancel',
+                            l10n.cancel,
                             style: TextStyle(color: isDark ? darkSubTextColor : subTextColor),
                           ),
                         ),
@@ -131,7 +133,7 @@ class CustomTimePicker extends StatelessWidget {
                             Navigator.pop(context);
                           },
                           child: Text(
-                            'Done',
+                            l10n.done,
                             style: TextStyle(
                               color: accentColor,
                               fontWeight: FontWeight.w700,
@@ -162,7 +164,9 @@ class CustomTimePicker extends StatelessWidget {
                               25,
                               (i) => Center(
                                 child: Text(
-                                  '${i.toString().padLeft(2, '0')} h',
+                                  // 시(Hour) 휠 텍스트 (한국어는 공백 없이 '09시', 영어는 '09 h')
+                                  '${i.toString().padLeft(2, '0')}${l10n.localeName ==
+                                      'ko' ? '' : ' '}${l10n.hourUnit}',
                                   style: TextStyle(
                                     color: isDark
                                         ? Colors.white.withValues(alpha: 0.9)
@@ -192,7 +196,9 @@ class CustomTimePicker extends StatelessWidget {
                                 .map(
                                   (m) => Center(
                                     child: Text(
-                                      '${m.toString().padLeft(2, '0')} m',
+                                      // 분(Minute) 휠 텍스트 (한국어는 공백 없이 '15분', 영어는 '15 m')
+                                      '${m.toString().padLeft(2, '0')}${l10n.localeName ==
+                                          'ko' ? '' : ' '}${l10n.minuteUnit}',
                                       style: TextStyle(
                                         color: isDark
                                             ? Colors.white.withValues(alpha: 0.9)

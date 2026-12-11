@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:calendar_scheduler/consts/colors.dart';
+import 'package:calendar_scheduler/l10n/app_localizations.dart';
 
 class AppDialog {
   // 일반 확인용 다이얼로그 (보라색 확인 버튼)
@@ -9,18 +10,19 @@ class AppDialog {
     required String title,
     String? content,
     Widget? contentWidget,
-    String cancelText = 'Cancel',
-    String confirmText = 'Confirm',
+    String? cancelText,
+    String? confirmText,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = AppLocalizations.of(context)!;
 
     return _show(
       context,
       title: title,
       content: content,
       contentWidget: contentWidget,
-      cancelText: cancelText,
-      confirmText: confirmText,
+      cancelText: cancelText ?? l10n.cancel,
+      confirmText: confirmText ?? l10n.confirm,
       confirmColor: isDark ? darkPrimaryColor : primaryColor,
     );
   }
@@ -31,16 +33,18 @@ class AppDialog {
     required String title,
     String? content,
     Widget? contentWidget,
-    String cancelText = 'Cancel',
-    String confirmText = 'Confirm',
+    String? cancelText,
+    String? confirmText,
   }) {
+    final l10n = AppLocalizations.of(context)!;
+    
     return _show(
       context,
       title: title,
       content: content,
       contentWidget: contentWidget,
-      cancelText: cancelText,
-      confirmText: confirmText,
+      cancelText: cancelText ?? l10n.cancel,
+      confirmText: confirmText ?? l10n.confirm,
       confirmColor: errorColor,
     );
   }
@@ -48,14 +52,19 @@ class AppDialog {
   // 비밀번호 입력 확인용 다이얼로그 (이메일 계정 삭제 재인증용)
   static Future<String?> showPasswordInput(
     BuildContext context, {
-      String cancelText = 'Cancel',
-      String confirmText = 'Confirm',
-      String hintText = 'Enter your password!',
-      String title = 'Confirm Password',
+      String? cancelText,
+      String? confirmText,
+      String? hintText,
+      String? title,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = AppLocalizations.of(context)!;
     final accentColor = isDark ? darkPrimaryColor : primaryColor;
     final mutedTextColor = isDark ? darkSubTextColor : subTextColor;
+    final resolvedCancel = cancelText ?? l10n.cancel;
+    final resolvedConfirm = confirmText ?? l10n.confirm;
+    final resolvedHint = hintText ?? l10n.enterPasswordHint;
+    final resolvedTitle = title ?? l10n.confirmPasswordTitle;
     final controller = TextEditingController();
 
     return showDialog<String>(
@@ -66,7 +75,7 @@ class AppDialog {
           borderRadius: BorderRadius.circular(16.0),
         ),
         title: Text(
-          title,
+          resolvedTitle,
           textAlign: TextAlign.center,
           style: TextStyle(
             color: isDark ? Colors.white.withValues(alpha: 0.92) : Colors.black87,
@@ -85,7 +94,7 @@ class AppDialog {
           decoration: InputDecoration(
             filled: true,
             fillColor: isDark ? darkFieldFillColor : const Color(0xFFF5F6F8),
-            hintText: hintText,
+            hintText: resolvedHint,
             hintStyle: TextStyle(
               color: isDark ? Colors.white38 : Colors.grey.shade400,
               fontSize: 14.5,
@@ -115,14 +124,14 @@ class AppDialog {
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(null),
             child: Text(
-              cancelText,
+              resolvedCancel,
               style: TextStyle(color: mutedTextColor),
             ),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(controller.text),
             child: Text(
-              confirmText,
+              resolvedConfirm,
               style: const TextStyle(
                 color: errorColor,
                 fontWeight: FontWeight.bold,
@@ -140,7 +149,7 @@ class AppDialog {
     required String title,
     String? content,
     Widget? contentWidget,
-    String cancelText = 'Cancel',
+    String? cancelText,
     required String firstOptionText,
     required T firstOptionValue,
     required String secondOptionText,
@@ -148,8 +157,10 @@ class AppDialog {
     Color secondOptionColor = errorColor,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = AppLocalizations.of(context)!;
     final accentColor = isDark ? darkPrimaryColor : primaryColor;
     final mutedTextColor = isDark ? darkSubTextColor : subTextColor;
+    final resolvedCancel = cancelText ?? l10n.cancel;
 
     return showDialog<T>(
       context: context,
@@ -183,7 +194,7 @@ class AppDialog {
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(null),
             child: Text(
-              cancelText,
+              resolvedCancel,
               style: TextStyle(color: mutedTextColor),
             ),
           ),

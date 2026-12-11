@@ -1,14 +1,75 @@
 {
   "@@locale": "en",
   "appTitle": "Calendar Scheduler",
-  "welcome": "Welcome!",
-  "login": "Log in",
-  "logout": "Log out",
+
   "save": "Save",
   "update": "Update",
   "done": "Done",
   "cancel": "Cancel",
+  "confirm": "Confirm",
   "delete": "Delete",
+  "settings": "Settings",
+
+  "welcome": "Welcome!",
+  "login": "Log in",
+  "logout": "Log out",
+  "signUp": "Sign up",
+  "createAccountPrompt": "Create a new account!",
+  "alreadyHaveAccountPrompt": "Already have an account?",
+  "noAccountPrompt": "Don't have an account?",
+  "signUpCompleteWelcome": "Sign up complete! Welcome!",
+  "rememberEmail": "Remember email",
+  "autoLogin": "Auto login",
+  "orDivider": "OR",
+  "continueWithGoogle": "Continue with Google",
+
+  "emailHint": "E-mail",
+  "passwordHint": "Password",
+  "passwordLengthHint": "Password (6~12 characters)",
+  "confirmPasswordHint": "Confirm Password",
+  "enterPasswordHint": "Enter your password!",
+  "confirmPasswordTitle": "Confirm Password",
+
+  "enterEmailError": "Please enter your e-mail!",
+  "invalidEmailFormatError": "Please enter a valid e-mail format!",
+  "enterPasswordError": "Please enter your password!",
+  "passwordLengthError": "Please enter a password 6~12 characters!",
+  "confirmPasswordError": "Please confirm your password!",
+  "passwordsDoNotMatchError": "Passwords do not match!",
+  "incorrectPassword": "Incorrect password!",
+  "authInvalidCredential": "Invalid email or password!",
+  "authEmailInUse": "This email is already registered!",
+  "authWeakPassword": "Password is too weak! (at least 6 characters)",
+  "authInvalidEmail": "Invalid email format!",
+  "googleSignInFailed": "Google sign-in failed!",
+  "unknownError": "An unknown error has occurred!",
+  "authFailedWithCode": "Authentication failed! ({code})",
+  "@authFailedWithCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "signUpFailedWithCode": "Sign up failed! ({code})",
+  "@signUpFailedWithCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+
+  "today": "Today",
+  "monthView": "Month",
+  "weekView": "Week",
+  "syncGoogleCalendarTooltip": "Sync Google Calendar",
+  "searchSchedulesTooltip": "Search schedules",
+  "accountTooltip": "Account",
+  "themeSystem": "Theme: System",
+  "themeLight": "Theme: Light",
+  "themeDark": "Theme: Dark",
+  "googleCalendarSynced": "Google Calendar synced!",
   "scheduleCount": "Number of schedules : {count}",
   "@scheduleCount": {
     "placeholders": {
@@ -17,15 +78,70 @@
       }
     }
   },
+  "noSchedulesForDay": "No schedules for this day!",
+  "noSchedulesForWeek": "No schedules for this week!",
+
+  "filterAll": "All",
+  "tagPurple": "Purple",
+  "tagBlue": "Blue",
+  "tagMint": "Mint",
+  "tagCoral": "Coral",
+  "tagAmber": "Amber",
+
+  "startTimeLabel": "Start time",
+  "endTimeLabel": "End time",
+  "contentLabel": "Content",
+  "enterContentError": "Please enter the content!",
+  "endTimeAfterStartError": "End time must be after start time!",
+  "addLocationHint": "Add location (Optional)",
+  "addMemoHint": "Add memo (Optional)",
+  "oclockSuffix": "o'clock",
+  "hourUnit": "h",
+  "minuteUnit": "m",
+  "savingSchedules": "Saving schedules...",
+
+  "repeatLabel": "Repeat",
+  "repeatEndDate": "End date",
+  "repeatNone": "None",
+  "repeatDaily": "Daily",
+  "repeatWeekdays": "Weekdays",
+  "repeatWeekly": "Weekly",
+  "repeatMonthly": "Monthly",
+
+  "reminderNone": "None",
+  "reminderOnTime": "On time",
+  "reminder10m": "10m before",
+  "reminder30m": "30m before",
+  "reminder1h": "1h before",
+  "notificationPermissionTitle": "Notification Permission",
+  "notificationPermissionContent": "Notifications are currently disabled!\nWould you like to open Settings to enable notifications?",
+
+  "searchHint": "Search content, location, or memo...",
+  "searchResultsFound": "{count} found",
+  "@searchResultsFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchEnterKeyword": "Enter a keyword to search!",
+  "searchNoMatching": "No matching schedules found!",
+
+  "googleEventReadOnly": "Google Calendar events are read-only!",
+  "deleteScheduleTitle": "Delete Schedule",
+  "deleteRecurringContent": "This looks like a recurring schedule!\nHow would you like to delete it?",
+  "deleteThisOnly": "This only",
+  "deleteAllRecurring": "All recurring",
+
   "logoutConfirmPrefix": "Are you sure you want to log out of\n",
   "logoutConfirmSuffix": "?",
   "logoutConfirmNoEmail": "Are you sure you want to log out?",
   "loggedOutInfo": "You have been logged out!",
   "deleteAccount": "Delete Account",
   "deleteAccountConfirm": "All your schedules will be permanently deleted!\nAre you sure you want to delete your account?",
-  "delete": "Delete",
   "accountDeletedInfo": "Your account has been deleted!",
-  "incorrectPassword": "Incorrect password!",
+  "deleteAccountFailed": "Failed to delete account!",
   "deleteAccountFailedWithCode": "Failed to delete account! ({code})",
   "@deleteAccountFailedWithCode": {
     "placeholders": {
@@ -33,6 +149,5 @@
         "type": "String"
       }
     }
-  },
-  "deleteAccountFailed": "Failed to delete account!"
+  }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:calendar_scheduler/consts/colors.dart';
+import 'package:calendar_scheduler/l10n/app_localizations.dart';
 import 'package:calendar_scheduler/models/repeat_type.dart';
 import 'package:calendar_scheduler/models/schedule_model.dart';
 import 'package:calendar_scheduler/providers/schedule_provider.dart';
@@ -98,6 +99,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = AppLocalizations.of(context)!;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;   // 키보드 높이
 
     // PopScope로 로딩 중 안드로이드 뒤로가기 버튼 차단
@@ -177,7 +179,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                         ),
                                         child: Text(
-                                          'Done',
+                                          l10n.done,
                                           style: TextStyle(
                                             color: isDark ? darkPrimaryColor : primaryColor,
                                             fontWeight: FontWeight.w700,
@@ -239,7 +241,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                   children: [
                                     Expanded(
                                       child: CustomTimePicker(
-                                        label: 'Start time',
+                                        label: l10n.startTimeLabel,
                                         selectedHour: startTime,
                                         selectedMinute: startMinute,
                                         onChanged: (pickedHour) {
@@ -271,7 +273,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                     const SizedBox(width: 16.0),
                                     Expanded(
                                       child: CustomTimePicker(
-                                        label: 'End time',
+                                        label: l10n.endTimeLabel,
                                         selectedHour: endTime,
                                         selectedMinute: endMinute,
                                         onChanged: (pickedHour) {
@@ -309,7 +311,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                 const SizedBox(height: 12.0),
                                 // 일정 내용 입력창
                                 CustomTextField(
-                                  label: 'Content',
+                                  label: l10n.contentLabel,
                                   isTime: false,
                                   // 기존 내용을 미리 입력
                                   initialValue: widget.existingSchedule?.content,
@@ -353,11 +355,10 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                     } else {
                                       final goSettings = await AppDialog.showConfirm(
                                         context,
-                                        title: 'Notification Permission',
-                                        content: 'Notifications are currently disabled!\n'
-                                            'Would you like to open Settings to enable notifications?',
-                                        cancelText: 'Cancel',
-                                        confirmText: 'Settings',
+                                        title: l10n.notificationPermissionTitle,
+                                        content: l10n.notificationPermissionContent,
+                                        cancelText: l10n.cancel,
+                                        confirmText: l10n.settings,
                                       );
 
                                       if (goSettings == true) {
@@ -392,7 +393,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                     ),
                                     // 버튼 텍스트 분기 ('Update' vs 'Save')
                                     child: Text(
-                                      widget.existingSchedule != null ? 'Update' : 'Save',
+                                      widget.existingSchedule != null ? l10n.update : l10n.save,
                                       style: const TextStyle(
                                         fontSize: 16.0,
                                         fontWeight: FontWeight.bold,
@@ -410,7 +411,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                 ),
               ),
             // 로딩 중일 때 전체 화면 터치 차단 및 중앙 프로그레스 바 표시
-            if (_isLoading) const LoadingOverlay(message: 'Saving schedules...'),
+            if (_isLoading) LoadingOverlay(message: l10n.savingSchedules),
           ],
         ),
       ),
@@ -428,7 +429,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
       // debugPrint('content: $content');   // 내용 출력
 
       if (endTime * 60 + endMinute <= startTime * 60 + startMinute) {
-        AppSnackBar.showError(context, 'End time must be after start time!');
+        AppSnackBar.showError(context, AppLocalizations.of(context)!.endTimeAfterStartError);
         return;
       }
 
@@ -546,7 +547,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
   // 내용 검증 함수
   String? contentValidator(String? val) {
     if (val == null || val.isEmpty) {
-      return 'Please enter the content!';
+      return AppLocalizations.of(context)!.enterContentError;
     }
 
     return null;

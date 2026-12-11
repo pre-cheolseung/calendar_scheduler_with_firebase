@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:calendar_scheduler/consts/colors.dart';
+import 'package:calendar_scheduler/l10n/app_localizations.dart';
 
 // 장소 및 메모
 class ScheduleExtraFields extends StatelessWidget {
@@ -16,6 +17,7 @@ class ScheduleExtraFields extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = AppLocalizations.of(context)!;
     final accentColor = isDark ? darkPrimaryColor : primaryColor;
     final fillColor = isDark ? darkFieldFillColor : textFieldFillColor;
     final iconColor = isDark ? darkSubTextColor : subTextColor;
@@ -34,7 +36,7 @@ class ScheduleExtraFields extends StatelessWidget {
             fontSize: 14.5,
           ),
           decoration: InputDecoration(
-            hintText: 'Add location (Optional)',
+            hintText: l10n.addLocationHint,
             hintStyle: TextStyle(
               color: hintColor,
               fontSize: 14.0,
@@ -69,7 +71,7 @@ class ScheduleExtraFields extends StatelessWidget {
             fontSize: 14.5,
           ),
           decoration: InputDecoration(
-            hintText: 'Add memo (Optional)',
+            hintText: l10n.addMemoHint,
             hintStyle: TextStyle(
               color: hintColor,
               fontSize: 14.0,

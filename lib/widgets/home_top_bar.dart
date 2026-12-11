@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:calendar_scheduler/consts/colors.dart';
+import 'package:calendar_scheduler/l10n/app_localizations.dart';
 import 'package:calendar_scheduler/providers/theme_provider.dart';
 
 import 'package:provider/provider.dart';
@@ -32,6 +33,7 @@ class HomeTopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = AppLocalizations.of(context)!;
     final accentColor = isDark ? darkPrimaryColor : primaryColor;
     final mutedTextColor = isDark ? darkSubTextColor : subTextColor;
     final isWeekMode = calendarFormat == CalendarFormat.week;
@@ -67,7 +69,7 @@ class HomeTopBar extends StatelessWidget {
                     ),
                     SizedBox(width: 4.0),
                     Text(
-                      'Today',
+                      l10n.today,
                       style: TextStyle(
                         color: accentColor,
                         fontSize: 13.0,
@@ -105,7 +107,7 @@ class HomeTopBar extends StatelessWidget {
                   ),
                   const SizedBox(width: 4.0),
                   Text(
-                    isWeekMode ? 'Month' : 'Week',
+                    isWeekMode ? l10n.monthView : l10n.weekView,
                     style: TextStyle(
                       color: isDark ? Colors.white70 : subTextColor,   // 라이트 -> 짙은 회색, 다크 -> 밝은 흰색
                       fontSize: 13.0,
@@ -122,7 +124,7 @@ class HomeTopBar extends StatelessWidget {
             IconButton(
               onPressed: onRefreshPressed,
               visualDensity: VisualDensity.compact,
-              tooltip: 'Sync Google Calendar',
+              tooltip: l10n.syncGoogleCalendarTooltip,
               icon: Icon(
                 Icons.sync_rounded,
                 color: accentColor,
@@ -137,7 +139,7 @@ class HomeTopBar extends StatelessWidget {
               Icons.search,
               color: mutedTextColor,
             ),
-            tooltip: 'Search schedules',
+            tooltip: l10n.searchSchedulesTooltip,
           ),
           // 계정 메뉴 버튼 (테마 전환 + 로그아웃 + 계정 삭제)
           PopupMenuButton<String>(
@@ -152,7 +154,7 @@ class HomeTopBar extends StatelessWidget {
               borderRadius: BorderRadius.circular(12.0),
               side: BorderSide(color: isDark ? const Color(0xFF3A3A46) : Colors.grey.shade200,),
             ),
-            tooltip: 'Account',
+            tooltip: l10n.accountTooltip,
             onSelected: (value) {
               if (value == 'theme') {
                 final themeProvider = context.read<ThemeProvider>();
@@ -171,9 +173,9 @@ class HomeTopBar extends StatelessWidget {
             itemBuilder: (context) {
               final currentMode = context.read<ThemeProvider>().themeMode;
               final (themeIcon, themeLabel) = switch (currentMode) {
-                ThemeMode.system => (Icons.brightness_auto_rounded, 'Theme: System'),
-                ThemeMode.light => (Icons.light_mode_rounded, 'Theme: Light'),
-                ThemeMode.dark => (Icons.dark_mode_rounded, 'Theme: Dark'),
+                ThemeMode.system => (Icons.brightness_auto_rounded, l10n.themeSystem),
+                ThemeMode.light => (Icons.light_mode_rounded, l10n.themeLight),
+                ThemeMode.dark => (Icons.dark_mode_rounded, l10n.themeDark),
               };
 
               return [
@@ -204,12 +206,12 @@ class HomeTopBar extends StatelessWidget {
                         size: 18.0,
                       ),
                       SizedBox(width: 8.0),
-                      Text('Log out'),
+                      Text(l10n.logout),
                     ],
                   ),
                 ),
                 const PopupMenuDivider(height: 1),
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: 'delete',
                   height: 44.0,
                   child: Row(
@@ -221,7 +223,7 @@ class HomeTopBar extends StatelessWidget {
                       ),
                       SizedBox(width: 8.0),
                       Text(
-                        'Delete account',
+                        l10n.deleteAccount,
                         style: TextStyle(
                           color: errorColor,
                           fontWeight: FontWeight.w600,

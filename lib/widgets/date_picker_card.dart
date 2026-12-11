@@ -18,6 +18,8 @@ class DatePickerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isKo = Localizations.localeOf(context).languageCode == 'ko';
+    final localeStr = isKo ? 'ko_KR' : 'en_US';
 
     return Material(
       color: Colors.transparent,
@@ -61,7 +63,8 @@ class DatePickerCard extends StatelessWidget {
               ),
               const SizedBox(width: 10.0),
               Text(
-                DateFormat('yyyy. MM. dd (E)', 'en_US').format(selectedDate),
+                // 한국어일 때는 '2026. 12. 11 (금)', 영어일 때는 '2026. 12. 11 (Fri)'로 표시
+                DateFormat('yyyy. MM. dd (E)', localeStr).format(selectedDate),
                 style: TextStyle(
                   fontSize: 14.5,
                   fontWeight: FontWeight.w600,

@@ -3,6 +3,7 @@ import 'dart:async';   // Timer 사용
 import 'package:flutter/material.dart';
 
 import 'package:calendar_scheduler/consts/colors.dart';
+import 'package:calendar_scheduler/l10n/app_localizations.dart';
 import 'package:calendar_scheduler/models/schedule_model.dart';
 import 'package:calendar_scheduler/providers/auth_provider.dart';
 import 'package:calendar_scheduler/providers/schedule_provider.dart';
@@ -278,7 +279,7 @@ class _HomeScreenState extends State<HomeScreen> {
           SizedBox(height: 120.0),
           Center(
             child: Text(
-              'No schedules for this day!',
+              AppLocalizations.of(context)!.noSchedulesForDay,
               style: TextStyle(
                 color: isDark ? darkSubTextColor : subTextColor,
                 fontSize: 15.0,
@@ -326,7 +327,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!mounted) return;
 
     if (success) {
-      AppSnackBar.showSuccess(context, 'Google Calendar synced!');
+      AppSnackBar.showSuccess(context, AppLocalizations.of(context)!.googleCalendarSynced);
     }
   }
 }

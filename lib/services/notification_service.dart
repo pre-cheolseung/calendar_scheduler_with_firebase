@@ -1,7 +1,10 @@
+import 'dart:ui';
+
 import 'package:calendar_scheduler/models/schedule_model.dart';
 
 import 'package:app_settings/app_settings.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -77,6 +80,16 @@ class NotificationService {
   // 일정 ID 문자열을 고유한 정수 알림 ID로 변환
   int _toNotificationId(String scheduleId) => scheduleId.hashCode & 0x7FFFFFFF;
 
+  // 저장된 앱 언어 설정(없으면 기기 시스템 언어)이 한국어인지 확인
+  Future<bool> _isKorean() async {
+    final prefs = await SharedPreferences.getInstance();
+    final savedCode = prefs.getString('app_locale_code');
+    if (savedCode != null) {
+      return savedCode == 'ko';
+    }
+    return PlatformDispatcher.instance.locale.languageCode == 'ko';
+  }
+
   // 일정 시작 전 로컬 푸시 알림 예약 (이미 지난 시간이면 자동 취소)
   Future<void> scheduleReminder(ScheduleModel schedule) async {
     await cancelReminder(schedule.id);
@@ -91,20 +104,26 @@ class NotificationService {
       schedule.date.month,
       schedule.date.day,
       schedule.startTime,
-      0,
+      schedule.startMinute,
     );
     final notifyTime = startDateTime.subtract(Duration(minutes: minutes));
 
     if (notifyTime.isBefore(DateTime.now())) return;
     /**********************************************************************/
     
+    final isKo = await _isKorean();
+
     final startStr =
         '${schedule.startTime.toString().padLeft(2, '0')}:${schedule.startMinute.toString().padLeft(2, '0')}';
     final endStr =
         '${schedule.endTime.toString().padLeft(2, '0')}:${schedule.endMinute.toString().padLeft(2, '0')}';
-    final timeInfo = minutes == 0
-        ? 'Starting now ($startStr - $endStr)'
-        : 'Starts in $minutes min ($startStr - $endStr)';
+    final timeInfo = isKo
+        ? (minutes == 0
+            ? '지금 시작 ($startStr - $endStr)'
+            : '$minutes분 후 시작 ($startStr - $endStr)')
+        : (minutes == 0
+            ? 'Starting now ($startStr - $endStr)'
+            : 'Starts in $minutes min ($startStr - $endStr)');
     // 구글 일정일 때 · Google Calendar가 표시
     final parts = <String>[
       timeInfo,

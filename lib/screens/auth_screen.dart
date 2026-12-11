@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:calendar_scheduler/consts/colors.dart';
+import 'package:calendar_scheduler/l10n/app_localizations.dart';
 import 'package:calendar_scheduler/providers/auth_provider.dart';
 import 'package:calendar_scheduler/providers/locale_provider.dart';
 import 'package:calendar_scheduler/providers/schedule_provider.dart';
@@ -56,6 +57,7 @@ class _AuthScreenState extends State<AuthScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = AppLocalizations.of(context)!;
     final scheduleProvider = context.read<ScheduleProvider>();
 
     return Stack(
@@ -157,7 +159,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           ),
                           const SizedBox(height: 12.0),
                           Text(
-                            'Welcome!',
+                            l10n.welcome,
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               color: isDark ? darkSubTextColor : subTextColor,
@@ -187,16 +189,16 @@ class _AuthScreenState extends State<AuthScreen> {
                             validator: (String? value) {
                               // 이메일이 입력되지 않았다면 에러 메시지를 반환
                               if (value == null || value.trim().isEmpty) {
-                                return 'Please enter your e-mail!';
+                                return l10n.enterEmailError;
                               }
                               // 정규표현식을 이용해 앞뒤 공백을 제거(trim)한 상태로 이메일 형식 확인
                               if (!RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')
                                   .hasMatch(value.trim())) {
-                                return 'Please enter a valid e-mail format!';
+                                return l10n.invalidEmailFormatError;
                               }
                               return null;   // 입력 값에 문제가 없다면 null 반환
                             },
-                            hintText: 'E-mail',
+                            hintText: l10n.emailHint,
                             keyboardType: TextInputType.emailAddress,   // 이메일 전용 키보드
                             textInputAction: TextInputAction.next,   // 키보드 우측 하단 '다음' 표시
                           ),
@@ -216,12 +218,12 @@ class _AuthScreenState extends State<AuthScreen> {
                             validator: (String? value) {
                               // 비밀번호이 입력되지 않았다면 에러 메시지를 반환
                               if (value == null || value.trim().isEmpty) {
-                                return 'Please enter your password!';
+                                return l10n.enterPasswordError;
                               }
                               return null;   // 입력 값에 문제가 없다면 null 반환
                             },
                             obscureText: true,   // 텍스트 필드에 입력된 값이 true일 경우 보이지 않도록 설정
-                            hintText: 'Password',
+                            hintText: l10n.passwordHint,
                             textInputAction: TextInputAction.done,   // 키보드 우측 하단 '완료' 표시
                             onFieldSubmitted: (_) => _onLoginPressed(scheduleProvider),   // 즉시 로그인 실행
                           ),
@@ -232,14 +234,14 @@ class _AuthScreenState extends State<AuthScreen> {
                             children: [
                               // 이메일 저장
                               _CheckOption(
-                                label: 'Remember email',
+                                label: l10n.rememberEmail,
                                 value: _rememberEmail,
                                 onChanged: (val) => setState(() => _rememberEmail = val),
                               ),
                               const SizedBox(width: 16.0),
                               // 자동 로그인
                               _CheckOption(
-                                label: 'Auto login',
+                                label: l10n.autoLogin,
                                 value: _autoLogin,
                                 onChanged: (val) => setState(() => _autoLogin = val),
                               ),
@@ -258,8 +260,8 @@ class _AuthScreenState extends State<AuthScreen> {
                                 borderRadius: BorderRadius.circular(12.0),
                               ),
                             ),
-                            child: const Text(
-                              'Log in',
+                            child: Text(
+                              l10n.login,
                               style: TextStyle(
                                 fontSize: 16.0,
                                 fontWeight: FontWeight.w700,
@@ -280,7 +282,7 @@ class _AuthScreenState extends State<AuthScreen> {
                               Padding(
                                 padding: EdgeInsets.symmetric(horizontal: 12.0),
                                 child: Text(
-                                  'OR',
+                                  l10n.orDivider,
                                   style: TextStyle(
                                     color: isDark ? darkSubTextColor : subTextColor,
                                     fontSize: 12.0,
@@ -347,8 +349,8 @@ class _AuthScreenState extends State<AuthScreen> {
                                   height: 20.0,
                                 ),
                                 const SizedBox(width: 10.0),
-                                const Text(
-                                  'Continue with Google',
+                                Text(
+                                  l10n.continueWithGoogle,
                                   style: TextStyle(
                                     fontWeight: FontWeight.w600,
                                     fontSize: 15.0,
@@ -363,7 +365,7 @@ class _AuthScreenState extends State<AuthScreen> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Text(
-                                "Don't have an account?",
+                                l10n.noAccountPrompt,
                                 style: TextStyle(
                                   color: isDark ? darkSubTextColor : subTextColor,
                                   fontSize: 14.0,
@@ -383,7 +385,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 ),
                                 child: Text(
-                                  'Sign up',
+                                  l10n.signUp,
                                   style: TextStyle(
                                     fontSize: 14.0,
                                     fontWeight: FontWeight.w700,
@@ -413,6 +415,8 @@ class _AuthScreenState extends State<AuthScreen> {
 
   // 이메일 로그인 처리 함수
   Future<void> _onLoginPressed(ScheduleProvider provider) async {
+    final l10n = AppLocalizations.of(context)!;
+    
     if (_isLoading) return;   // 연타 방지
     if (!formKey.currentState!.validate()) return;   // Form을 검증하는 함수 실행
     formKey.currentState!.save();   // Form을 저장하는 함수 실행
@@ -429,9 +433,9 @@ class _AuthScreenState extends State<AuthScreen> {
       );
     // 에러가 있을 경우 message 변수에 저장 (메시지가 없다면 기본값 입력)
     } on FirebaseAuthException catch (e) {
-      message = _mapFirebaseError(e.code);
+      message = _mapFirebaseError(l10n, e.code);
     } catch (e) {
-      message = 'An unknown error has occurred!';
+      message = l10n.unknownError;
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -483,7 +487,7 @@ class _AuthScreenState extends State<AuthScreen> {
     } catch (e) {
       // debugPrint('Google Sign-In Error: $e');   // 실제 에러 내용 출력
       if (!mounted) return;
-      AppSnackBar.showError(context, 'Google sign-in failed!');
+      AppSnackBar.showError(context, AppLocalizations.of(context)!.googleSignInFailed);
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -491,21 +495,21 @@ class _AuthScreenState extends State<AuthScreen> {
     }
   }
 
-  String _mapFirebaseError(String code) {
+  String _mapFirebaseError(AppLocalizations l10n, String code) {
     switch (code) {
       case 'user-not-found':
       case 'invalid-credential':
-        return 'Invalid email or password!';
+        return l10n.authInvalidCredential;
       case 'wrong-password':
-        return 'Incorrect password!';
+        return l10n.incorrectPassword;
       case 'email-already-in-use':
-        return 'This email is already registered!';
+        return l10n.authEmailInUse;
       case 'weak-password':
-        return 'Password is too weak (at least 6 characters)!';
+        return l10n.authWeakPassword;
       case 'invalid-email':
-        return 'Invalid email format!';
+        return l10n.authInvalidEmail;
       default:
-        return 'Authentication failed! ($code)';
+        return l10n.authFailedWithCode(code);
     }
   }
 }

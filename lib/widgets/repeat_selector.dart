@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:calendar_scheduler/consts/colors.dart';
+import 'package:calendar_scheduler/l10n/app_localizations.dart';
 import 'package:calendar_scheduler/models/repeat_type.dart';
 
 import 'package:intl/intl.dart';
@@ -25,6 +26,7 @@ class RepeatSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = AppLocalizations.of(context)!;
     final accentColor = isDark ? darkPrimaryColor : primaryColor;
     final fillColor = isDark ? darkFieldFillColor : const Color(0xFFF5F6F8);
     final borderColor = isDark ? const Color(0xFF3A3A46) : Colors.grey.shade200;
@@ -33,7 +35,7 @@ class RepeatSelector extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Repeat',
+          l10n.repeatLabel,
           style: TextStyle(
             color: accentColor,
             fontSize: 13.0,
@@ -50,7 +52,7 @@ class RepeatSelector extends StatelessWidget {
               return Padding(
                 padding: const EdgeInsets.only(right: 8.0),
                 child: ChoiceChip(
-                  label: Text(type.label),
+                  label: Text(_getRepeatLabel(l10n, type)),
                   selected: isSelected,
                   selectedColor: accentColor,
                   backgroundColor: fillColor,
@@ -93,7 +95,7 @@ class RepeatSelector extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'End date',
+                    l10n.repeatEndDate,
                     style: TextStyle(
                       fontSize: 14.0,
                       fontWeight: FontWeight.w600,
@@ -148,5 +150,21 @@ class RepeatSelector extends StatelessWidget {
     if (picked != null) {
       onEndDateChanged(DateTime.utc(picked.year, picked.month, picked.day));
     }
+  }
+
+  // 번역 라벨 변환 헬퍼
+  String _getRepeatLabel(AppLocalizations l10n, RepeatType type) {
+    switch (type) {
+    case RepeatType.none:
+      return l10n.repeatNone;
+    case RepeatType.daily:
+      return l10n.repeatDaily;
+    case RepeatType.weekdays:
+      return l10n.repeatWeekdays;
+    case RepeatType.weekly:
+      return l10n.repeatWeekly;
+    case RepeatType.monthly:
+      return l10n.repeatMonthly;
+  }
   }
 }

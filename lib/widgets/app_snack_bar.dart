@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:calendar_scheduler/l10n/app_localizations.dart';
+
 class AppSnackBar {
   // 일반 안내용 스낵바 (완료, 안내 등)
   static void showInfo(BuildContext context, String message) {
@@ -93,7 +95,7 @@ class AppSnackBar {
         ),
         action: showConfirmButton
             ? SnackBarAction(
-                label: 'Confirm',
+                label: AppLocalizations.of(context)!.confirm,
                 textColor: const Color(0xFFB5A4FA),   // 소프트 라벤더 버튼 텍스트
                 onPressed: () {
                   ScaffoldMessenger.of(context).hideCurrentSnackBar();

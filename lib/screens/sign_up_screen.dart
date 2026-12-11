@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:calendar_scheduler/consts/colors.dart';
+import 'package:calendar_scheduler/l10n/app_localizations.dart';
 import 'package:calendar_scheduler/providers/auth_provider.dart';
 import 'package:calendar_scheduler/providers/schedule_provider.dart';
 import 'package:calendar_scheduler/screens/home_screen.dart';
@@ -51,6 +52,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = AppLocalizations.of(context)!;
     final provider = context.read<ScheduleProvider>();
 
     return Scaffold(
@@ -98,7 +100,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       ),
                       const SizedBox(height: 12.0),
                       Text(
-                        'Create a new account!',
+                        l10n.createAccountPrompt,
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: isDark ? darkSubTextColor : subTextColor,
@@ -120,15 +122,15 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         validator: (String? value) {
                           // 이메일이 입력되지 않았다면 에러 메시지를 반환
                           if (value == null || value.trim().isEmpty) {
-                            return 'Please enter your e-mail!';
+                            return l10n.enterEmailError;
                           }
                           // 정규표현식을 이용해 앞뒤 공백을 제거(trim)한 상태로 이메일 형식 확인
                           if (!_isValidEmail(value)) {
-                            return 'Please enter a valid e-mail format!';
+                            return l10n.invalidEmailFormatError;
                           }
                           return null;   // 입력 값에 문제가 없다면 null 반환
                         },
-                        hintText: 'E-mail',
+                        hintText: l10n.emailHint,
                         keyboardType: TextInputType.emailAddress,   // 이메일 전용 키보드
                         textInputAction: TextInputAction.next,   // 키보드 우측 하단 '다음' 표시
                       ),
@@ -151,16 +153,16 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         validator: (String? value) {
                           // 비밀번호이 입력되지 않았다면 에러 메시지를 반환
                           if (value == null || value.trim().isEmpty) {
-                            return 'Please enter your password!';
+                            return l10n.enterPasswordError;
                           }
                           // 회원가입(Sign up)일 때만 입력된 비밀번호가 6~12자리 사이인지 확인
                           if (!_isValidPassword(value)) {
-                            return 'Please enter a password 6~12 characters!';
+                            return l10n.passwordLengthError;
                           }
                           return null;   // 입력 값에 문제가 없다면 null 반환
                         },
                         obscureText: true,   // 텍스트 필드에 입력된 값이 true일 경우 보이지 않도록 설정
-                        hintText: 'Password (6~12 characters)',
+                        hintText: l10n.passwordLengthHint,
                         textInputAction: TextInputAction.next,   // 키보드 우측 하단 '다음' 표시
                       ),
                       const SizedBox(height: 10.0),
@@ -175,16 +177,16 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         validator: (String? value) {
                           // 비밀번호이 입력되지 않았다면 에러 메시지를 반환
                           if (value == null || value.trim().isEmpty) {
-                            return 'Please confirm your password!';
+                            return l10n.confirmPasswordError;
                           }
                           // 비밀번호가 위에서 입력한 비밀번호와 다르다면 에러 메시지를 반환
                           if (!_isValidConfirm(value)) {
-                            return 'Passwords do not match!';
+                            return l10n.passwordsDoNotMatchError;
                           }
                           return null;
                         },
                         obscureText: true,   // 텍스트 필드에 입력된 값이 true일 경우 보이지 않도록 설정
-                        hintText: 'Confirm Password',
+                        hintText: l10n.confirmPasswordHint,
                         textInputAction: TextInputAction.done,   // 키보드 우측 하단 '완료' 표시
                         onFieldSubmitted: (_) => _onSignUpPressed(provider),   // 즉시 가입 실행
                       ),
@@ -201,8 +203,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             borderRadius: BorderRadius.circular(12.0),
                           ),
                         ),
-                        child: const Text(
-                          'Sign up',
+                        child: Text(
+                          l10n.signUp,
                           style: TextStyle(
                             fontSize: 16.0,
                             fontWeight: FontWeight.w700,
@@ -215,7 +217,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            'Already have an account?',
+                            l10n.alreadyHaveAccountPrompt,
                             style: TextStyle(
                               color: isDark ? darkSubTextColor : subTextColor,
                               fontSize: 14.0,
@@ -231,7 +233,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             ),
                             child: Text(
-                              'Log in',
+                              l10n.login,
                               style: TextStyle(
                                 fontSize: 14.0,
                                 fontWeight: FontWeight.w700,
@@ -254,6 +256,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
   }
 
   Future<void> _onSignUpPressed(ScheduleProvider provider) async {
+    final l10n = AppLocalizations.of(context)!;
+
     if (_isLoading) return; // 연타 방지
     if (!formKey.currentState!.validate()) return;   // Form을 검증하는 함수 실행
     formKey.currentState!.save();   // Form을 저장하는 함수 실행
@@ -268,9 +272,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
       );
     // 에러가 있을 경우 message 변수에 저장 (메시지가 없다면 기본값 입력)
     } on FirebaseAuthException catch (e) {
-      message = _mapFirebaseError(e.code);
+      message = _mapFirebaseError(l10n, e.code);
     } catch (e) {
-      message = 'An unknown error has occurred!';
+      message = l10n.unknownError;
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -284,7 +288,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
     }
 
     // 에러가 없을 때(진짜 회원가입 성공)만 일정 로드 후 홈 화면으로 이동
-    AppSnackBar.showSuccess(context, 'Sign up complete! Welcome!');
+    AppSnackBar.showSuccess(context, l10n.signUpCompleteWelcome);
     await provider.initTodaySchedule();
     if (!mounted) return;
 
@@ -297,16 +301,16 @@ class _SignUpScreenState extends State<SignUpScreen> {
     );
   }
 
-  String _mapFirebaseError(String code) {
+  String _mapFirebaseError(AppLocalizations l10n, String code) {
     switch (code) {
       case 'email-already-in-use':
-        return 'This email is already registered.';
+        return l10n.authEmailInUse;
       case 'weak-password':
-        return 'Password is too weak (at least 6 characters).';
+        return l10n.authWeakPassword;
       case 'invalid-email':
-        return 'Invalid email format.';
+        return l10n.authInvalidEmail;
       default:
-        return 'Sign up failed. ($code)';
+        return l10n.signUpFailedWithCode(code);
     }
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:calendar_scheduler/consts/colors.dart';
+import 'package:calendar_scheduler/l10n/app_localizations.dart';
 import 'package:calendar_scheduler/providers/schedule_provider.dart';
 import 'package:calendar_scheduler/services/holiday_service.dart';
 import 'package:calendar_scheduler/utils/repeat_date_helper.dart';
@@ -56,11 +57,13 @@ class _WeeklyScheduleListState extends State<WeeklyScheduleList> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = AppLocalizations.of(context)!;
+    final provider = context.watch<ScheduleProvider>();   // Provider 변경이 있을 때마다 build 함수 재실행
     final accentColor = isDark ? darkPrimaryColor : primaryColor;
     final mutedTextColor = isDark ? darkSubTextColor : subTextColor;
     final holidayColor = isDark ? const Color(0xFFFF6B6B) : Colors.redAccent;
     final saturdayColor = isDark ? const Color(0xFF64B5F6) : Colors.blueAccent;
-    final provider = context.watch<ScheduleProvider>();   // Provider 변경이 있을 때마다 build 함수 재실행
+    final localeStr = l10n.localeName == 'ko' ? 'ko_KR' : 'en_US';
     final weekDays = RepeatDateHelper.getWeekDays(widget.selectedDate);
 
     // 이번 주 7일 중 선택된 필터에 맞는 일정이 있는 날짜만 수집 (일정이 아예 없으면 안내 문구 표시)
@@ -77,7 +80,7 @@ class _WeeklyScheduleListState extends State<WeeklyScheduleList> {
     if (daysWithSchedules.isEmpty) {
       return Center(
         child: Text(
-          'No schedules for this week!',
+          l10n.noSchedulesForWeek,
           style: TextStyle(
             color: isDark ? darkSubTextColor : Colors.grey.shade500,
             fontSize: 15.0,
@@ -136,7 +139,7 @@ class _WeeklyScheduleListState extends State<WeeklyScheduleList> {
                     ),
                     const SizedBox(width: 6.0),
                     Text(
-                      DateFormat('MM. dd (E)', 'en_US').format(day),
+                      DateFormat('MM. dd (E)', localeStr).format(day),
                       style: TextStyle(
                         color: headerDateColor,
                         fontSize: 13.0,

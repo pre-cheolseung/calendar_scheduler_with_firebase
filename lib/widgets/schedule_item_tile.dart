@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:calendar_scheduler/consts/colors.dart';
+import 'package:calendar_scheduler/l10n/app_localizations.dart';
 import 'package:calendar_scheduler/models/schedule_model.dart';
 import 'package:calendar_scheduler/providers/schedule_provider.dart';
 import 'package:calendar_scheduler/widgets/app_dialog.dart';
@@ -25,6 +26,7 @@ class ScheduleItemTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = AppLocalizations.of(context)!;
     final provider = context.read<ScheduleProvider>();
     final isGoogleEvent = schedule.id.startsWith('google_');
     bool deleteAll = false;
@@ -35,10 +37,7 @@ class ScheduleItemTile extends StatelessWidget {
       // 삭제 전 구글 일정 여부 및 반복 일정 여부 확인
       confirmDismiss: (DismissDirection direction) async {
         if (isGoogleEvent) {
-          AppSnackBar.showInfo(
-            context,
-            'Google Calendar events are read-only!',
-          );
+          AppSnackBar.showInfo(context, l10n.googleEventReadOnly);
           return false;   // 카드가 삭제되지 않고 원래 자리로 복귀
         }
         if (!provider.hasMatchingSchedules(schedule)) {
@@ -48,12 +47,11 @@ class ScheduleItemTile extends StatelessWidget {
 
         final result = await AppDialog.showThreeOptions<String>(
           context,
-          title: 'Delete Schedule',
-          content: 'This looks like a recurring schedule!\n'
-              'How would you like to delete it?',
-          firstOptionText: 'This only',
+          title: l10n.deleteScheduleTitle,
+          content: l10n.deleteRecurringContent,
+          firstOptionText: l10n.deleteThisOnly,
           firstOptionValue: 'Single',
-          secondOptionText: 'All recurring',
+          secondOptionText: l10n.deleteAllRecurring,
           secondOptionValue: 'All',
         );
         if (result == null) return false;
@@ -104,7 +102,7 @@ class ScheduleItemTile extends StatelessWidget {
             if (isGoogleEvent) {
               AppSnackBar.showInfo(
                 context,
-                'Google Calendar events are read-only!',
+                l10n.googleEventReadOnly,
               );
               return;
             }

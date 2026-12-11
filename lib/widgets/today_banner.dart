@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:calendar_scheduler/consts/colors.dart';
+import 'package:calendar_scheduler/l10n/app_localizations.dart';
 import 'package:calendar_scheduler/services/holiday_service.dart';
 import 'package:calendar_scheduler/utils/date_formatter.dart';
 
@@ -69,10 +70,10 @@ class TodayBanner extends StatelessWidget {
                   ),
                 ),
               Text(
-                DateFormatter.formatDividerDate(selectedDate),   // 'November 30, 2026' 형태로 표시
+                DateFormatter.formatDividerDate(selectedDate, context),
                 style: TextStyle(
-                  fontWeight: FontWeight.w700,
                   color: dateTextColor,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               if (holidayName != null) ...[
@@ -117,7 +118,7 @@ class TodayBanner extends StatelessWidget {
             ],
           ),
           Text(
-            'Number of schedules : $count',   // 일정 개수 표시
+            AppLocalizations.of(context)!.scheduleCount(count),   // 일정 개수 표시
             style: textStyle,
           ),
         ],

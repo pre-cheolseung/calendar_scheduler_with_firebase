@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:calendar_scheduler/consts/colors.dart';
+import 'package:calendar_scheduler/l10n/app_localizations.dart';
 import 'package:calendar_scheduler/models/schedule_model.dart';
 
 // 카테고리(색상 태그 및 구글 일정) 필터 바 위젯
@@ -16,19 +17,19 @@ class CategoryFilterBar extends StatelessWidget {
     required this.onFilterChanged,
   });
 
-  // scheduleTagColors(5종)와 1:1 매칭되는 라벨 목록
-  static const List<String> _tagLabels = [
-    'Purple',
-    'Blue',
-    'Mint',
-    'Coral',
-    'Amber',
-  ];
-
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = AppLocalizations.of(context)!;
     final activePalette = isDark ? darkScheduleTagColors : scheduleTagColors;
+    // scheduleTagColors(5종)와 1:1 매칭되는 라벨 목록
+    final tagLabels = [
+    l10n.tagPurple,
+    l10n.tagBlue,
+    l10n.tagMint,
+    l10n.tagCoral,
+    l10n.tagAmber,
+  ];
 
     return SizedBox(
       height: 36.0,
@@ -39,7 +40,7 @@ class CategoryFilterBar extends StatelessWidget {
           // 전체(All) 칩
           _buildChip(
             context: context,
-            label: 'All',
+            label: l10n.filterAll,
             isSelected: selectedFilter == null,
             activeColor: isDark ? darkPrimaryColor : primaryColor,
             onTap: () => onFilterChanged(null),
@@ -75,7 +76,7 @@ class CategoryFilterBar extends StatelessWidget {
               padding: const EdgeInsets.only(right: 8.0),
               child: _buildChip(
                 context: context,
-                label: _tagLabels[index],
+                label: tagLabels[index],
                 isSelected: isSelected,
                 activeColor: displayColor,
                 leading: Container(

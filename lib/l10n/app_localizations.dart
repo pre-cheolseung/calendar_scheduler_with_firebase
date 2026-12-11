@@ -104,24 +104,6 @@ abstract class AppLocalizations {
   /// **'Calendar Scheduler'**
   String get appTitle;
 
-  /// No description provided for @welcome.
-  ///
-  /// In en, this message translates to:
-  /// **'Welcome!'**
-  String get welcome;
-
-  /// No description provided for @login.
-  ///
-  /// In en, this message translates to:
-  /// **'Log in'**
-  String get login;
-
-  /// No description provided for @logout.
-  ///
-  /// In en, this message translates to:
-  /// **'Log out'**
-  String get logout;
-
   /// No description provided for @save.
   ///
   /// In en, this message translates to:
@@ -146,17 +128,539 @@ abstract class AppLocalizations {
   /// **'Cancel'**
   String get cancel;
 
+  /// No description provided for @confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirm;
+
   /// No description provided for @delete.
   ///
   /// In en, this message translates to:
   /// **'Delete'**
   String get delete;
 
+  /// No description provided for @settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// No description provided for @welcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome!'**
+  String get welcome;
+
+  /// No description provided for @login.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in'**
+  String get login;
+
+  /// No description provided for @logout.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out'**
+  String get logout;
+
+  /// No description provided for @signUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up'**
+  String get signUp;
+
+  /// No description provided for @createAccountPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new account!'**
+  String get createAccountPrompt;
+
+  /// No description provided for @alreadyHaveAccountPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account?'**
+  String get alreadyHaveAccountPrompt;
+
+  /// No description provided for @noAccountPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t have an account?'**
+  String get noAccountPrompt;
+
+  /// No description provided for @signUpCompleteWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up complete! Welcome!'**
+  String get signUpCompleteWelcome;
+
+  /// No description provided for @rememberEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember email'**
+  String get rememberEmail;
+
+  /// No description provided for @autoLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto login'**
+  String get autoLogin;
+
+  /// No description provided for @orDivider.
+  ///
+  /// In en, this message translates to:
+  /// **'OR'**
+  String get orDivider;
+
+  /// No description provided for @continueWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get continueWithGoogle;
+
+  /// No description provided for @emailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'E-mail'**
+  String get emailHint;
+
+  /// No description provided for @passwordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get passwordHint;
+
+  /// No description provided for @passwordLengthHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Password (6~12 characters)'**
+  String get passwordLengthHint;
+
+  /// No description provided for @confirmPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Password'**
+  String get confirmPasswordHint;
+
+  /// No description provided for @enterPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password!'**
+  String get enterPasswordHint;
+
+  /// No description provided for @confirmPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Password'**
+  String get confirmPasswordTitle;
+
+  /// No description provided for @enterEmailError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your e-mail!'**
+  String get enterEmailError;
+
+  /// No description provided for @invalidEmailFormatError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid e-mail format!'**
+  String get invalidEmailFormatError;
+
+  /// No description provided for @enterPasswordError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your password!'**
+  String get enterPasswordError;
+
+  /// No description provided for @passwordLengthError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a password 6~12 characters!'**
+  String get passwordLengthError;
+
+  /// No description provided for @confirmPasswordError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please confirm your password!'**
+  String get confirmPasswordError;
+
+  /// No description provided for @passwordsDoNotMatchError.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match!'**
+  String get passwordsDoNotMatchError;
+
+  /// No description provided for @incorrectPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect password!'**
+  String get incorrectPassword;
+
+  /// No description provided for @authInvalidCredential.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid email or password!'**
+  String get authInvalidCredential;
+
+  /// No description provided for @authEmailInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'This email is already registered!'**
+  String get authEmailInUse;
+
+  /// No description provided for @authWeakPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password is too weak! (at least 6 characters)'**
+  String get authWeakPassword;
+
+  /// No description provided for @authInvalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid email format!'**
+  String get authInvalidEmail;
+
+  /// No description provided for @googleSignInFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in failed!'**
+  String get googleSignInFailed;
+
+  /// No description provided for @unknownError.
+  ///
+  /// In en, this message translates to:
+  /// **'An unknown error has occurred!'**
+  String get unknownError;
+
+  /// No description provided for @authFailedWithCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication failed! ({code})'**
+  String authFailedWithCode(String code);
+
+  /// No description provided for @signUpFailedWithCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up failed! ({code})'**
+  String signUpFailedWithCode(String code);
+
+  /// No description provided for @today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get today;
+
+  /// No description provided for @monthView.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get monthView;
+
+  /// No description provided for @weekView.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get weekView;
+
+  /// No description provided for @syncGoogleCalendarTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync Google Calendar'**
+  String get syncGoogleCalendarTooltip;
+
+  /// No description provided for @searchSchedulesTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Search schedules'**
+  String get searchSchedulesTooltip;
+
+  /// No description provided for @accountTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get accountTooltip;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme: System'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme: Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme: Dark'**
+  String get themeDark;
+
+  /// No description provided for @googleCalendarSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Calendar synced!'**
+  String get googleCalendarSynced;
+
   /// No description provided for @scheduleCount.
   ///
   /// In en, this message translates to:
   /// **'Number of schedules : {count}'**
   String scheduleCount(int count);
+
+  /// No description provided for @noSchedulesForDay.
+  ///
+  /// In en, this message translates to:
+  /// **'No schedules for this day!'**
+  String get noSchedulesForDay;
+
+  /// No description provided for @noSchedulesForWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'No schedules for this week!'**
+  String get noSchedulesForWeek;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
+
+  /// No description provided for @tagPurple.
+  ///
+  /// In en, this message translates to:
+  /// **'Purple'**
+  String get tagPurple;
+
+  /// No description provided for @tagBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get tagBlue;
+
+  /// No description provided for @tagMint.
+  ///
+  /// In en, this message translates to:
+  /// **'Mint'**
+  String get tagMint;
+
+  /// No description provided for @tagCoral.
+  ///
+  /// In en, this message translates to:
+  /// **'Coral'**
+  String get tagCoral;
+
+  /// No description provided for @tagAmber.
+  ///
+  /// In en, this message translates to:
+  /// **'Amber'**
+  String get tagAmber;
+
+  /// No description provided for @startTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Start time'**
+  String get startTimeLabel;
+
+  /// No description provided for @endTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'End time'**
+  String get endTimeLabel;
+
+  /// No description provided for @contentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Content'**
+  String get contentLabel;
+
+  /// No description provided for @enterContentError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the content!'**
+  String get enterContentError;
+
+  /// No description provided for @endTimeAfterStartError.
+  ///
+  /// In en, this message translates to:
+  /// **'End time must be after start time!'**
+  String get endTimeAfterStartError;
+
+  /// No description provided for @addLocationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add location (Optional)'**
+  String get addLocationHint;
+
+  /// No description provided for @addMemoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add memo (Optional)'**
+  String get addMemoHint;
+
+  /// No description provided for @oclockSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'o\'clock'**
+  String get oclockSuffix;
+
+  /// No description provided for @hourUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'h'**
+  String get hourUnit;
+
+  /// No description provided for @minuteUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'m'**
+  String get minuteUnit;
+
+  /// No description provided for @savingSchedules.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving schedules...'**
+  String get savingSchedules;
+
+  /// No description provided for @repeatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get repeatLabel;
+
+  /// No description provided for @repeatEndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'End date'**
+  String get repeatEndDate;
+
+  /// No description provided for @repeatNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get repeatNone;
+
+  /// No description provided for @repeatDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get repeatDaily;
+
+  /// No description provided for @repeatWeekdays.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekdays'**
+  String get repeatWeekdays;
+
+  /// No description provided for @repeatWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get repeatWeekly;
+
+  /// No description provided for @repeatMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get repeatMonthly;
+
+  /// No description provided for @reminderNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get reminderNone;
+
+  /// No description provided for @reminderOnTime.
+  ///
+  /// In en, this message translates to:
+  /// **'On time'**
+  String get reminderOnTime;
+
+  /// No description provided for @reminder10m.
+  ///
+  /// In en, this message translates to:
+  /// **'10m before'**
+  String get reminder10m;
+
+  /// No description provided for @reminder30m.
+  ///
+  /// In en, this message translates to:
+  /// **'30m before'**
+  String get reminder30m;
+
+  /// No description provided for @reminder1h.
+  ///
+  /// In en, this message translates to:
+  /// **'1h before'**
+  String get reminder1h;
+
+  /// No description provided for @notificationPermissionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification Permission'**
+  String get notificationPermissionTitle;
+
+  /// No description provided for @notificationPermissionContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are currently disabled!\nWould you like to open Settings to enable notifications?'**
+  String get notificationPermissionContent;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search content, location, or memo...'**
+  String get searchHint;
+
+  /// No description provided for @searchResultsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} found'**
+  String searchResultsFound(int count);
+
+  /// No description provided for @searchEnterKeyword.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a keyword to search!'**
+  String get searchEnterKeyword;
+
+  /// No description provided for @searchNoMatching.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching schedules found!'**
+  String get searchNoMatching;
+
+  /// No description provided for @googleEventReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Calendar events are read-only!'**
+  String get googleEventReadOnly;
+
+  /// No description provided for @deleteScheduleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Schedule'**
+  String get deleteScheduleTitle;
+
+  /// No description provided for @deleteRecurringContent.
+  ///
+  /// In en, this message translates to:
+  /// **'This looks like a recurring schedule!\nHow would you like to delete it?'**
+  String get deleteRecurringContent;
+
+  /// No description provided for @deleteThisOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'This only'**
+  String get deleteThisOnly;
+
+  /// No description provided for @deleteAllRecurring.
+  ///
+  /// In en, this message translates to:
+  /// **'All recurring'**
+  String get deleteAllRecurring;
 
   /// No description provided for @logoutConfirmPrefix.
   ///
@@ -200,23 +704,17 @@ abstract class AppLocalizations {
   /// **'Your account has been deleted!'**
   String get accountDeletedInfo;
 
-  /// No description provided for @incorrectPassword.
+  /// No description provided for @deleteAccountFailed.
   ///
   /// In en, this message translates to:
-  /// **'Incorrect password!'**
-  String get incorrectPassword;
+  /// **'Failed to delete account!'**
+  String get deleteAccountFailed;
 
   /// No description provided for @deleteAccountFailedWithCode.
   ///
   /// In en, this message translates to:
   /// **'Failed to delete account! ({code})'**
   String deleteAccountFailedWithCode(String code);
-
-  /// No description provided for @deleteAccountFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to delete account!'**
-  String get deleteAccountFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -13,15 +13,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get appTitle => '캘린더 스케줄러';
 
   @override
-  String get welcome => '환영합니다!';
-
-  @override
-  String get login => '로그인';
-
-  @override
-  String get logout => '로그아웃';
-
-  @override
   String get save => '저장';
 
   @override
@@ -34,12 +25,280 @@ class AppLocalizationsKo extends AppLocalizations {
   String get cancel => '취소';
 
   @override
+  String get confirm => '확인';
+
+  @override
   String get delete => '삭제';
+
+  @override
+  String get settings => '설정으로 이동';
+
+  @override
+  String get welcome => '환영합니다!';
+
+  @override
+  String get login => '로그인';
+
+  @override
+  String get logout => '로그아웃';
+
+  @override
+  String get signUp => '회원가입';
+
+  @override
+  String get createAccountPrompt => '새 계정을 만들어 보세요!';
+
+  @override
+  String get alreadyHaveAccountPrompt => '이미 계정이 있으신가요?';
+
+  @override
+  String get noAccountPrompt => '계정이 없으신가요?';
+
+  @override
+  String get signUpCompleteWelcome => '회원가입이 완료되었습니다! 환영합니다!';
+
+  @override
+  String get rememberEmail => '이메일 저장';
+
+  @override
+  String get autoLogin => '자동 로그인';
+
+  @override
+  String get orDivider => '또는';
+
+  @override
+  String get continueWithGoogle => 'Google로 계속하기';
+
+  @override
+  String get emailHint => '이메일';
+
+  @override
+  String get passwordHint => '비밀번호';
+
+  @override
+  String get passwordLengthHint => '비밀번호 (6~12자)';
+
+  @override
+  String get confirmPasswordHint => '비밀번호 확인';
+
+  @override
+  String get enterPasswordHint => '비밀번호를 입력해 주세요!';
+
+  @override
+  String get confirmPasswordTitle => '비밀번호 확인';
+
+  @override
+  String get enterEmailError => '이메일을 입력해 주세요!';
+
+  @override
+  String get invalidEmailFormatError => '올바른 이메일 형식을 입력해 주세요!';
+
+  @override
+  String get enterPasswordError => '비밀번호를 입력해 주세요!';
+
+  @override
+  String get passwordLengthError => '비밀번호를 6~12자로 입력해 주세요!';
+
+  @override
+  String get confirmPasswordError => '비밀번호 확인을 입력해 주세요!';
+
+  @override
+  String get passwordsDoNotMatchError => '비밀번호가 일치하지 않습니다!';
+
+  @override
+  String get incorrectPassword => '비밀번호가 일치하지 않습니다!';
+
+  @override
+  String get authInvalidCredential => '이메일 또는 비밀번호가 올바르지 않습니다!';
+
+  @override
+  String get authEmailInUse => '이미 가입된 이메일입니다!';
+
+  @override
+  String get authWeakPassword => '비밀번호가 너무 약합니다! (최소 6자 이상)';
+
+  @override
+  String get authInvalidEmail => '유효하지 않은 이메일 형식입니다!';
+
+  @override
+  String get googleSignInFailed => 'Google 로그인에 실패했습니다!';
+
+  @override
+  String get unknownError => '알 수 없는 오류가 발생했습니다!';
+
+  @override
+  String authFailedWithCode(String code) {
+    return '인증에 실패했습니다! ($code)';
+  }
+
+  @override
+  String signUpFailedWithCode(String code) {
+    return '회원가입에 실패했습니다! ($code)';
+  }
+
+  @override
+  String get today => '오늘';
+
+  @override
+  String get monthView => '월간';
+
+  @override
+  String get weekView => '주간';
+
+  @override
+  String get syncGoogleCalendarTooltip => 'Google 캘린더 동기화';
+
+  @override
+  String get searchSchedulesTooltip => '일정 검색';
+
+  @override
+  String get accountTooltip => '계정';
+
+  @override
+  String get themeSystem => '테마: 시스템';
+
+  @override
+  String get themeLight => '테마: 라이트';
+
+  @override
+  String get themeDark => '테마: 다크';
+
+  @override
+  String get googleCalendarSynced => 'Google 캘린더와 동기화되었습니다!';
 
   @override
   String scheduleCount(int count) {
     return '일정 개수 : $count개';
   }
+
+  @override
+  String get noSchedulesForDay => '이 날짜에 등록된 일정이 없습니다!';
+
+  @override
+  String get noSchedulesForWeek => '이번 주에 등록된 일정이 없습니다!';
+
+  @override
+  String get filterAll => '전체';
+
+  @override
+  String get tagPurple => '보라';
+
+  @override
+  String get tagBlue => '파랑';
+
+  @override
+  String get tagMint => '민트';
+
+  @override
+  String get tagCoral => '코랄';
+
+  @override
+  String get tagAmber => '앰버';
+
+  @override
+  String get startTimeLabel => '시작 시간';
+
+  @override
+  String get endTimeLabel => '종료 시간';
+
+  @override
+  String get contentLabel => '일정 내용';
+
+  @override
+  String get enterContentError => '일정 내용을 입력해 주세요!';
+
+  @override
+  String get endTimeAfterStartError => '종료 시간은 시작 시간보다 뒤여야 합니다!';
+
+  @override
+  String get addLocationHint => '장소 추가 (선택)';
+
+  @override
+  String get addMemoHint => '메모 추가 (선택)';
+
+  @override
+  String get oclockSuffix => '시';
+
+  @override
+  String get hourUnit => '시';
+
+  @override
+  String get minuteUnit => '분';
+
+  @override
+  String get savingSchedules => '일정을 저장하는 중...';
+
+  @override
+  String get repeatLabel => '반복';
+
+  @override
+  String get repeatEndDate => '종료일';
+
+  @override
+  String get repeatNone => '반복 안 함';
+
+  @override
+  String get repeatDaily => '매일';
+
+  @override
+  String get repeatWeekdays => '평일 (월~금)';
+
+  @override
+  String get repeatWeekly => '매주';
+
+  @override
+  String get repeatMonthly => '매월';
+
+  @override
+  String get reminderNone => '없음';
+
+  @override
+  String get reminderOnTime => '정시';
+
+  @override
+  String get reminder10m => '10분 전';
+
+  @override
+  String get reminder30m => '30분 전';
+
+  @override
+  String get reminder1h => '1시간 전';
+
+  @override
+  String get notificationPermissionTitle => '알림 권한 안내';
+
+  @override
+  String get notificationPermissionContent =>
+      '현재 알림 권한이 꺼져 있습니다!\n알림을 받으려면 설정에서 권한을 허용해 주세요.';
+
+  @override
+  String get searchHint => '내용, 장소 또는 메모 검색...';
+
+  @override
+  String searchResultsFound(int count) {
+    return '검색 결과 $count건';
+  }
+
+  @override
+  String get searchEnterKeyword => '검색어를 입력해 주세요!';
+
+  @override
+  String get searchNoMatching => '일치하는 일정이 없습니다!';
+
+  @override
+  String get googleEventReadOnly => 'Google 캘린더 일정은 읽기 전용입니다!';
+
+  @override
+  String get deleteScheduleTitle => '일정 삭제';
+
+  @override
+  String get deleteRecurringContent => '반복 일정으로 보입니다!\n어떻게 삭제하시겠습니까?';
+
+  @override
+  String get deleteThisOnly => '이 일정만';
+
+  @override
+  String get deleteAllRecurring => '모든 반복 일정';
 
   @override
   String get logoutConfirmPrefix => '정말 다음 계정에서 로그아웃하시겠습니까?\n';
@@ -63,13 +322,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get accountDeletedInfo => '계정이 삭제되었습니다!';
 
   @override
-  String get incorrectPassword => '비밀번호가 일치하지 않습니다!';
+  String get deleteAccountFailed => '계정 삭제에 실패했습니다!';
 
   @override
   String deleteAccountFailedWithCode(String code) {
     return '계정 삭제에 실패했습니다! ($code)';
   }
-
-  @override
-  String get deleteAccountFailed => '계정 삭제에 실패했습니다!';
 }
