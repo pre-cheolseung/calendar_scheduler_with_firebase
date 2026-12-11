@@ -103,6 +103,8 @@
   "endTimeAfterStartError": "End time must be after start time!",
   "addLocationHint": "Add location (Optional)",
   "addMemoHint": "Add memo (Optional)",
+  "duplicateScheduleTooltip": "Duplicate to another date",
+  "scheduleDuplicated": "Schedule duplicated!",
   "oclockSuffix": "o'clock",
   "hourUnit": "h",
   "minuteUnit": "m",

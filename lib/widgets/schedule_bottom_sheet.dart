@@ -189,6 +189,22 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                       ),
                                       const SizedBox(width: 8.0),
                                     ],
+                                    // 복제 버튼 
+                                    if (widget.existingSchedule != null) ...[
+                                      IconButton(
+                                        onPressed: _isLoading ? null : () => _onDuplicatePressed(context),
+                                        tooltip: l10n.duplicateScheduleTooltip,
+                                        icon: Icon(
+                                          Icons.copy_rounded,
+                                          color: isDark ? darkPrimaryColor : primaryColor,
+                                          size: 20.0,
+                                        ),
+                                        padding: EdgeInsets.zero,
+                                        constraints: const BoxConstraints(),
+                                      ),
+                                      const SizedBox(width: 12.0),
+                                    ],
+                                    // 우측 상단 닫기(X) 버튼
                                     IconButton(
                                       onPressed: _isLoading
                                           ? null
@@ -420,77 +436,54 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
 
   void onSavePressed(BuildContext context) async {
     FocusScope.of(context).unfocus();   // 저장 버튼을 눌렀을 때 키보드부터 먼저 숨김
+    if (!formKey.currentState!.validate()) return;
+    formKey.currentState!.save();
 
-    if (formKey.currentState!.validate()) {
-      formKey.currentState!.save();
+    // debugPrint('startTime: $startTime');   // 시작 시간 출력
+    // debugPrint('endTime: $endTime');   // 종료 시간 출력
+    // debugPrint('content: $content');   // 내용 출력
 
-      // debugPrint('startTime: $startTime');   // 시작 시간 출력
-      // debugPrint('endTime: $endTime');   // 종료 시간 출력
-      // debugPrint('content: $content');   // 내용 출력
+    final l10n = AppLocalizations.of(context)!;
+    if (endTime * 60 + endMinute <= startTime * 60 + startMinute) {
+      AppSnackBar.showError(context, l10n.endTimeAfterStartError);
+      return;
+    }
 
-      if (endTime * 60 + endMinute <= startTime * 60 + startMinute) {
-        AppSnackBar.showError(context, AppLocalizations.of(context)!.endTimeAfterStartError);
-        return;
-      }
+    // 입력된 장소와 메모 정리 (비어 있으면 null 처리)
+    final rawLocation = _locationController.text.trim();
+    final rawMemo = _memoController.text.trim();
+    final locationValue = rawLocation.isEmpty ? null : rawLocation;
+    final memoValue = rawMemo.isEmpty ? null : rawMemo;
 
-      // 입력된 장소와 메모 정리 (비어 있으면 null 처리)
-      final rawLocation = _locationController.text.trim();
-      final rawMemo = _memoController.text.trim();
-      final locationValue = rawLocation.isEmpty ? null : rawLocation;
-      final memoValue = rawMemo.isEmpty ? null : rawMemo;
+    // 로딩 시작 (터치 차단 및 프로그레스 바 표시)
+    setState(() => _isLoading = true);
+    try {
+      final provider = context.read<ScheduleProvider>();
 
-      // 로딩 시작 (터치 차단 및 프로그레스 바 표시)
-      setState(() {
-        _isLoading = true;
-      });
-
-      try {
-        final provider = context.read<ScheduleProvider>();
-
-        if (widget.existingSchedule != null) {
-          if (_repeatType == RepeatType.none) {
-            // 반복이 없으면 기존 일정 1개만 수정
-            await provider.updateSchedule(
-              oldSchedule: widget.existingSchedule!,
-              newSchedule: widget.existingSchedule!.copyWith(
-                date: _selectedDate,
-                startTime: startTime,
-                endTime: endTime,
-                startMinute: startMinute,
-                endMinute: endMinute,
-                content: content!,
-                location: locationValue,
-                memo: memoValue,
-                colorHex: colorToHex(_selectedColor),
-                reminderMinutes: _reminderMinutes,
-              ),
-            );
-          } else {
-            // 반복 선택하면 기존 일정 삭제 후 해당 날짜부터 반복 일정으로 일괄 전환
-            await provider.deleteSchedule(
-              id: widget.existingSchedule!.id,
-              date: widget.existingSchedule!.date,
-            );
-            await provider.createRepeatedSchedules(
-              baseSchedule: ScheduleModel(
-                id: 'new_model',   // 임시 ID (어떤 값을 넣어도 서버에서 자동으로 생성된 값으로 대체)
-                date: _selectedDate,
-                startTime: startTime,
-                endTime: endTime,
-                startMinute: startMinute,
-                endMinute: endMinute,
-                content: content!,
-                location: locationValue,
-                memo: memoValue,
-                colorHex: colorToHex(_selectedColor),
-                reminderMinutes: _reminderMinutes,
-              ),
-              repeatType: _repeatType,
-              endDate: _repeatEndDate,
-            );
-          }
+      if (widget.existingSchedule != null) {
+        if (_repeatType == RepeatType.none) {
+          // 반복이 없으면 기존 일정 1개만 수정
+          await provider.updateSchedule(
+            oldSchedule: widget.existingSchedule!,
+            newSchedule: widget.existingSchedule!.copyWith(
+              date: _selectedDate,
+              startTime: startTime,
+              endTime: endTime,
+              startMinute: startMinute,
+              endMinute: endMinute,
+              content: content!,
+              location: locationValue,
+              memo: memoValue,
+              colorHex: colorToHex(_selectedColor),
+              reminderMinutes: _reminderMinutes,
+            ),
+          );
         } else {
-          // 새 일정 생성
+          // 반복 선택하면 기존 일정 삭제 후 해당 날짜부터 반복 일정으로 일괄 전환
+          await provider.deleteSchedule(
+            id: widget.existingSchedule!.id,
+            date: widget.existingSchedule!.date,
+          );
           await provider.createRepeatedSchedules(
             baseSchedule: ScheduleModel(
               id: 'new_model',   // 임시 ID (어떤 값을 넣어도 서버에서 자동으로 생성된 값으로 대체)
@@ -509,18 +502,100 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
             endDate: _repeatEndDate,
           );
         }
+      } else {
+        // 새 일정 생성
+        await provider.createRepeatedSchedules(
+          baseSchedule: ScheduleModel(
+            id: 'new_model',   // 임시 ID (어떤 값을 넣어도 서버에서 자동으로 생성된 값으로 대체)
+            date: _selectedDate,
+            startTime: startTime,
+            endTime: endTime,
+            startMinute: startMinute,
+            endMinute: endMinute,
+            content: content!,
+            location: locationValue,
+            memo: memoValue,
+            colorHex: colorToHex(_selectedColor),
+            reminderMinutes: _reminderMinutes,
+          ),
+          repeatType: _repeatType,
+          endDate: _repeatEndDate,
+        );
+      }
 
-        // 비동기 작업 완료 후 위젯이 여전히 화면에 있을 때만 홈 화면으로 복귀
-        if (context.mounted) {
-          Navigator.of(context).pop();
-        }
-      } finally {
-        // 에러가 발생해 화면이 안 닫혔을 때도 로딩 상태를 안전하게 해제
-        if (mounted) {
-          setState(() {
-            _isLoading = false;
-          });
-        }
+      // 비동기 작업 완료 후 위젯이 여전히 화면에 있을 때만 홈 화면으로 복귀
+      if (context.mounted) {
+        Navigator.of(context).pop();
+      }
+    } finally {
+      // 에러가 발생해 화면이 안 닫혔을 때도 로딩 상태를 안전하게 해제
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
+  }
+
+  // 현재 일정을 다른 날짜로 복제하여 새 일정으로 생성
+  Future<void> _onDuplicatePressed(BuildContext context) async {
+    FocusScope.of(context).unfocus();   // 저장 버튼을 눌렀을 때 키보드부터 먼저 숨김
+    if (!formKey.currentState!.validate()) return;
+    formKey.currentState!.save();
+
+    final l10n = AppLocalizations.of(context)!;
+    if (endTime * 60 + endMinute <= startTime * 60 + startMinute) {
+      AppSnackBar.showError(context, l10n.endTimeAfterStartError);
+      return;
+    }
+
+    final localInitial = DateTime(
+      _selectedDate.year,
+      _selectedDate.month,
+      _selectedDate.day,
+    );
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: localInitial,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (picked == null || !context.mounted) return;
+
+    // 입력된 장소와 메모 정리 (비어 있으면 null 처리)
+    final targetDate = DateTime.utc(picked.year, picked.month, picked.day);
+    final rawLocation = _locationController.text.trim();
+    final rawMemo = _memoController.text.trim();
+    final locationValue = rawLocation.isEmpty ? null : rawLocation;
+    final memoValue = rawMemo.isEmpty ? null : rawMemo;
+
+    // 로딩 시작 (터치 차단 및 프로그레스 바 표시)
+    setState(() => _isLoading = true);
+    try {
+      final provider = context.read<ScheduleProvider>();
+      await provider.createRepeatedSchedules(
+        baseSchedule: ScheduleModel(
+          id: 'new_model',   // 임시 ID (어떤 값을 넣어도 서버에서 자동으로 생성된 값으로 대체)
+          date: targetDate,
+          startTime: startTime,
+          endTime: endTime,
+          startMinute: startMinute,
+          endMinute: endMinute,
+          content: content!,
+          location: locationValue,
+          memo: memoValue,
+          colorHex: colorToHex(_selectedColor),
+          reminderMinutes: _reminderMinutes,
+        ),
+        repeatType: RepeatType.none,
+        endDate: targetDate,
+      );
+
+      if (!context.mounted) return;
+      AppSnackBar.showSuccess(context, l10n.scheduleDuplicated);
+      Navigator.of(context).pop();
+    } finally {
+      // 에러가 발생해 화면이 안 닫혔을 때도 로딩 상태를 안전하게 해제
+      if (mounted) {
+        setState(() => _isLoading = false);
       }
     }
   }

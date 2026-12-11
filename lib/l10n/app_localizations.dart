@@ -542,6 +542,18 @@ abstract class AppLocalizations {
   /// **'Add memo (Optional)'**
   String get addMemoHint;
 
+  /// No description provided for @duplicateScheduleTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate to another date'**
+  String get duplicateScheduleTooltip;
+
+  /// No description provided for @scheduleDuplicated.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule duplicated!'**
+  String get scheduleDuplicated;
+
   /// No description provided for @oclockSuffix.
   ///
   /// In en, this message translates to:

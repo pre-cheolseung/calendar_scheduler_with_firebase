@@ -82,6 +82,8 @@
   "endTimeAfterStartError": "종료 시간은 시작 시간보다 뒤여야 합니다!",
   "addLocationHint": "장소 추가 (선택)",
   "addMemoHint": "메모 추가 (선택)",
+  "duplicateScheduleTooltip": "다른 날짜로 일정 복제",
+  "scheduleDuplicated": "일정이 복제되었습니다!",
   "oclockSuffix": "시",
   "hourUnit": "시",
   "minuteUnit": "분",

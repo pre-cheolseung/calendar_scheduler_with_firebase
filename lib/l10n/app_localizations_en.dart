@@ -242,6 +242,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addMemoHint => 'Add memo (Optional)';
 
   @override
+  String get duplicateScheduleTooltip => 'Duplicate to another date';
+
+  @override
+  String get scheduleDuplicated => 'Schedule duplicated!';
+
+  @override
   String get oclockSuffix => 'o\'clock';
 
   @override

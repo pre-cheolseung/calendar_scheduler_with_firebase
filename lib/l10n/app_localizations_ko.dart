@@ -239,6 +239,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get addMemoHint => '메모 추가 (선택)';
 
   @override
+  String get duplicateScheduleTooltip => '다른 날짜로 일정 복제';
+
+  @override
+  String get scheduleDuplicated => '일정이 복제되었습니다!';
+
+  @override
   String get oclockSuffix => '시';
 
   @override
