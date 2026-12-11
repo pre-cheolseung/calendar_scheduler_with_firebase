@@ -100,6 +100,7 @@ class CustomTimePicker extends StatelessWidget {
       builder: (_) {
         return StatefulBuilder(
           builder: (context, setModalState) {
+            FocusScope.of(context).unfocus();   // 터치하면 키보드와 커서 숨김
             return SizedBox(
               height: 260.0,
               child: Column(

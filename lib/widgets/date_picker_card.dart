@@ -26,6 +26,7 @@ class DatePickerCard extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(12.0),
         onTap: () async {
+          FocusScope.of(context).unfocus();   // 터치하면 키보드와 커서 숨김
           final localInitial = DateTime(
             selectedDate.year,
             selectedDate.month,

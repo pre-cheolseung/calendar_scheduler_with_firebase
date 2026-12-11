@@ -29,10 +29,7 @@ class CustomTextField extends StatelessWidget {
     // 공통 테두리 스타일 정의
     final baseBorder = OutlineInputBorder(
       borderRadius: BorderRadius.circular(12.0),   // 둥근 모서리
-      borderSide: BorderSide(
-        color: isDark ? const Color(0xFF3A3A46) : Colors.grey.shade200,
-        width: 1.0,
-      ),
+      borderSide: BorderSide.none,
     );
 
     return Column(
@@ -69,12 +66,12 @@ class CustomTextField extends StatelessWidget {
           ),
           decoration: InputDecoration(
             filled: true,
-            fillColor: isDark ? darkFieldFillColor : const Color(0xFFF5F6F8),
+            fillColor: isDark ? darkFieldFillColor : surfaceColor,
             isDense: true,   // 기본 여백 축소
             // 내부 여백을 넉넉하게 주어 답답함 해소
             contentPadding: EdgeInsets.symmetric(
               horizontal: 12.0,
-              vertical: isTime ? 10.0 : 12.0,
+              vertical: isTime ? 10.0 : 14.0,
             ),
             hintText: isTime ? '0 ~ 24' : l10n.enterContentError,
             hintStyle: TextStyle(

@@ -19,10 +19,10 @@ class ScheduleExtraFields extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
     final accentColor = isDark ? darkPrimaryColor : primaryColor;
-    final fillColor = isDark ? darkFieldFillColor : textFieldFillColor;
+    final fillColor = isDark ? darkSurfaceColor : const Color(0xFFF5F6F8);
     final iconColor = isDark ? darkSubTextColor : subTextColor;
     final textColor = isDark ? Colors.white.withValues(alpha: 0.92) : Colors.black87;
-    final hintColor = isDark ? Colors.white38 : Colors.grey.shade400;
+    final hintColor = isDark ? Colors.white38 : Colors.grey.shade500;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -54,7 +54,7 @@ class ScheduleExtraFields extends StatelessWidget {
               vertical: 12.0,
             ),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10.0),
+              borderRadius: BorderRadius.circular(12.0),
               borderSide: BorderSide.none,
             ),
           ),
@@ -89,7 +89,7 @@ class ScheduleExtraFields extends StatelessWidget {
               vertical: 12.0,
             ),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10.0),
+              borderRadius: BorderRadius.circular(12.0),
               borderSide: BorderSide.none,
             ),
           ),
