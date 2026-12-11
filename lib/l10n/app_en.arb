@@ -119,6 +119,7 @@
   "repeatMonthly": "Monthly",
   "repeatYearly": "Yearly",
 
+  "reminderLabel": "Reminder",
   "reminderNone": "None",
   "reminderOnTime": "On time",
   "reminder10m": "10m before",

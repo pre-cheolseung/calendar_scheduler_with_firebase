@@ -626,6 +626,12 @@ abstract class AppLocalizations {
   /// **'Yearly'**
   String get repeatYearly;
 
+  /// No description provided for @reminderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get reminderLabel;
+
   /// No description provided for @reminderNone.
   ///
   /// In en, this message translates to:

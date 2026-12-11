@@ -281,6 +281,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get repeatYearly => '매년';
 
   @override
+  String get reminderLabel => '알림';
+
+  @override
   String get reminderNone => '없음';
 
   @override

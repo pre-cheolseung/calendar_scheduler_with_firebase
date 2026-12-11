@@ -18,8 +18,8 @@ class ReminderSelector extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
     final accentColor = isDark ? darkPrimaryColor : primaryColor;
-    final mutedTextColor = isDark ? darkSubTextColor : subTextColor;
-    final chipBgColor = isDark ? darkFieldFillColor : textFieldFillColor;
+    final fillColor = isDark ? darkFieldFillColor : const Color(0xFFF5F6F8);
+    final borderColor = isDark ? const Color(0xFF3A3A46) : Colors.grey.shade200;
     final options = <int?, String>{
       null: l10n.reminderNone,
       0: l10n.reminderOnTime,
@@ -28,43 +28,44 @@ class ReminderSelector extends StatelessWidget {
       60: l10n.reminder1h,
     };
 
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(
-          Icons.notifications_none_rounded,
-          color: mutedTextColor,
-          size: 20.0,
+        Text(
+          l10n.reminderLabel,
+          style: TextStyle(
+            color: accentColor,
+            fontSize: 13.0,
+            fontWeight: FontWeight.w700,
+          ),
         ),
-        const SizedBox(width: 12.0),
-        Expanded(
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: options.entries.map((entry) {
-                final isSelected = selectedMinutes == entry.key;
-                return Padding(
-                  padding: const EdgeInsets.only(right: 8.0),
-                  child: ChoiceChip(
-                    label: Text(entry.value),
-                    selected: isSelected,
-                    onSelected: (_) => onChanged(entry.key),
-                    selectedColor: accentColor.withValues(alpha: 0.18),
-                    backgroundColor: chipBgColor,
-                    side: BorderSide(
-                      color: isSelected ? accentColor : Colors.transparent,
-                    ),
-                    labelStyle: TextStyle(
-                      color: isSelected ? accentColor : mutedTextColor,
-                      fontSize: 12.5,
-                      fontWeight:
-                          isSelected ? FontWeight.w600 : FontWeight.normal,
-                    ),
-                    visualDensity: VisualDensity.compact,
-                    showCheckmark: false,
+        const SizedBox(height: 6.0),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: options.entries.map((entry) {
+              final isSelected = selectedMinutes == entry.key;
+              return Padding(
+                padding: const EdgeInsets.only(right: 8.0),
+                child: ChoiceChip(
+                  label: Text(entry.value),
+                  selected: isSelected,
+                  selectedColor: accentColor,
+                  backgroundColor: fillColor,
+                  side: BorderSide(
+                    color: isSelected ? accentColor : borderColor,
                   ),
-                );
-              }).toList(),
-            ),
+                  labelStyle: TextStyle(
+                    color: isSelected
+                        ? (isDark ? const Color(0xFF121216) : Colors.white)
+                        : (isDark ? Colors.white70 : Colors.black87),
+                    fontWeight: FontWeight.w600,
+                  ),
+                  showCheckmark: false,
+                  onSelected: (_) => onChanged(entry.key),
+                ),
+              );
+            }).toList(),
           ),
         ),
       ],

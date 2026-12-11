@@ -98,6 +98,7 @@
   "repeatMonthly": "매월",
   "repeatYearly": "매년",
 
+  "reminderLabel": "알림",
   "reminderNone": "없음",
   "reminderOnTime": "정시",
   "reminder10m": "10분 전",

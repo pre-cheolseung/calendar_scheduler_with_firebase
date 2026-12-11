@@ -284,6 +284,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get repeatYearly => 'Yearly';
 
   @override
+  String get reminderLabel => 'Reminder';
+
+  @override
   String get reminderNone => 'None';
 
   @override
