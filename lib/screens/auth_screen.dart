@@ -8,6 +8,7 @@ import 'package:calendar_scheduler/providers/schedule_provider.dart';
 import 'package:calendar_scheduler/widgets/loading_overlay.dart';
 import 'package:calendar_scheduler/screens/home_screen.dart';
 import 'package:calendar_scheduler/screens/sign_up_screen.dart';
+import 'package:calendar_scheduler/utils/auth_helper.dart';
 import 'package:calendar_scheduler/widgets/app_snack_bar.dart';
 import 'package:calendar_scheduler/widgets/login_text_field.dart';
 
@@ -192,8 +193,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                 return l10n.enterEmailError;
                               }
                               // 정규표현식을 이용해 앞뒤 공백을 제거(trim)한 상태로 이메일 형식 확인
-                              if (!RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')
-                                  .hasMatch(value.trim())) {
+                              if (!AuthHelper.isValidEmail(value)) {
                                 return l10n.invalidEmailFormatError;
                               }
                               return null;   // 입력 값에 문제가 없다면 null 반환
@@ -433,7 +433,7 @@ class _AuthScreenState extends State<AuthScreen> {
       );
     // 에러가 있을 경우 message 변수에 저장 (메시지가 없다면 기본값 입력)
     } on FirebaseAuthException catch (e) {
-      message = _mapFirebaseError(l10n, e.code);
+      message = AuthHelper.mapFirebaseError(l10n, e.code);
     } catch (e) {
       message = l10n.unknownError;
     } finally {
@@ -492,24 +492,6 @@ class _AuthScreenState extends State<AuthScreen> {
       if (mounted) {
         setState(() => _isLoading = false);
       }
-    }
-  }
-
-  String _mapFirebaseError(AppLocalizations l10n, String code) {
-    switch (code) {
-      case 'user-not-found':
-      case 'invalid-credential':
-        return l10n.authInvalidCredential;
-      case 'wrong-password':
-        return l10n.incorrectPassword;
-      case 'email-already-in-use':
-        return l10n.authEmailInUse;
-      case 'weak-password':
-        return l10n.authWeakPassword;
-      case 'invalid-email':
-        return l10n.authInvalidEmail;
-      default:
-        return l10n.authFailedWithCode(code);
     }
   }
 }

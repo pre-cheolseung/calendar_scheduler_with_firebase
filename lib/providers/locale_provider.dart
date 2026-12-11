@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:calendar_scheduler/services/holiday_service.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 // 앱 언어 상태를 관리하고 기기에 영구 저장하는 Provider
@@ -20,6 +22,7 @@ class LocaleProvider extends ChangeNotifier {
     if (savedCode != null && (savedCode == 'en' || savedCode == 'ko')) {
       _locale = Locale(savedCode);
       notifyListeners();
+      await HolidayService.instance.updateLocale(savedCode);   // 초기 로드 시에도 동기화
     }
   }
 
@@ -31,6 +34,7 @@ class LocaleProvider extends ChangeNotifier {
 
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_prefKey, newLocale.languageCode);
+    await HolidayService.instance.updateLocale(newLocale.languageCode);
   }
 
   // 현재 한국어 모드인지 판별 (수동 선택 우선, 미선택 시 기기 언어 기준)

@@ -5,6 +5,7 @@ import 'package:calendar_scheduler/l10n/app_localizations.dart';
 import 'package:calendar_scheduler/providers/auth_provider.dart';
 import 'package:calendar_scheduler/providers/schedule_provider.dart';
 import 'package:calendar_scheduler/screens/home_screen.dart';
+import 'package:calendar_scheduler/utils/auth_helper.dart';
 import 'package:calendar_scheduler/widgets/app_snack_bar.dart';
 import 'package:calendar_scheduler/widgets/login_text_field.dart';
 
@@ -24,9 +25,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   final TextEditingController _confirmController = TextEditingController();   // 비밀번호 수정 시 동기화용
 
   // 검증 규칙 헬퍼 3개
-  bool _isValidEmail(String value) =>
-      RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')
-          .hasMatch(value.trim());
+  bool _isValidEmail(String value) => AuthHelper.isValidEmail(value);
   bool _isValidPassword(String value) =>
       value.trim().isNotEmpty && value.length >= 6 && value.length <= 12;
   bool _isValidConfirm(String value) =>
@@ -272,7 +271,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       );
     // 에러가 있을 경우 message 변수에 저장 (메시지가 없다면 기본값 입력)
     } on FirebaseAuthException catch (e) {
-      message = _mapFirebaseError(l10n, e.code);
+      message = AuthHelper.mapFirebaseError(l10n, e.code, isSignUp: true);
     } catch (e) {
       message = l10n.unknownError;
     } finally {
@@ -299,18 +298,5 @@ class _SignUpScreenState extends State<SignUpScreen> {
       MaterialPageRoute(builder: (_) => const HomeScreen()),
       (route) => false,
     );
-  }
-
-  String _mapFirebaseError(AppLocalizations l10n, String code) {
-    switch (code) {
-      case 'email-already-in-use':
-        return l10n.authEmailInUse;
-      case 'weak-password':
-        return l10n.authWeakPassword;
-      case 'invalid-email':
-        return l10n.authInvalidEmail;
-      default:
-        return l10n.signUpFailedWithCode(code);
-    }
   }
 }

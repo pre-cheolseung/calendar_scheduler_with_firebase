@@ -11,20 +11,52 @@ class HolidayService extends ChangeNotifier {
   HolidayService._();
   static final HolidayService instance = HolidayService._();
 
-  static const String _cacheKey = 'cached_kr_holidays_v2';
-  static const String _lastSyncKey = 'cached_kr_holidays_last_sync_v2';
+  // 언어별 캐시 키 및 동기화 시각 키 분리
+  String get _cacheKey => 'cached_kr_holidays_${_langCode}_v1';
+  String get _lastSyncKey => 'cached_kr_holidays_last_sync_${_langCode}_v1';
 
-  // 캘린더 ID (영문은 'en.', 한글은 'ko.'으로 시작)
-  static const String _calendarId = 'ko.south_korea#holiday@group.v.calendar.google.com';
+  // 언어에 따라 한국어('ko.') 또는 영어('en.') Google 공휴일 캘린더 ID 자동 선택
+  // String get _calendarId => '$_langCode.south_korea#holiday@group.v.calendar.google.com';
+  // 언어에 따라 한국어('ko.south_korea') 또는 영어('en.south_korea.official') 공식 캘린더 ID 선택
+  String get _calendarId => _langCode == 'ko'
+      ? 'ko.south_korea#holiday@group.v.calendar.google.com'
+      : 'en.south_korea.official#holiday@group.v.calendar.google.com';
 
+  String _langCode = 'ko';
   // 'YYYY-MM-DD' -> 공휴일 이름 맵
   Map<String, String> _holidays = {};
 
-  // 앱 시작 시 호출: 캐시를 즉시 로드하고 백그라운드에서 최신 공휴일 및 임시공휴일 동기화
+  // 앱 시작 시 호출: 저장된 언어(또는 기기 언어)를 확인 후 캐시 로드 및 백그라운드에서 최신 공휴일 및 임시공휴일 동기화
   Future<void> init() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    // 구버전(v1, v2, ...) 낡은 캐시 키가 남아있다면 자동으로 정리
+    // await prefs.remove('cached_kr_holidays_v1');
+    // await prefs.remove('cached_kr_holidays_last_sync_v1');
+
+    final savedCode = prefs.getString('app_locale_code');
+    if (savedCode == 'en' || savedCode == 'ko') {
+      _langCode = savedCode!;
+    } else {
+      _langCode =
+          PlatformDispatcher.instance.locale.languageCode == 'ko' ? 'ko' : 'en';
+    }
+
     await _loadFromCache();
-    // 네트워크 응답을 기다리지 않고 백그라운드에서 최신화
-    syncHolidays();
+    syncHolidays();   // 네트워크 응답을 기다리지 않고 백그라운드에서 최신화
+  }
+
+  // 앱 내 언어 전환 시 호출: 해당 언어 캐시를 즉시 불러오고 필요 시 API 동기화
+  Future<void> updateLocale(String languageCode) async {
+    final normalized = languageCode == 'ko' ? 'ko' : 'en';
+    if (_langCode == normalized && _holidays.isNotEmpty) return;
+
+    _langCode = normalized;
+    _holidays = {};
+    notifyListeners();
+
+    await _loadFromCache();
+    await syncHolidays(force: _holidays.isEmpty);
   }
 
   // 해당 날짜가 공휴일이면 이름 반환, 아니면 null
@@ -71,6 +103,7 @@ class HolidayService extends ChangeNotifier {
       final uri = Uri.parse(
         '$baseUrl$encodedId/events'
         '?key=$apiKey'
+        // '&hl=$_langCode'
         '&timeMin=$timeMin'
         '&timeMax=$timeMax'
         '&singleEvents=true'
