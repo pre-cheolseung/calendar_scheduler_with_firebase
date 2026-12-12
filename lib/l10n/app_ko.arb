@@ -97,6 +97,10 @@
   "repeatWeekly": "매주",
   "repeatMonthly": "매월",
   "repeatYearly": "매년",
+  "updateScheduleTitle": "일정 수정",
+  "updateRecurringContent": "반복 일정으로 보입니다!\n어떻게 수정하시겠습니까?",
+  "updateThisOnly": "이 일정만",
+  "updateAllRecurring": "모든 반복 일정",
 
   "reminderLabel": "알림",
   "reminderNone": "없음",

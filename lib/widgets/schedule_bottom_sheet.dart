@@ -6,6 +6,7 @@ import 'package:calendar_scheduler/models/repeat_type.dart';
 import 'package:calendar_scheduler/models/schedule_model.dart';
 import 'package:calendar_scheduler/providers/schedule_provider.dart';
 import 'package:calendar_scheduler/services/notification_service.dart';
+import 'package:calendar_scheduler/utils/repeat_date_helper.dart';
 import 'package:calendar_scheduler/widgets/app_dialog.dart';
 import 'package:calendar_scheduler/widgets/app_snack_bar.dart';
 import 'package:calendar_scheduler/widgets/color_tag_selector.dart';
@@ -55,12 +56,20 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
   void initState() {
     super.initState();
 
-    // 수정 모드일 경우 기존 일정의 시간과 내용을 초깃값으로 세팅
+    // 전달받은 날짜를 UTC 자정 기준으로 가장 먼저 초기화
+    _selectedDate = DateTime.utc(
+      widget.selectedDate.year,
+      widget.selectedDate.month,
+      widget.selectedDate.day,
+    );
+
+    // 수정 모드일 경우 기존 일정 값 복원
     if (widget.existingSchedule != null) {
       startTime = widget.existingSchedule!.startTime;
       endTime = widget.existingSchedule!.endTime;
       startMinute = widget.existingSchedule?.startMinute ?? 0;
       endMinute = widget.existingSchedule?.endMinute ?? 0;
+      _repeatType = widget.existingSchedule!.repeatType;
       content = widget.existingSchedule!.content;
       // 수정 모드일 경우 기존 장소 및 메모를 불러오고, 새 일정이면 빈 칸('')으로 시작
       _locationController.text = widget.existingSchedule?.location ?? '';
@@ -68,19 +77,18 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
       _reminderMinutes = widget.existingSchedule?.reminderMinutes;   // 기존 알림 값 복원
     }
 
-    // 전달받은 날짜를 UTC 자정 기준으로 초기화
-    _selectedDate = DateTime.utc(
-      widget.selectedDate.year,
-      widget.selectedDate.month,
-      widget.selectedDate.day,
-    );
-
-    // 기본 일정 반복 종료일은 선택된 날짜로부터 7일 뒤로 초기화
-    _repeatEndDate = DateTime.utc(
-      _selectedDate.year,
-      _selectedDate.month,
-      _selectedDate.day + 7,
-    );
+    // _selectedDate가 준비된 뒤에 반복 종료일 초기화
+    // 기본 일정 반복 종료일 설정 (기존 반복 종료일이 있으면 복원, 없으면 +7일)
+    if (widget.existingSchedule?.repeatEndDate != null) {
+      final savedEnd = widget.existingSchedule!.repeatEndDate!;
+      _repeatEndDate = DateTime.utc(savedEnd.year, savedEnd.month, savedEnd.day);
+    } else {
+      _repeatEndDate = DateTime.utc(
+        _selectedDate.year,
+        _selectedDate.month,
+        _selectedDate.day + 7,
+      );
+    }
 
     // 기존 일정 색상 태그 복원
     if (widget.existingSchedule?.colorHex != null) {
@@ -452,6 +460,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
     // debugPrint('endTime: $endTime');   // 종료 시간 출력
     // debugPrint('content: $content');   // 내용 출력
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
     if (endTime * 60 + endMinute <= startTime * 60 + startMinute) {
       AppSnackBar.showError(context, l10n.endTimeAfterStartError);
@@ -469,30 +478,80 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
     try {
       final provider = context.read<ScheduleProvider>();
 
+      // '단순 내용' 및 '시간 수정'과 '반복 주기 변경' 정확히 구분
       if (widget.existingSchedule != null) {
-        if (_repeatType == RepeatType.none) {
-          // 반복이 없으면 기존 일정 1개만 수정
-          await provider.updateSchedule(
-            oldSchedule: widget.existingSchedule!,
-            newSchedule: widget.existingSchedule!.copyWith(
-              date: _selectedDate,
-              startTime: startTime,
-              endTime: endTime,
-              startMinute: startMinute,
-              endMinute: endMinute,
-              content: content!,
-              location: locationValue,
-              memo: memoValue,
-              colorHex: colorToHex(_selectedColor),
-              reminderMinutes: _reminderMinutes,
-            ),
+        final oldSchedule = widget.existingSchedule!;
+        final isSameRepeatRule =
+            _repeatType == oldSchedule.repeatType &&
+            (_repeatType == RepeatType.none ||
+                oldSchedule.repeatEndDate == null ||
+                RepeatDateHelper.normalizeDate(oldSchedule.repeatEndDate!) ==
+                    RepeatDateHelper.normalizeDate(_repeatEndDate));
+
+        // 반복이 없으면 기존 일정 1개만 수정
+        if (isSameRepeatRule) {
+          final updatedModel = oldSchedule.copyWith(
+            date: _selectedDate,
+            startTime: startTime,
+            endTime: endTime,
+            startMinute: startMinute,
+            endMinute: endMinute,
+            content: content!,
+            location: locationValue,
+            memo: memoValue,
+            colorHex: colorToHex(_selectedColor),
+            reminderMinutes: _reminderMinutes,
+            repeatType: _repeatType,
+            repeatEndDate: _repeatType == RepeatType.none ? null : _repeatEndDate,
           );
+
+          if (_repeatType != RepeatType.none &&
+              provider.hasMatchingSchedules(oldSchedule)) {
+            setState(() => _isLoading = false);
+            final choice = await AppDialog.showThreeOptions<String>(
+              context,
+              title: l10n.updateScheduleTitle,
+              content: l10n.updateRecurringContent,
+              firstOptionText: l10n.updateThisOnly,
+              firstOptionValue: 'Single',
+              secondOptionText: l10n.updateAllRecurring,
+              secondOptionValue: 'All',
+              secondOptionColor: isDark ? darkPrimaryColor : primaryColor,
+            );
+            if (choice == null || !context.mounted) return;
+
+            setState(() => _isLoading = true);
+            if (choice == 'All') {
+              await provider.updateMatchingSchedules(
+                oldSchedule: oldSchedule,
+                newTemplate: updatedModel,
+              );
+            } else {
+              // '이 일정만 수정' 시 개별 단독 일정으로 분리
+              await provider.updateSchedule(
+                oldSchedule: oldSchedule,
+                newSchedule: updatedModel.copyWith(
+                  repeatType: RepeatType.none,
+                  repeatEndDate: null,
+                ),
+              );
+            }
+          } else {
+            await provider.updateSchedule(
+              oldSchedule: oldSchedule,
+              newSchedule: updatedModel,
+            );
+          }
         } else {
-          // 반복 선택하면 기존 일정 삭제 후 해당 날짜부터 반복 일정으로 일괄 전환
-          await provider.deleteSchedule(
-            id: widget.existingSchedule!.id,
-            date: widget.existingSchedule!.date,
-          );
+          // 반복 주기(또는 종료일) 자체가 변경된 경우 기존 반복 일정 정리 후 재생성
+          if (provider.hasMatchingSchedules(oldSchedule)) {
+            await provider.deleteMatchingSchedules(oldSchedule);
+          } else {
+            await provider.deleteSchedule(
+              id: oldSchedule.id,
+              date: oldSchedule.date,
+            );
+          }
           await provider.createRepeatedSchedules(
             baseSchedule: ScheduleModel(
               id: 'new_model',   // 임시 ID (어떤 값을 넣어도 서버에서 자동으로 생성된 값으로 대체)
@@ -506,30 +565,13 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
               memo: memoValue,
               colorHex: colorToHex(_selectedColor),
               reminderMinutes: _reminderMinutes,
+              repeatType: _repeatType,
+              repeatEndDate: _repeatEndDate,
             ),
             repeatType: _repeatType,
             endDate: _repeatEndDate,
           );
         }
-      } else {
-        // 새 일정 생성
-        await provider.createRepeatedSchedules(
-          baseSchedule: ScheduleModel(
-            id: 'new_model',   // 임시 ID (어떤 값을 넣어도 서버에서 자동으로 생성된 값으로 대체)
-            date: _selectedDate,
-            startTime: startTime,
-            endTime: endTime,
-            startMinute: startMinute,
-            endMinute: endMinute,
-            content: content!,
-            location: locationValue,
-            memo: memoValue,
-            colorHex: colorToHex(_selectedColor),
-            reminderMinutes: _reminderMinutes,
-          ),
-          repeatType: _repeatType,
-          endDate: _repeatEndDate,
-        );
       }
 
       // 비동기 작업 완료 후 위젯이 여전히 화면에 있을 때만 홈 화면으로 복귀

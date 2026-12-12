@@ -118,6 +118,10 @@
   "repeatWeekly": "Weekly",
   "repeatMonthly": "Monthly",
   "repeatYearly": "Yearly",
+  "updateScheduleTitle": "Update Schedule",
+  "updateRecurringContent": "This looks like a recurring schedule!\nHow would you like to update it?",
+  "updateThisOnly": "This only",
+  "updateAllRecurring": "All recurring",
 
   "reminderLabel": "Reminder",
   "reminderNone": "None",

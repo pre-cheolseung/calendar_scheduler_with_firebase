@@ -234,6 +234,8 @@ class ScheduleProvider extends ChangeNotifier {
       final tempSchedule = baseSchedule.copyWith(
         id: tempId,
         date: normalizedDate,
+        repeatType: repeatType,
+        repeatEndDate: RepeatDateHelper.normalizeDate(endDate),
       );
       return (date: normalizedDate, tempId: tempId, tempSchedule: tempSchedule);
     }).toList();
@@ -364,6 +366,47 @@ class ScheduleProvider extends ChangeNotifier {
 
     _syncHomeWidget();
     notifyListeners();   // 리슨하는 위젯들 업데이트 (HomeScreen 위젯의 build 함수 재실행)
+  }
+
+  // 캐시에 있는 동일한 시간 및 내용의 반복 일정을 모두 일괄 수정
+  Future<void> updateMatchingSchedules({
+    required ScheduleModel oldSchedule,
+    required ScheduleModel newTemplate,
+  }) async {
+    final List<ScheduleModel> targetsToUpdate = [];
+
+    for (final schedules in cache.values) {
+      for (final item in schedules) {
+        if (item.startTime == oldSchedule.startTime &&
+            item.endTime == oldSchedule.endTime &&
+            item.content == oldSchedule.content) {
+          targetsToUpdate.add(item);
+        }
+      }
+    }
+
+    if (targetsToUpdate.isEmpty) return;
+
+    // 날짜가 바뀌었는지 계산 (하루 뒤로 미뤘으면 모든 반복 일정도 +1일 이동)
+    final oldNormalized = RepeatDateHelper.normalizeDate(oldSchedule.date);
+    final newNormalized = RepeatDateHelper.normalizeDate(newTemplate.date);
+    final dayDiff = newNormalized.difference(oldNormalized).inDays;
+
+    for (final item in targetsToUpdate) {
+      final shiftedDate = DateTime.utc(
+        item.date.year,
+        item.date.month,
+        item.date.day + dayDiff,
+      );
+      await updateSchedule(
+        oldSchedule: item,
+        newSchedule: newTemplate.copyWith(
+          id: item.id,
+          date: shiftedDate,
+          isDone: item.isDone,
+        ),
+      );
+    }
   }
 
   // 일정 완료 여부(isDone)를 토글하는 함수

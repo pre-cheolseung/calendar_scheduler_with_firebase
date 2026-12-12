@@ -626,6 +626,30 @@ abstract class AppLocalizations {
   /// **'Yearly'**
   String get repeatYearly;
 
+  /// No description provided for @updateScheduleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Schedule'**
+  String get updateScheduleTitle;
+
+  /// No description provided for @updateRecurringContent.
+  ///
+  /// In en, this message translates to:
+  /// **'This looks like a recurring schedule!\nHow would you like to update it?'**
+  String get updateRecurringContent;
+
+  /// No description provided for @updateThisOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'This only'**
+  String get updateThisOnly;
+
+  /// No description provided for @updateAllRecurring.
+  ///
+  /// In en, this message translates to:
+  /// **'All recurring'**
+  String get updateAllRecurring;
+
   /// No description provided for @reminderLabel.
   ///
   /// In en, this message translates to:

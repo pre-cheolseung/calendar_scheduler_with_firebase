@@ -284,6 +284,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get repeatYearly => 'Yearly';
 
   @override
+  String get updateScheduleTitle => 'Update Schedule';
+
+  @override
+  String get updateRecurringContent =>
+      'This looks like a recurring schedule!\nHow would you like to update it?';
+
+  @override
+  String get updateThisOnly => 'This only';
+
+  @override
+  String get updateAllRecurring => 'All recurring';
+
+  @override
   String get reminderLabel => 'Reminder';
 
   @override

@@ -281,6 +281,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get repeatYearly => '매년';
 
   @override
+  String get updateScheduleTitle => '일정 수정';
+
+  @override
+  String get updateRecurringContent => '반복 일정으로 보입니다!\n어떻게 수정하시겠습니까?';
+
+  @override
+  String get updateThisOnly => '이 일정만';
+
+  @override
+  String get updateAllRecurring => '모든 반복 일정';
+
+  @override
   String get reminderLabel => '알림';
 
   @override

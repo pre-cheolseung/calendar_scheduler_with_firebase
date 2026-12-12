@@ -1,3 +1,5 @@
+import 'package:calendar_scheduler/models/repeat_type.dart';
+
 const Object _sentinel = Object();
 
 class ScheduleModel {
@@ -7,6 +9,8 @@ class ScheduleModel {
   final int endTime;
   final int startMinute;   // 시작 분 (0, 15, 30, 45)
   final int endMinute;   // 종료 분 (0, 15, 30, 45)
+  final RepeatType repeatType;   // 반복 주기 (Default: RepeatType.none)
+  final DateTime? repeatEndDate;   // 반복 종료일 (선택 사항)
   final String content;
   final String? location;   // 장소 (선택 사항)
   final String? memo;   // 상세 메모 (선택 사항)
@@ -21,6 +25,8 @@ class ScheduleModel {
     required this.endTime,
     this.startMinute = 0,
     this.endMinute = 0,
+    this.repeatType = RepeatType.none,
+    this.repeatEndDate,
     required this.content,
     this.location,
     this.memo,
@@ -38,6 +44,13 @@ class ScheduleModel {
       endTime = json['endTime'],
       startMinute = json['startMinute'] ?? 0,
       endMinute = json['endMinute'] ?? 0,
+      repeatType = RepeatType.values.firstWhere(
+        (e) => e.name == json['repeatType'],
+        orElse: () => RepeatType.none,
+      ),
+      repeatEndDate = json['repeatEndDate'] != null
+          ? DateTime.tryParse(json['repeatEndDate'])
+          : null,
       content = json['content'],
       location = json['location'],
       memo = json['memo'],
@@ -54,6 +67,10 @@ class ScheduleModel {
       'endTime': endTime,
       'startMinute': startMinute,
       'endMinute': endMinute,
+      if (repeatType != RepeatType.none) 'repeatType': repeatType.name,
+      if (repeatType != RepeatType.none && repeatEndDate != null)
+      'repeatEndDate':
+          '${repeatEndDate!.year}${repeatEndDate!.month.toString().padLeft(2, '0')}${repeatEndDate!.day.toString().padLeft(2, '0')}',
       'content': content,
       if (location != null && location!.isNotEmpty) 'location': location,
       if (memo != null && memo!.isNotEmpty) 'memo': memo,
@@ -72,6 +89,8 @@ class ScheduleModel {
     int? endTime,
     int? startMinute,
     int? endMinute,
+    RepeatType? repeatType,
+    Object? repeatEndDate = _sentinel,
     String? content,
     Object? location = _sentinel,
     Object? memo = _sentinel,
@@ -86,6 +105,10 @@ class ScheduleModel {
       endTime: endTime ?? this.endTime,
       startMinute: startMinute ?? this.startMinute,
       endMinute: endMinute ?? this.endMinute,
+      repeatType: repeatType ?? this.repeatType,
+      repeatEndDate: identical(repeatEndDate, _sentinel)
+          ? this.repeatEndDate
+          : repeatEndDate as DateTime?,
       content: content ?? this.content,
       location: identical(location, _sentinel) ? this.location : location as String?,
       memo: identical(memo, _sentinel) ? this.memo : memo as String?,
