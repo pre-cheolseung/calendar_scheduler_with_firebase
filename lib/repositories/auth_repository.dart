@@ -6,7 +6,7 @@ class AuthRepository {
 
   // 주소가 잘리지 않도록 정확한 구글 캘린더 읽기 전용 스코프 생성
   static const List<String> _calendarScopes = <String>[
-    'https://www.googleapis.com/auth/calendar.readonly',
+    'https://www.googleapis.com/auth/calendar',
   ];
 
   // serverClientId는 생략 (android/app/google-services.json의 설정을 자동 인식)

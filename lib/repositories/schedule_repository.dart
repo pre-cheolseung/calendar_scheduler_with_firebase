@@ -60,7 +60,7 @@ class ScheduleRepository {
     final snapshot = await _firestore
         .collection('users')
         .doc(uid)
-        .collection('schedules')
+        .collection('schedule')
         .get();
 
     final batch = _firestore.batch();

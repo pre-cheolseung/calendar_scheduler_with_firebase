@@ -101,6 +101,8 @@
   "updateRecurringContent": "반복 일정으로 보입니다!\n어떻게 수정하시겠습니까?",
   "updateThisOnly": "이 일정만",
   "updateAllRecurring": "모든 반복 일정",
+  "googleRecurringSingleUpdated": "Google 반복 일정 중 해당 날짜만 수정되었습니다!",
+  "googleEventUpdateFailed": "Google 캘린더 일정 수정에 실패했습니다! 다시 시도해 주세요!",
 
   "reminderLabel": "알림",
   "reminderNone": "없음",

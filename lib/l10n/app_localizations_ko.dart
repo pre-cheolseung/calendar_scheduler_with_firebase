@@ -293,6 +293,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get updateAllRecurring => '모든 반복 일정';
 
   @override
+  String get googleRecurringSingleUpdated => 'Google 반복 일정 중 해당 날짜만 수정되었습니다!';
+
+  @override
+  String get googleEventUpdateFailed => 'Google 캘린더 일정 수정에 실패했습니다! 다시 시도해 주세요!';
+
+  @override
   String get reminderLabel => '알림';
 
   @override

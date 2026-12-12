@@ -297,6 +297,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateAllRecurring => 'All recurring';
 
   @override
+  String get googleRecurringSingleUpdated =>
+      'Only this occurrence of the Google recurring event was updated!';
+
+  @override
+  String get googleEventUpdateFailed =>
+      'Failed to update Google Calendar event! Please try again!';
+
+  @override
   String get reminderLabel => 'Reminder';
 
   @override

@@ -168,4 +168,172 @@ class GoogleCalendarRepository {
 
     return result;
   }
+
+  // 'google_xxx' ID에서 실제 Google Calendar 이벤트 ID만 추출
+  String _extractRawEventId(String scheduleId) {
+    return scheduleId.startsWith('google_')
+        ? scheduleId.substring('google_'.length)
+        : scheduleId;
+  }
+
+  // 반복 일정 인스턴스 ID('abc123_20261212T000000Z')에서 원본 마스터 ID('abc123') 추출
+  String? _extractMasterEventId(String rawId) {
+    final match = RegExp(r'^(.+)_\d{8}(T\d{6}Z)?$').firstMatch(rawId);
+    return match?.group(1);
+  }
+
+  // ScheduleModel을 Google Calendar API 요청 바디(Map)로 변환
+  Map<String, dynamic> _toGoogleEventBody(ScheduleModel schedule) {
+    final isAllDay = schedule.startTime == 0 &&
+        schedule.startMinute == 0 &&
+        schedule.endTime == 24 &&
+        schedule.endMinute == 0;
+
+    final Map<String, dynamic> startMap;
+    final Map<String, dynamic> endMap;
+
+    if (isAllDay) {
+      final startStr =
+          '${schedule.date.year}-${schedule.date.month.toString().padLeft(2, '0')}-${schedule.date.day.toString().padLeft(2, '0')}';
+      final nextDay = DateTime.utc(
+        schedule.date.year,
+        schedule.date.month,
+        schedule.date.day + 1,
+      );
+      final endStr =
+          '${nextDay.year}-${nextDay.month.toString().padLeft(2, '0')}-${nextDay.day.toString().padLeft(2, '0')}';
+      startMap = {'date': startStr};
+      endMap = {'date': endStr};
+    } else {
+      final startLocal = DateTime(
+        schedule.date.year,
+        schedule.date.month,
+        schedule.date.day,
+        schedule.startTime,
+        schedule.startMinute,
+      );
+      final endLocal = schedule.endTime == 24
+          ? DateTime(
+              schedule.date.year,
+              schedule.date.month,
+              schedule.date.day + 1,
+              0,
+              0,
+            )
+          : DateTime(
+              schedule.date.year,
+              schedule.date.month,
+              schedule.date.day,
+              schedule.endTime,
+              schedule.endMinute,
+            );
+      startMap = {
+        'date': null,   // 기존 종일(date) 필드 명시적 해제
+        'dateTime': startLocal.toUtc().toIso8601String(),
+        'timeZone': 'Asia/Seoul',
+      };
+      endMap = {
+        'date': null,   // 기존 종일(date) 필드 명시적 해제
+        'dateTime': endLocal.toUtc().toIso8601String(),
+        'timeZone': 'Asia/Seoul',
+      };
+    }
+
+    return {
+      'summary': schedule.content,
+      'location': schedule.location ?? '',
+      'description': schedule.memo ?? '',
+      'start': startMap,
+      'end': endMap,
+      if (!isAllDay)
+        'reminders': schedule.reminderMinutes != null
+            ? {
+                'useDefault': false,
+                'overrides': [
+                  {'method': 'popup', 'minutes': schedule.reminderMinutes},
+                ],
+              }
+            : {'useDefault': false, 'overrides': []},
+    };
+  }
+
+  // Google 캘린더에 새 일정 생성 (POST) -> 생성된 'google_이벤트ID' 반환
+  Future<String?> createGoogleEvent(ScheduleModel schedule) async {
+    final headers = await authRepository.getGoogleCalendarHeaders();
+    if (headers == null) return null;
+
+    final uri = Uri.https(
+      'www.googleapis.com',
+      '/calendar/v3/calendars/primary/events',
+    );
+
+    final response = await http.post(
+      uri,
+      headers: {
+        ...headers,
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode(_toGoogleEventBody(schedule)),
+    );
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      final createdId = data['id'] as String?;
+      return createdId != null ? 'google_$createdId' : null;
+    }
+    return null;
+  }
+
+  // Google 캘린더 일정 수정 (PATCH)
+  Future<bool> updateGoogleEvent(ScheduleModel schedule) async {
+    final headers = await authRepository.getGoogleCalendarHeaders();
+    if (headers == null) return false;
+
+    final rawId = Uri.encodeComponent(_extractRawEventId(schedule.id));
+    final uri = Uri.https(
+      'www.googleapis.com',
+      '/calendar/v3/calendars/primary/events/$rawId',
+    );
+
+    final response = await http.patch(
+      uri,
+      headers: {
+        ...headers,
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode(_toGoogleEventBody(schedule)),
+    );
+    // debugPrint('Google PATCH (${response.statusCode}): ${response.body}');
+    return response.statusCode == 200;
+  }
+
+  // Google 캘린더 일정 삭제 (DELETE: 반복 인스턴스 실패 시 원본 마스터 ID로 자동 재시도)
+  Future<bool> deleteGoogleEvent(String scheduleId) async {
+    final headers = await authRepository.getGoogleCalendarHeaders();
+    if (headers == null) return false;
+
+    final rawId = _extractRawEventId(scheduleId);
+    final uri = Uri.https(
+      'www.googleapis.com',
+      '/calendar/v3/calendars/primary/events/${Uri.encodeComponent(rawId)}',
+    );
+
+    final response = await http.delete(uri, headers: headers);
+    // debugPrint('Google DELETE (${response.statusCode}): ${response.body}');
+    if (response.statusCode == 200 || response.statusCode == 204) {
+      return true;
+    }
+
+    // 반복 일정 인스턴스 개별 삭제 실패 시 원본 마스터 ID로 재시도
+    final masterId = _extractMasterEventId(rawId);
+    if (masterId != null) {
+      final masterUri = Uri.https(
+        'www.googleapis.com',
+        '/calendar/v3/calendars/primary/events/${Uri.encodeComponent(masterId)}',
+      );
+      final retry = await http.delete(masterUri, headers: headers);
+      return retry.statusCode == 200 || retry.statusCode == 204;
+    }
+
+    return false;
+  }
 }

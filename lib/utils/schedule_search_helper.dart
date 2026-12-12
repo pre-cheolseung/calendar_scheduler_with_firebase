@@ -1,3 +1,4 @@
+import 'package:calendar_scheduler/models/repeat_type.dart';
 import 'package:calendar_scheduler/models/schedule_model.dart';
 
 // 캐시된 일정 목록에서 검색 및 반복 일정 판별을 수행하는 순수 헬퍼
@@ -41,19 +42,23 @@ class ScheduleSearchHelper {
     Map<DateTime, List<ScheduleModel>> cache,
     ScheduleModel target,
   ) {
-    int matchCount = 0;
+    // 반복 주기가 명시된 일정이면 무조건 반복 일정
+    if (target.repeatType != RepeatType.none) return true;
 
+    // 구버전 데이터 호환: repeatType 필드가 없더라도 시간 및 내용이 같은 일정이 2개 이상이면 반복 일정
+    int matchCount = 0;
     for (final schedules in cache.values) {
       for (final item in schedules) {
         if (item.startTime == target.startTime &&
             item.endTime == target.endTime &&
+            item.startMinute == target.startMinute &&
+            item.endMinute == target.endMinute &&
             item.content == target.content) {
           matchCount++;
           if (matchCount >= 2) return true;
         }
       }
     }
-
     return false;
   }
 }

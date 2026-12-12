@@ -162,6 +162,28 @@ class ScheduleProvider extends ChangeNotifier {
       date: targetDate,   // 정규화된 날짜 적용
     );
 
+    // 구글 일정 생성 처리
+    if (schedule.id.startsWith('google_')) {
+      final createdId = await _googleSyncHelper.createEvent(
+        schedule.copyWith(date: targetDate),
+      );
+      if (createdId != null) {
+        final createdGoogle = schedule.copyWith(
+          id: createdId,
+          date: targetDate,
+        );
+        cache.update(
+          targetDate,
+          (value) => RepeatDateHelper.sortSchedules([...value, createdGoogle]),
+          ifAbsent: () => [createdGoogle],
+        );
+        await NotificationService.instance.scheduleReminder(createdGoogle);
+        _syncHomeWidget();
+        notifyListeners();
+      }
+      return;
+    }
+
     // 긍정적 응답 구간 (서버에서 응답을 받기 전에 캐시를 먼저 업데이트)
     cache.update(
       targetDate,
@@ -194,6 +216,7 @@ class ScheduleProvider extends ChangeNotifier {
       await NotificationService.instance.scheduleReminder(finalSchedule);
     } catch (e) {
       // 생성 실패 시 캐시 롤백
+      // debugPrint('createSchedule Error: $e');
       cache.update(
         targetDate,
         (value) => value.where((e) => e.id != tempId).toList(),
@@ -303,6 +326,46 @@ class ScheduleProvider extends ChangeNotifier {
     final uuid = Uuid();
     final tempId = uuid.v4();
     final tempSchedule = newSchedule.copyWith(id: tempId);
+
+    // Google 일정 분기 처리
+    if (oldSchedule.id.startsWith('google_')) {
+      final updatedGoogle = newSchedule.copyWith(
+        id: oldSchedule.id,
+        date: newDate,
+      );
+      if (cache.containsKey(oldDate)) {
+        cache[oldDate]!.removeWhere((e) => e.id == oldSchedule.id);
+        if (cache[oldDate]!.isEmpty) cache.remove(oldDate);
+      }
+      cache.update(
+        newDate,
+        (value) => RepeatDateHelper.sortSchedules([...value, updatedGoogle]),
+        ifAbsent: () => [updatedGoogle],
+      );
+      _syncHomeWidget();
+      notifyListeners();
+
+      final ok = await _googleSyncHelper.updateEvent(updatedGoogle);
+      if (ok) {
+        await NotificationService.instance.cancelReminder(oldSchedule.id);
+        await NotificationService.instance.scheduleReminder(updatedGoogle);
+      } else {
+        // Google 서버 수정 실패 시 앱 화면 캐시를 원래 일정(oldSchedule)으로 복원!
+        if (cache.containsKey(newDate)) {
+          cache[newDate]!.removeWhere((e) => e.id == updatedGoogle.id);
+          if (cache[newDate]!.isEmpty) cache.remove(newDate);
+        }
+        cache.update(
+          oldDate,
+          (value) => RepeatDateHelper.sortSchedules([...value, oldSchedule]),
+          ifAbsent: () => [oldSchedule],
+        );
+        _syncHomeWidget();
+        notifyListeners();
+        throw Exception('google_update_failed');
+      }
+      return;
+    }
 
     // 긍정적 응답 구간: 기존 날짜 캐시에서 제거 후 새 날짜 캐시에 추가
     if (cache.containsKey(oldDate)) {
@@ -507,6 +570,13 @@ class ScheduleProvider extends ChangeNotifier {
     try {
       await scheduleRepository.deleteSchedule(id: id);   // API 요청
       await NotificationService.instance.cancelReminder(id);   // 서버 삭제 후 알림 삭제
+
+      if (id.startsWith('google_')) {
+        await _googleSyncHelper.deleteEvent(id);
+      } else {
+        await scheduleRepository.deleteSchedule(id: id);
+      }
+      await NotificationService.instance.cancelReminder(id);
     } catch (e) {
       if (targetSchedule != null) {
         cache.update(

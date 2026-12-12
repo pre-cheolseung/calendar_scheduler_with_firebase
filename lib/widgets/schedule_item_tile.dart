@@ -5,7 +5,6 @@ import 'package:calendar_scheduler/l10n/app_localizations.dart';
 import 'package:calendar_scheduler/models/schedule_model.dart';
 import 'package:calendar_scheduler/providers/schedule_provider.dart';
 import 'package:calendar_scheduler/widgets/app_dialog.dart';
-import 'package:calendar_scheduler/widgets/app_snack_bar.dart';
 import 'package:calendar_scheduler/widgets/schedule_bottom_sheet.dart';
 import 'package:calendar_scheduler/widgets/schedule_card.dart';
 
@@ -36,10 +35,6 @@ class ScheduleItemTile extends StatelessWidget {
       direction: DismissDirection.endToStart,   // 밀기 방향 (오른쪽에서 왼쪽)
       // 삭제 전 구글 일정 여부 및 반복 일정 여부 확인
       confirmDismiss: (DismissDirection direction) async {
-        if (isGoogleEvent) {
-          AppSnackBar.showInfo(context, l10n.googleEventReadOnly);
-          return false;   // 카드가 삭제되지 않고 원래 자리로 복귀
-        }
         if (!provider.hasMatchingSchedules(schedule)) {
           deleteAll = false;
           return true;
@@ -99,13 +94,6 @@ class ScheduleItemTile extends StatelessWidget {
         ),
         child: GestureDetector(
           onTap: () {
-            if (isGoogleEvent) {
-              AppSnackBar.showInfo(
-                context,
-                l10n.googleEventReadOnly,
-              );
-              return;
-            }
             showModalBottomSheet(
               context: context,
               backgroundColor: Colors.transparent,

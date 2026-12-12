@@ -109,6 +109,9 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;   // 키보드 높이
+    // 구글 캘린더에서 불러온 일정은 현재 앱의 5가지 색상 태그나 반복 저장 구조가 없기 때문에,
+    // 구글 일정을 수정할 때는 두 위젯만 화면에서 숨기고 제목·날짜·시간·장소·메모·알림만 수정
+    final isGoogleEvent = widget.existingSchedule?.id.startsWith('google_') ?? false;
 
     // PopScope로 로딩 중 안드로이드 뒤로가기 버튼 차단
     return PopScope(
@@ -296,22 +299,25 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                   ),
                                   const SizedBox(height: 12.0),
                                   // 일정 반복 주기 선택 영역
-                                  RepeatSelector(
-                                    selectedDate: _selectedDate,
-                                    repeatType: _repeatType,
-                                    repeatEndDate: _repeatEndDate,
-                                    onRepeatTypeChanged: (type) {
-                                      FocusScope.of(context).unfocus();   // 터치하면 키보드와 커서 숨김
-                                      setState(() {
-                                        _repeatType = type;
-                                      });
-                                    },
-                                    onEndDateChanged: (date) {
-                                      setState(() {
-                                        _repeatEndDate = date;
-                                      });
-                                    },
-                                  ),
+                                  // 구글 캘린더에서 불러온 일정은 현재 앱의 반복 저장 구조가 없음
+                                  if (!isGoogleEvent) ...[
+                                    RepeatSelector(
+                                      selectedDate: _selectedDate,
+                                      repeatType: _repeatType,
+                                      repeatEndDate: _repeatEndDate,
+                                      onRepeatTypeChanged: (type) {
+                                        FocusScope.of(context).unfocus();   // 터치하면 키보드와 커서 숨김
+                                        setState(() {
+                                          _repeatType = type;
+                                        });
+                                      },
+                                      onEndDateChanged: (date) {
+                                        setState(() {
+                                          _repeatEndDate = date;
+                                        });
+                                      },
+                                    ),
+                                  ],
                                   const SizedBox(height: 12.0),
                                   // 일정 내용 입력창
                                   CustomTextField(
@@ -331,15 +337,18 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                   ),
                                   const SizedBox(height: 12.0),
                                   // 일정 색상 태그
-                                  ColorTagSelector(
-                                    selectedColor: _selectedColor,
-                                    onColorSelected: (color) {
-                                      FocusScope.of(context).unfocus();   // 터치하면 키보드와 커서 숨김
-                                      setState(() {
-                                        _selectedColor = color;
-                                      });
-                                    },
-                                  ),
+                                  // 구글 캘린더에서 불러온 일정은 현재 앱의 색상 태그 구조가 없음
+                                  if (!isGoogleEvent) ...[
+                                    ColorTagSelector(
+                                      selectedColor: _selectedColor,
+                                      onColorSelected: (color) {
+                                        FocusScope.of(context).unfocus();   // 터치하면 키보드와 커서 숨김
+                                        setState(() {
+                                          _selectedColor = color;
+                                        });
+                                      },
+                                    ),
+                                  ],
                                   const SizedBox(height: 12.0),
                                   // 알림 시간 선택
                                   ReminderSelector(
@@ -574,10 +583,24 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
         }
       }
 
+      // 구글 반복 일정 인스턴스를 수정한 경우 안내 스낵바 표시
+      if (widget.existingSchedule != null &&
+          widget.existingSchedule!.id.startsWith('google_') &&
+          RegExp(r'_\d{8}(T\d{6}Z)?$').hasMatch(widget.existingSchedule!.id) &&
+          context.mounted) {
+        AppSnackBar.showInfo(context, l10n.googleRecurringSingleUpdated);
+      }
+
       // 비동기 작업 완료 후 위젯이 여전히 화면에 있을 때만 홈 화면으로 복귀
       if (context.mounted) {
         Navigator.of(context).pop();
       }
+    } on Exception catch (e) {
+      if (!context.mounted) return;
+      final message = e.toString().contains('google_update_failed')
+          ? l10n.googleEventUpdateFailed
+          : l10n.authFailedWithCode('$e');
+      AppSnackBar.showError(context, message);
     } finally {
       // 에러가 발생해 화면이 안 닫혔을 때도 로딩 상태를 안전하게 해제
       if (mounted) {
@@ -593,6 +616,8 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
     formKey.currentState!.save();
 
     final l10n = AppLocalizations.of(context)!;
+    final isGoogleEvent =
+        widget.existingSchedule?.id.startsWith('google_') ?? false;
     if (endTime * 60 + endMinute <= startTime * 60 + startMinute) {
       AppSnackBar.showError(context, l10n.endTimeAfterStartError);
       return;
@@ -618,31 +643,57 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
     final locationValue = rawLocation.isEmpty ? null : rawLocation;
     final memoValue = rawMemo.isEmpty ? null : rawMemo;
 
+    // 원래 설정된 반복 기간(일수)만큼 새 시작일 기준으로 종료일 자동 계산
+    final durationDays = _repeatEndDate.difference(_selectedDate).inDays;
+    final targetEndDate = DateTime.utc(
+      targetDate.year,
+      targetDate.month,
+      targetDate.day + (durationDays > 0 ? durationDays : 7),
+    );
+
     // 로딩 시작 (터치 차단 및 프로그레스 바 표시)
     setState(() => _isLoading = true);
     try {
       final provider = context.read<ScheduleProvider>();
-      await provider.createRepeatedSchedules(
-        baseSchedule: ScheduleModel(
-          id: 'new_model',   // 임시 ID (어떤 값을 넣어도 서버에서 자동으로 생성된 값으로 대체)
-          date: targetDate,
-          startTime: startTime,
-          endTime: endTime,
-          startMinute: startMinute,
-          endMinute: endMinute,
-          content: content!,
-          location: locationValue,
-          memo: memoValue,
-          colorHex: colorToHex(_selectedColor),
-          reminderMinutes: _reminderMinutes,
-        ),
-        repeatType: RepeatType.none,
-        endDate: targetDate,
+      final base = ScheduleModel(
+        id: isGoogleEvent ? 'google_new' : 'new_model',   // 임시 ID (어떤 값을 넣어도 서버에서 자동으로 생성된 값으로 대체)
+        date: targetDate,
+        startTime: startTime,
+        endTime: endTime,
+        startMinute: startMinute,
+        endMinute: endMinute,
+        repeatType: _repeatType,
+        repeatEndDate: _repeatType == RepeatType.none ? null : targetEndDate,
+        content: content!,
+        location: locationValue,
+        memo: memoValue,
+        colorHex: colorToHex(_selectedColor),
+        reminderMinutes: _reminderMinutes,
       );
 
+      if (_repeatType == RepeatType.none) {
+        await provider.createSchedule(schedule: base);
+      } else {
+        await provider.createRepeatedSchedules(
+          baseSchedule: base,
+          repeatType: _repeatType,
+          endDate: targetEndDate,
+        );
+      }
+
+      // 복제된 날짜로 달력 자동 이동 + 성공 스낵바 표시
+      provider.changeSelectedDate(date: targetDate);
+      if (!isGoogleEvent) {
+        await provider.getSchedules(date: targetDate);
+      }
+      // await provider.getSchedulesForMonth(targetDate);   // 다른 달로 복제한 경우 해당 월 일정도 로딩 후 날짜 이동
       if (!context.mounted) return;
       AppSnackBar.showSuccess(context, l10n.scheduleDuplicated);
       Navigator.of(context).pop();
+    } catch (e) {
+      // debugPrint('Create Error: $e');
+      if (!context.mounted) return;
+      AppSnackBar.showError(context, '$e');
     } finally {
       // 에러가 발생해 화면이 안 닫혔을 때도 로딩 상태를 안전하게 해제
       if (mounted) {

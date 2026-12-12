@@ -650,6 +650,18 @@ abstract class AppLocalizations {
   /// **'All recurring'**
   String get updateAllRecurring;
 
+  /// No description provided for @googleRecurringSingleUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Only this occurrence of the Google recurring event was updated!'**
+  String get googleRecurringSingleUpdated;
+
+  /// No description provided for @googleEventUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to update Google Calendar event! Please try again!'**
+  String get googleEventUpdateFailed;
+
   /// No description provided for @reminderLabel.
   ///
   /// In en, this message translates to:
