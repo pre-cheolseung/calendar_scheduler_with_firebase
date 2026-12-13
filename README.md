@@ -84,6 +84,7 @@ An app for saving and viewing schedules by date and time.
   - The previous schedule is moved to the bottom
   - Schedule completion can be marked with checkboxes
     (schedules are divided with a translucent card and horizontal lines)
+  - This month's schedule completion rate summary mini badge
 - Keyword search available
 - Google Calendar integration (read-only)
   - Real-time inquiry
@@ -97,6 +98,7 @@ An app for saving and viewing schedules by date and time.
 - Apply caching and positive responses to make it appear as if there is no latency
 - Delete account, including identity verification
 - Common componentization of AppDialog, AppSnackBar, LoadingOverlay, AppLifecycleObserver
+- Privacy Policy and Open Source License Page
 
 ## 기능
 
@@ -129,6 +131,7 @@ An app for saving and viewing schedules by date and time.
   - 카테고리(색상 태그 및 구글 일정) 필터링
   - 지난 시간 일정은 하단으로 이동
   - 체크박스로 일정 완료 표시 가능 (일정 카드 반투명 및 가로선으로 구분)
+  - 이번 달 일정 완료율(달성률) 요약 미니 배지
 - 키워드 검색 가능
 - 구글 캘린더 연동 (읽기 전용)
   - 실시간 조회
@@ -142,3 +145,4 @@ An app for saving and viewing schedules by date and time.
 - 레이턴시가 없는 것처럼 보이게 캐시와 긍정적 응답을 적용
 - 본인 재인증을 포함한 계정 삭제
 - AppDialog, AppSnackBar, LoadingOverlay, AppLifecycleObserver 공통 컴포넌트화
+- 개인정보처리방침 및 오픈소스 라이선스 화면

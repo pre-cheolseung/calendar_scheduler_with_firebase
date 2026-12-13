@@ -130,6 +130,21 @@ class ScheduleProvider extends ChangeNotifier {
     }
   }
 
+  // 특정 월의 완료된 일정 수, 전체 일정 수 반환
+  ({int completed, int total}) getMonthlyCompletionStats(DateTime month) {
+    int total = 0;
+    int completed = 0;
+
+    cache.forEach((date, list) {
+      if (date.year == month.year && date.month == month.month) {
+        total += list.length;
+        completed += list.where((s) => s.isDone).length;
+      }
+    });
+
+    return (completed: completed, total: total);
+  }
+
   // 구글 캘린더 일정만 단독으로 새로고침 (자동 새로고침 10초 쿨타임 포함)
   Future<bool> refreshGoogleEventsForMonth(
     DateTime month, {

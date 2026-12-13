@@ -149,6 +149,8 @@ class HomeTopBar extends StatelessWidget {
           ),
           // 계정 메뉴 버튼 (테마 전환 + 로그아웃 + 계정 삭제)
           PopupMenuButton<String>(
+            // 팝업 메뉴 박스의 좌우 여백 14px 통일을 위해 불필요한 강제 최소 및 최대 너비 해제
+            constraints: const BoxConstraints(),
             color: Theme.of(context).cardColor,
             menuPadding: EdgeInsets.zero,   // 메뉴 팝업 위아래 기본 8px 여백 완전 제거
             icon: Icon(
@@ -198,7 +200,9 @@ class HomeTopBar extends StatelessWidget {
                 PopupMenuItem(
                   value: 'theme',
                   height: 44.0,
+                  padding: const EdgeInsets.symmetric(horizontal: 14.0),   // 좌우 여백 14px로 통일
                   child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
                         themeIcon,
@@ -206,7 +210,13 @@ class HomeTopBar extends StatelessWidget {
                         size: 18.0,
                       ),
                       const SizedBox(width: 8.0),
-                      Text(themeLabel),
+                      Text(
+                        themeLabel,
+                        style: const TextStyle(
+                          fontSize: 13.0,
+                          letterSpacing: -0.2,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -214,7 +224,9 @@ class HomeTopBar extends StatelessWidget {
                 PopupMenuItem(
                   value: 'language',
                   height: 44.0,
+                  padding: const EdgeInsets.symmetric(horizontal: 14.0),   // 좌우 여백 14px로 통일
                   child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
                         Icons.language_rounded,
@@ -222,7 +234,13 @@ class HomeTopBar extends StatelessWidget {
                         size: 18.0,
                       ),
                       const SizedBox(width: 8.0),
-                      Text(l10n.languageLabel),
+                      Text(
+                        l10n.languageLabel,
+                        style: const TextStyle(
+                          fontSize: 13.0,
+                          letterSpacing: -0.2,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -230,6 +248,7 @@ class HomeTopBar extends StatelessWidget {
                 PopupMenuItem(
                   value: 'briefing',
                   height: 44.0,
+                  padding: const EdgeInsets.symmetric(horizontal: 14.0),   // 좌우 여백 14px로 통일
                   child: FutureBuilder<TimeOfDay?>(
                     future: NotificationService.instance.getDailyBriefingTime(),
                     builder: (context, snapshot) {
@@ -238,6 +257,7 @@ class HomeTopBar extends StatelessWidget {
                           ? null
                           : '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
                       return Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
                             time != null
@@ -251,6 +271,10 @@ class HomeTopBar extends StatelessWidget {
                             timeStr != null
                                 ? l10n.briefingMenuOn(timeStr)
                                 : l10n.briefingMenuOff,
+                            style: const TextStyle(
+                              fontSize: 13.0,
+                              letterSpacing: -0.2,
+                            ),
                           ),
                         ],
                       );
@@ -261,7 +285,9 @@ class HomeTopBar extends StatelessWidget {
                 PopupMenuItem(
                   value: 'privacy',
                   height: 44.0,
+                  padding: const EdgeInsets.symmetric(horizontal: 14.0),   // 좌우 여백 14px로 통일
                   child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
                         Icons.privacy_tip_outlined,
@@ -269,7 +295,13 @@ class HomeTopBar extends StatelessWidget {
                         size: 18.0,
                       ),
                       const SizedBox(width: 8.0),
-                      Text(l10n.appInfoAndPrivacy),
+                      Text(
+                        l10n.appInfoAndPrivacy,
+                        style: const TextStyle(
+                          fontSize: 13.0,
+                          letterSpacing: -0.2,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -277,7 +309,9 @@ class HomeTopBar extends StatelessWidget {
                 PopupMenuItem(
                   value: 'logout',
                   height: 44.0,
+                  padding: const EdgeInsets.symmetric(horizontal: 14.0),   // 좌우 여백 14px로 통일
                   child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
                         Icons.logout,
@@ -285,7 +319,13 @@ class HomeTopBar extends StatelessWidget {
                         size: 18.0,
                       ),
                       SizedBox(width: 8.0),
-                      Text(l10n.logout),
+                      Text(
+                        l10n.logout,
+                        style: const TextStyle(
+                          fontSize: 13.0,
+                          letterSpacing: -0.2,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -293,7 +333,9 @@ class HomeTopBar extends StatelessWidget {
                 PopupMenuItem(
                   value: 'delete',
                   height: 44.0,
+                  padding: const EdgeInsets.symmetric(horizontal: 14.0),   // 좌우 여백 14px로 통일
                   child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
                         Icons.person_remove_outlined,
@@ -303,9 +345,11 @@ class HomeTopBar extends StatelessWidget {
                       SizedBox(width: 8.0),
                       Text(
                         l10n.deleteAccount,
-                        style: TextStyle(
+                        style: const TextStyle(
                           color: errorColor,
                           fontWeight: FontWeight.w600,
+                          fontSize: 13.0,
+                          letterSpacing: -0.2,
                         ),
                       ),
                     ],
