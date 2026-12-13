@@ -182,6 +182,8 @@ class HomeTopBar extends StatelessWidget {
                 onLogoutPressed();
               } else if (value == 'delete') {
                 onDeleteAccountPressed();
+              } else if (value == 'privacy') {
+                _showPrivacyAndInfoDialog(context);
               }
             },
             itemBuilder: (context) {
@@ -253,6 +255,22 @@ class HomeTopBar extends StatelessWidget {
                         ],
                       );
                     },
+                  ),
+                ),
+                const PopupMenuDivider(height: 1),
+                PopupMenuItem(
+                  value: 'privacy',
+                  height: 44.0,
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.privacy_tip_outlined,
+                        color: accentColor,
+                        size: 18.0,
+                      ),
+                      const SizedBox(width: 8.0),
+                      Text(l10n.appInfoAndPrivacy),
+                    ],
                   ),
                 ),
                 const PopupMenuDivider(height: 1),
@@ -379,5 +397,103 @@ class HomeTopBar extends StatelessWidget {
           '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
       AppSnackBar.showSuccess(context, l10n.briefingEnabledInfo(newStr));
     }
+  }
+
+  // 개인정보처리방침 및 오픈소스 라이선스 화면
+  void _showPrivacyAndInfoDialog(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = AppLocalizations.of(context)!;
+    final accentColor = isDark ? darkPrimaryColor : primaryColor;
+    final mutedColor = isDark ? darkSubTextColor : subTextColor;
+
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Theme.of(context).cardColor,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16.0),
+        ),
+        title: Text(
+          l10n.privacyPolicyTitle,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: isDark ? Colors.white.withValues(alpha: 0.92) : Colors.black87,
+            fontWeight: FontWeight.bold,
+            fontSize: 17.5,
+          ),
+        ),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10.0,
+                    vertical: 5.0,
+                  ),
+                  decoration: BoxDecoration(
+                    color: accentColor.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(8.0),
+                  ),
+                  child: Text(
+                    'Calendar Scheduler · v1.0.0',
+                    style: TextStyle(
+                      color: accentColor,
+                      fontSize: 12.0,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12.0),
+                // 개인정보처리방침
+                Text(
+                  l10n.privacyPolicyBody,
+                  style: TextStyle(
+                    color: mutedColor,
+                    fontSize: 13.0,
+                    height: 1.55,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        actionsAlignment: MainAxisAlignment.spaceBetween,
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.of(ctx).pop();
+              // 오픈소스 라이선스
+              showLicensePage(
+                context: context,
+                applicationName: 'Calendar Scheduler',
+                applicationVersion: '1.0.0',
+              );
+            },
+            child: Text(
+              l10n.openSourceLicenses,
+              style: TextStyle(
+                color: accentColor,
+                fontWeight: FontWeight.w600,
+                fontSize: 13.0,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(
+              l10n.close,
+              style: TextStyle(
+                color: mutedColor,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

@@ -236,5 +236,10 @@
         "type": "String"
       }
     }
-  }
+  },
+  "appInfoAndPrivacy": "App Info & Privacy",
+  "privacyPolicyTitle": "Privacy Policy & App Info",
+  "privacyPolicyBody": "1. Data Collected\n• Email address and user ID for account authentication\n• Schedule data (title, date, time, location, memo) stored securely in Firebase Cloud Firestore\n\n2. Purpose of Use\n• Providing cross-device schedule synchronization, reminders, and optional Google Calendar integration\n\n3. Retention & Deletion\n• All personal data and schedules are permanently deleted immediately upon account deletion ('Delete Account' in the menu).",
+  "openSourceLicenses": "Open Source Licenses",
+  "close": "Close"
 }

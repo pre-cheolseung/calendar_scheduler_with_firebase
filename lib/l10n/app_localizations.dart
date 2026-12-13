@@ -925,6 +925,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to delete account! ({code})'**
   String deleteAccountFailedWithCode(String code);
+
+  /// No description provided for @appInfoAndPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'App Info & Privacy'**
+  String get appInfoAndPrivacy;
+
+  /// No description provided for @privacyPolicyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy & App Info'**
+  String get privacyPolicyTitle;
+
+  /// No description provided for @privacyPolicyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Data Collected\n• Email address and user ID for account authentication\n• Schedule data (title, date, time, location, memo) stored securely in Firebase Cloud Firestore\n\n2. Purpose of Use\n• Providing cross-device schedule synchronization, reminders, and optional Google Calendar integration\n\n3. Retention & Deletion\n• All personal data and schedules are permanently deleted immediately upon account deletion (\'Delete Account\' in the menu).'**
+  String get privacyPolicyBody;
+
+  /// No description provided for @openSourceLicenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Source Licenses'**
+  String get openSourceLicenses;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
 }
 
 class _AppLocalizationsDelegate

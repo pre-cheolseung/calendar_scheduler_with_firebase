@@ -448,4 +448,20 @@ class AppLocalizationsKo extends AppLocalizations {
   String deleteAccountFailedWithCode(String code) {
     return '계정 삭제에 실패했습니다! ($code)';
   }
+
+  @override
+  String get appInfoAndPrivacy => '앱 정보 / 개인정보처리방침';
+
+  @override
+  String get privacyPolicyTitle => '개인정보처리방침 및 앱 정보';
+
+  @override
+  String get privacyPolicyBody =>
+      '1. 수집하는 개인정보 항목\n• 계정 인증을 위한 이메일 주소 및 사용자 식별자(UID)\n• 일정 데이터(제목, 날짜, 시간, 장소, 메모) — Firebase Cloud Firestore에 안전하게 암호화 저장\n\n2. 개인정보의 이용 목적\n• 기기 간 일정 동기화, 로컬 푸시 알림, Google 캘린더 선택 연동 제공\n\n3. 보유 기간 및 즉시 파기\n• 우측 상단 계정 메뉴의 \'회원탈퇴\' 실행 시 모든 개인정보와 일정 데이터는 즉시 영구 삭제됩니다.';
+
+  @override
+  String get openSourceLicenses => '오픈소스 라이선스';
+
+  @override
+  String get close => '닫기';
 }

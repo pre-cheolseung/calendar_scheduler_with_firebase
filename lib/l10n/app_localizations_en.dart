@@ -458,4 +458,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String deleteAccountFailedWithCode(String code) {
     return 'Failed to delete account! ($code)';
   }
+
+  @override
+  String get appInfoAndPrivacy => 'App Info & Privacy';
+
+  @override
+  String get privacyPolicyTitle => 'Privacy Policy & App Info';
+
+  @override
+  String get privacyPolicyBody =>
+      '1. Data Collected\n• Email address and user ID for account authentication\n• Schedule data (title, date, time, location, memo) stored securely in Firebase Cloud Firestore\n\n2. Purpose of Use\n• Providing cross-device schedule synchronization, reminders, and optional Google Calendar integration\n\n3. Retention & Deletion\n• All personal data and schedules are permanently deleted immediately upon account deletion (\'Delete Account\' in the menu).';
+
+  @override
+  String get openSourceLicenses => 'Open Source Licenses';
+
+  @override
+  String get close => 'Close';
 }
