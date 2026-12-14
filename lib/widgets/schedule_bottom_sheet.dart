@@ -603,6 +603,27 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
             endDate: _repeatEndDate,
           );
         }
+      } else {
+        // 새 일정 생성 (단일 또는 반복 일정)
+        await provider.createRepeatedSchedules(
+          baseSchedule: ScheduleModel(
+            id: 'new_model',   // 임시 ID (어떤 값을 넣어도 서버에서 자동으로 생성된 값으로 대체)
+            date: _selectedDate,
+            startTime: startTime,
+            endTime: endTime,
+            startMinute: startMinute,
+            endMinute: endMinute,
+            content: content!,
+            location: locationValue,
+            memo: memoValue,
+            colorHex: colorToHex(_selectedColor),
+            reminderMinutes: _reminderMinutes,
+            repeatType: _repeatType,
+            repeatEndDate: _repeatEndDate,
+          ),
+          repeatType: _repeatType,
+          endDate: _repeatEndDate,
+        );
       }
 
       // 구글 반복 일정 인스턴스를 수정한 경우 안내 스낵바 표시
