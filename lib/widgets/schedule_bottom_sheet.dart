@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'package:calendar_scheduler/consts/colors.dart';
 import 'package:calendar_scheduler/l10n/app_localizations.dart';
@@ -198,18 +199,35 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                     borderRadius: BorderRadius.circular(2.0),
                                   ),
                                 ),
-                                // 우측: 닫기(X) 버튼만 단독 배치
+                                // 우측: 원터치 복사 버튼 + 닫기(X) 버튼 배치
                                 Align(
                                   alignment: Alignment.centerRight,
-                                  child: IconButton(
-                                    onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
-                                    icon: Icon(
-                                      Icons.close,
-                                      color: isDark ? darkSubTextColor : subTextColor,
-                                      size: 22.0,
-                                    ),
-                                    padding: EdgeInsets.zero,
-                                    constraints: const BoxConstraints(),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      IconButton(
+                                        onPressed: _isLoading ? null : () => _onCopySchedulePressed(context),
+                                        icon: Icon(
+                                          Icons.copy_rounded,
+                                          color: isDark ? darkSubTextColor : subTextColor,
+                                          size: 20.0,
+                                        ),
+                                        tooltip: l10n.copyScheduleTooltip,
+                                        padding: EdgeInsets.zero,
+                                        constraints: const BoxConstraints(),
+                                      ),
+                                      const SizedBox(width: 14.0),
+                                      IconButton(
+                                        onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
+                                        icon: Icon(
+                                          Icons.close,
+                                          color: isDark ? darkSubTextColor : subTextColor,
+                                          size: 22.0,
+                                        ),
+                                        padding: EdgeInsets.zero,
+                                        constraints: const BoxConstraints(),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ],
@@ -423,7 +441,8 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                             borderRadius: BorderRadius.circular(12.0),
                                             child: Container(
                                               height: 48.0,
-                                              width: 48.0,
+                                              padding: const EdgeInsets.symmetric(horizontal: 18.0),
+                                              alignment: Alignment.center,
                                               decoration: BoxDecoration(
                                                 color: isDark ? darkFieldFillColor : surfaceColor,
                                                 borderRadius: BorderRadius.circular(12.0),
@@ -431,10 +450,13 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                                   color: isDark ? const Color(0xFF3A3A46) : Colors.grey.shade300,
                                                 ),
                                               ),
-                                              child: Icon(
-                                                Icons.copy_rounded,
-                                                color: isDark ? darkPrimaryColor : primaryColor,
-                                                size: 20.0,
+                                              child: Text(
+                                                l10n.duplicateSchedule,
+                                                style: TextStyle(
+                                                  color: isDark ? darkPrimaryColor : primaryColor,
+                                                  fontSize: 15.0,
+                                                  fontWeight: FontWeight.w700,
+                                                ),
                                               ),
                                             ),
                                           ),
@@ -700,6 +722,40 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
         setState(() => _isLoading = false);
       }
     }
+  }
+
+  // 일정 정보 클립보드에 복사
+  Future<void> _onCopySchedulePressed(BuildContext context) async {
+    FocusScope.of(context).unfocus();
+    formKey.currentState?.save();
+
+    final l10n = AppLocalizations.of(context)!;
+    final dateStr =
+        '${_selectedDate.year}.${_selectedDate.month.toString().padLeft(2, '0')}.${_selectedDate.day.toString().padLeft(2, '0')}';
+    final startStr =
+        '${startTime.toString().padLeft(2, '0')}:${startMinute.toString().padLeft(2, '0')}';
+    final endStr =
+        '${endTime.toString().padLeft(2, '0')}:${endMinute.toString().padLeft(2, '0')}';
+
+    final title = (content ?? '').trim();
+    final location = _locationController.text.trim();
+    final memo = _memoController.text.trim();
+
+    final buffer = StringBuffer()
+      ..writeln('📅 $dateStr ($startStr ~ $endStr)');
+    if (title.isNotEmpty) {
+      buffer.writeln('📌 $title');
+    }
+    if (location.isNotEmpty) {
+      buffer.writeln('📍 $location');
+    }
+    if (memo.isNotEmpty) {
+      buffer.write('📝 $memo');
+    }
+
+    await Clipboard.setData(ClipboardData(text: buffer.toString().trim()));
+    if (!context.mounted) return;
+    AppSnackBar.showSuccess(context, l10n.scheduleCopied);
   }
 
   // 시간 검증 함수

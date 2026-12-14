@@ -542,6 +542,12 @@ abstract class AppLocalizations {
   /// **'Add memo (Optional)'**
   String get addMemoHint;
 
+  /// No description provided for @duplicateSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get duplicateSchedule;
+
   /// No description provided for @duplicateScheduleTooltip.
   ///
   /// In en, this message translates to:
@@ -661,6 +667,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to update Google Calendar event! Please try again!'**
   String get googleEventUpdateFailed;
+
+  /// No description provided for @copyScheduleTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy schedule info'**
+  String get copyScheduleTooltip;
+
+  /// No description provided for @scheduleCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule details copied to clipboard!'**
+  String get scheduleCopied;
 
   /// No description provided for @reminderLabel.
   ///
@@ -871,6 +889,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All recurring'**
   String get deleteAllRecurring;
+
+  /// No description provided for @clearCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear done'**
+  String get clearCompleted;
+
+  /// No description provided for @clearCompletedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear Completed Schedules'**
+  String get clearCompletedTitle;
+
+  /// No description provided for @clearCompletedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {count} completed schedule(s) on this date?'**
+  String clearCompletedMessage(int count);
+
+  /// No description provided for @includeGoogleEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'Also delete Google Calendar events ({count})'**
+  String includeGoogleEvents(int count);
+
+  /// No description provided for @completedCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed schedules cleared!'**
+  String get completedCleared;
 
   /// No description provided for @logoutConfirmPrefix.
   ///

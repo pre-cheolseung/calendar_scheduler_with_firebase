@@ -82,6 +82,7 @@
   "endTimeAfterStartError": "종료 시간은 시작 시간보다 뒤여야 합니다!",
   "addLocationHint": "장소 추가 (선택)",
   "addMemoHint": "메모 추가 (선택)",
+  "duplicateSchedule": "일정 복제",
   "duplicateScheduleTooltip": "다른 날짜로 일정 복제",
   "scheduleDuplicated": "일정이 복제되었습니다!",
   "oclockSuffix": "시",
@@ -103,6 +104,8 @@
   "updateAllRecurring": "모든 반복 일정",
   "googleRecurringSingleUpdated": "Google 반복 일정 중 해당 날짜만 수정되었습니다!",
   "googleEventUpdateFailed": "Google 캘린더 일정 수정에 실패했습니다! 다시 시도해 주세요!",
+  "copyScheduleTooltip": "일정 정보 복사",
+  "scheduleCopied": "일정 정보가 클립보드에 복사되었습니다!",
 
   "reminderLabel": "알림",
   "reminderNone": "없음",

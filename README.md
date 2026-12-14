@@ -92,6 +92,8 @@ An app for saving and viewing schedules by date and time.
   - App return auto-refresh
   - Pull to refresh
   - Manual button synchronization
+- Edit and duplicate schedules
+  - Schedule information can be copied to the clipboard
 - Swipe the schedule from right to left to delete
   - Single schedule
   - Batch repeat schedule
@@ -139,6 +141,8 @@ An app for saving and viewing schedules by date and time.
   - 앱 복귀 자동 새로고침
   - 당겨서 새로고침
   - 수동 버튼 동기화
+- 일정 수정 및 복제 가능
+  - 일정 정보 원터치 복사 가능
 - 일정을 오른쪽에서 왼쪽으로 밀어서 삭제
   - 단일 일정
   - 반복 일정 일괄

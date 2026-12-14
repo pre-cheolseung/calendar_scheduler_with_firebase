@@ -242,6 +242,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addMemoHint => 'Add memo (Optional)';
 
   @override
+  String get duplicateSchedule => 'Duplicate';
+
+  @override
   String get duplicateScheduleTooltip => 'Duplicate to another date';
 
   @override
@@ -303,6 +306,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get googleEventUpdateFailed =>
       'Failed to update Google Calendar event! Please try again!';
+
+  @override
+  String get copyScheduleTooltip => 'Copy schedule info';
+
+  @override
+  String get scheduleCopied => 'Schedule details copied to clipboard!';
 
   @override
   String get reminderLabel => 'Reminder';
@@ -428,6 +437,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAllRecurring => 'All recurring';
+
+  @override
+  String get clearCompleted => 'Clear done';
+
+  @override
+  String get clearCompletedTitle => 'Clear Completed Schedules';
+
+  @override
+  String clearCompletedMessage(int count) {
+    return 'Delete $count completed schedule(s) on this date?';
+  }
+
+  @override
+  String includeGoogleEvents(int count) {
+    return 'Also delete Google Calendar events ($count)';
+  }
+
+  @override
+  String get completedCleared => 'Completed schedules cleared!';
 
   @override
   String get logoutConfirmPrefix => 'Are you want to log out of\n';

@@ -239,6 +239,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get addMemoHint => '메모 추가 (선택)';
 
   @override
+  String get duplicateSchedule => '일정 복제';
+
+  @override
   String get duplicateScheduleTooltip => '다른 날짜로 일정 복제';
 
   @override
@@ -297,6 +300,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get googleEventUpdateFailed => 'Google 캘린더 일정 수정에 실패했습니다! 다시 시도해 주세요!';
+
+  @override
+  String get copyScheduleTooltip => '일정 정보 복사';
+
+  @override
+  String get scheduleCopied => '일정 정보가 클립보드에 복사되었습니다!';
 
   @override
   String get reminderLabel => '알림';
@@ -419,6 +428,25 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get deleteAllRecurring => '모든 반복 일정';
+
+  @override
+  String get clearCompleted => '완료 정리';
+
+  @override
+  String get clearCompletedTitle => '완료된 일정 정리';
+
+  @override
+  String clearCompletedMessage(int count) {
+    return '이 날짜의 완료된 일정 $count개를 삭제할까요?';
+  }
+
+  @override
+  String includeGoogleEvents(int count) {
+    return '구글 캘린더 일정($count개)도 함께 삭제';
+  }
+
+  @override
+  String get completedCleared => '완료된 일정을 정리했습니다!';
 
   @override
   String get logoutConfirmPrefix => '다음 계정에서 로그아웃하시겠습니까?\n';
