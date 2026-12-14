@@ -144,6 +144,11 @@
   "deleteRecurringContent": "반복 일정으로 보입니다!\n어떻게 삭제하시겠습니까?",
   "deleteThisOnly": "이 일정만",
   "deleteAllRecurring": "모든 반복 일정",
+  "clearCompleted": "완료 정리",
+  "clearCompletedTitle": "완료된 일정 정리",
+  "clearCompletedMessage": "이 날짜의 완료된 일정 {count}개를 삭제할까요?",
+  "includeGoogleEvents": "구글 캘린더 일정({count}개)도 함께 삭제",
+  "completedCleared": "완료된 일정을 정리했습니다!",
 
   "logoutConfirmPrefix": "다음 계정에서 로그아웃하시겠습니까?\n",
   "logoutConfirmSuffix": "",

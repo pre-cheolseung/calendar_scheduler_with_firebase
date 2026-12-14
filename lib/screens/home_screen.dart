@@ -9,6 +9,7 @@ import 'package:calendar_scheduler/providers/auth_provider.dart';
 import 'package:calendar_scheduler/providers/schedule_provider.dart';
 import 'package:calendar_scheduler/utils/repeat_date_helper.dart';
 import 'package:calendar_scheduler/widgets/account_dialog_helper.dart';
+import 'package:calendar_scheduler/widgets/app_dialog.dart';
 import 'package:calendar_scheduler/widgets/app_lifecycle_observer.dart';
 import 'package:calendar_scheduler/widgets/app_snack_bar.dart';
 import 'package:calendar_scheduler/widgets/category_filter_bar.dart';
@@ -222,7 +223,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     },
                   ),
                   const SizedBox(height: 8.0),
-                  // 카테고리 필터 위젯
+                  // 카테고리 필터 위젯 (완료 일정이 있으면 맨 앞에 '완료 정리' 칩 자동 표시)
                   CategoryFilterBar(
                     selectedFilter: _selectedFilter,
                     showGoogleFilter: isGoogleUser,
@@ -231,8 +232,16 @@ class _HomeScreenState extends State<HomeScreen> {
                         _selectedFilter = filter;
                       });
                     },
+                    onClearCompletedPressed: schedules.any((s) => s.isDone)
+                        ? () => _onClearCompletedPressed(
+                            context,
+                            provider,
+                            selectedDate,
+                            schedules,
+                            )
+                        : null,
                   ),
-                  SizedBox(height: 8.0),
+                  const SizedBox(height: 8.0),
                   // 남은 공간을 모두 차지해서 보여주는 일정 위젯
                   Expanded(
                     child: isGoogleUser
@@ -328,6 +337,113 @@ class _HomeScreenState extends State<HomeScreen> {
 
     if (success) {
       AppSnackBar.showSuccess(context, AppLocalizations.of(context)!.googleCalendarSynced);
+    }
+  }
+
+  // 완료 일정 정리 확인 다이얼로그
+  Future<void> _onClearCompletedPressed(
+    BuildContext context,
+    ScheduleProvider provider,
+    DateTime date,
+    List<ScheduleModel> daySchedules,
+  ) async {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = AppLocalizations.of(context)!;
+    final accentColor = isDark ? darkPrimaryColor : primaryColor;
+    final mutedTextColor = isDark ? darkSubTextColor : subTextColor;
+
+    final completedAll = daySchedules.where((s) => s.isDone).toList();
+    if (completedAll.isEmpty) return;
+
+    final googleCompletedCount =
+        completedAll.where((s) => s.id.startsWith('google_')).length;
+    final appCompletedCount = completedAll.length - googleCompletedCount;
+
+    // 구글 완료 일정만 있고 앱 완료 일정이 0개라면 기본 체크 상태를 true로, 섞여 있으면 안전하게 false로 시작
+    bool includeGoogle = appCompletedCount == 0 && googleCompletedCount > 0;
+
+    final confirmed = await AppDialog.showDanger(
+      context,
+      title: l10n.clearCompletedTitle,
+      confirmText: l10n.clearCompleted,
+      contentWidget: StatefulBuilder(
+        builder: (context, setDialogState) {
+          final targetCount = includeGoogle
+              ? completedAll.length
+              : appCompletedCount;
+
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10n.clearCompletedMessage(targetCount),
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: mutedTextColor,
+                  fontSize: 14.0,
+                  height: 1.4,
+                ),
+              ),
+              if (googleCompletedCount > 0) ...[
+                const SizedBox(height: 12.0),
+                InkWell(
+                  onTap: appCompletedCount == 0
+                      ? null    // 구글 완료 일정만 있을 때는 체크 해제 방지
+                      : () => setDialogState(() {
+                            includeGoogle = !includeGoogle;
+                          }),
+                  borderRadius: BorderRadius.circular(8.0),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4.0),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SizedBox(
+                          width: 22.0,
+                          height: 22.0,
+                          child: Checkbox(
+                            value: includeGoogle,
+                            activeColor: accentColor,
+                            onChanged: appCompletedCount == 0
+                                ? null
+                                : (val) => setDialogState(() {
+                                      includeGoogle = val ?? false;
+                                    }),
+                          ),
+                        ),
+                        const SizedBox(width: 8.0),
+                        Flexible(
+                          child: Text(
+                            l10n.includeGoogleEvents(googleCompletedCount),
+                            style: TextStyle(
+                              fontSize: 13.0,
+                              color: isDark ? Colors.white70 : Colors.black87,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          );
+        },
+      ),
+    );
+
+    if (confirmed != true || !context.mounted) return;
+
+    setState(() => _isLoading = true);
+    try {
+      await provider.clearCompletedSchedules(
+        date: date,
+        includeGoogle: includeGoogle,
+      );
+      if (!context.mounted) return;
+      AppSnackBar.showSuccess(context, l10n.completedCleared);
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 }

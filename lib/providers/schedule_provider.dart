@@ -38,7 +38,7 @@ class ScheduleProvider extends ChangeNotifier {
     await getSchedules(date: selectedDate);   // 오늘 일정 최우선 로딩
   }
 
-  // 날짜별 일정을 불러오는 함수
+  // 날짜별 일정을 호출
   // 서버에서 받아온 목록 중 '삭제 중인 ID'는 제외하고 캐시에 반영
   Future<void> getSchedules({
     required DateTime date,
@@ -66,7 +66,7 @@ class ScheduleProvider extends ChangeNotifier {
     notifyListeners();   // 리슨하는 위젯들 업데이트 (HomeScreen 위젯의 build 함수 재실행)
   }
 
-  // 특정 월(1일 ~ 말일)의 모든 일정을 한 번에 불러오는 함수
+  // 특정 월(1일 ~ 말일)의 모든 일정을 한 번에 호출
   Future<void> getSchedulesForMonth(
     DateTime month, {
     bool forceRefresh = false,
@@ -162,7 +162,7 @@ class ScheduleProvider extends ChangeNotifier {
     return updated;
   }
 
-  // 일정을 생성하는 함수
+  // 일정을 생성
   Future<void> createSchedule({
     required ScheduleModel schedule,
   }) async {
@@ -243,7 +243,7 @@ class ScheduleProvider extends ChangeNotifier {
     // debugPrint('Screen refresh (notifyListeners) complete!');
   }
 
-  // 반복 일정을 일괄 생성하는 함수 (일괄 캐시 반영 + 5개씩 병렬 전송)
+  // 반복 일정을 일괄 생성 (일괄 캐시 반영 + 5개씩 병렬 전송)
   Future<void> createRepeatedSchedules({
     required ScheduleModel baseSchedule,
     required RepeatType repeatType,
@@ -329,7 +329,7 @@ class ScheduleProvider extends ChangeNotifier {
     }
   }
 
-  // 기존 일정을 수정하는 함수
+  // 기존 일정을 수정
   Future<void> updateSchedule({
     required ScheduleModel oldSchedule,
     required ScheduleModel newSchedule,
@@ -487,7 +487,7 @@ class ScheduleProvider extends ChangeNotifier {
     }
   }
 
-  // 일정 완료 여부(isDone)를 토글하는 함수
+  // 일정 완료 여부(isDone)를 토글
   Future<void> toggleScheduleDone(ScheduleModel schedule) async {
     final targetDate = RepeatDateHelper.normalizeDate(schedule.date);
     final toggledSchedule = schedule.copyWith(isDone: !schedule.isDone);
@@ -560,7 +560,7 @@ class ScheduleProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // 단일 일정을 삭제하는 함수 (_deletingIds 등록 후 완료되면 해제)
+  // 단일 일정을 삭제 (_deletingIds 등록 후 완료되면 해제)
   Future<void> deleteSchedule({
     required String id,
     required DateTime date,
@@ -672,6 +672,24 @@ class ScheduleProvider extends ChangeNotifier {
     notifyListeners();   // 리슨하는 위젯들 업데이트 (HomeScreen 위젯의 build 함수 재실행)
   }
 
+  // 완료 일정 일괄 삭제 
+  Future<void> clearCompletedSchedules({
+    required DateTime date,
+    required bool includeGoogle,
+  }) async {
+    final normalized = RepeatDateHelper.normalizeDate(date);
+    final list = List<ScheduleModel>.from(cache[normalized] ?? []);
+    final targets = list.where((s) {
+      if (!s.isDone) return false;
+      if (!includeGoogle && s.id.startsWith('google_')) return false;
+      return true;
+    }).toList();
+
+    for (final schedule in targets) {
+      await deleteSchedule(date: normalized, id: schedule.id);
+    }
+  }
+
   // 회원탈퇴 시 서버 데이터 + 로컬 캐시 모두 초기화
   Future<void> deleteAllUserData() async {
     await scheduleRepository.deleteAllSchedules();
@@ -679,7 +697,7 @@ class ScheduleProvider extends ChangeNotifier {
     clearCache();
   }
 
-  // 현재 선택된 날짜를 매개변수로 입력받은 날짜로 변경하는 함수
+  // 현재 선택된 날짜를 매개변수로 입력받은 날짜로 변경
   void changeSelectedDate({
     required DateTime date,
   }) {

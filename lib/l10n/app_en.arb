@@ -223,6 +223,25 @@
   "deleteRecurringContent": "This looks like a recurring schedule!\nHow would you like to delete it?",
   "deleteThisOnly": "This only",
   "deleteAllRecurring": "All recurring",
+  "clearCompleted": "Clear done",
+  "clearCompletedTitle": "Clear Completed Schedules",
+  "clearCompletedMessage": "Delete {count} completed schedule(s) on this date?",
+  "@clearCompletedMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "includeGoogleEvents": "Also delete Google Calendar events ({count})",
+  "@includeGoogleEvents": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "completedCleared": "Completed schedules cleared!",
 
   "logoutConfirmPrefix": "Are you want to log out of\n",
   "logoutConfirmSuffix": "?",

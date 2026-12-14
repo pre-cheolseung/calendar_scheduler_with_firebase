@@ -9,12 +9,14 @@ class CategoryFilterBar extends StatelessWidget {
   final String? selectedFilter;   // null = 전체, 'google' = 구글 일정, '8B5CF6' 등 = 6자리 hex
   final bool showGoogleFilter;    // 구글 로그인 유저일 때만 Google 칩 표시
   final ValueChanged<String?> onFilterChanged;
+  final VoidCallback? onClearCompletedPressed;   // ✅ null이 아닐 때만 맨 앞에 '완료 정리' 칩 표시
 
   const CategoryFilterBar({
     super.key,
     required this.selectedFilter,
     required this.showGoogleFilter,
     required this.onFilterChanged,
+    this.onClearCompletedPressed,
   });
 
   @override
@@ -37,6 +39,23 @@ class CategoryFilterBar extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16.0),
         children: [
+          // 완료 일정 정리 칩 (완료된 일정이 1개 이상 있을 때만 맨 앞에 표시)
+          if (onClearCompletedPressed != null) ...[
+            _buildChip(
+              context: context,
+              label: l10n.clearCompleted,
+              isSelected: false,
+              activeColor: isDark ? darkPrimaryColor : primaryColor,
+              leading: Icon(
+                Icons.delete_sweep_outlined,
+                color: errorColor,
+                size: 15.0,
+              ),
+              onTap: onClearCompletedPressed!,
+            ),
+            const SizedBox(width: 8.0),
+          ],
+
           // 전체(All) 칩
           _buildChip(
             context: context,
