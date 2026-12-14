@@ -14,8 +14,9 @@ private let appGroupId = "group.com.example.calendarScheduler"
 struct ScheduleEntry: TimelineEntry {
     let date: Date
     let configuration: ConfigurationAppIntent
-    let widgetDate: String
+    let widgetDate: String   // 4x2 Today 위젯용 상단 날짜 (공휴일 포함)
     let widgetCount: Int
+    let compactDate: String   // 2x1 Compact 위젯용 상단 날짜 (날짜만 표시)
     let compactItems: [String]
     let todayItems: [String]
     let weeklyRange: String
@@ -32,12 +33,13 @@ struct ScheduleProvider: AppIntentTimelineProvider {
             configuration: ConfigurationAppIntent(),
             widgetDate: "Dec 10 (Thu)",
             widgetCount: 2,
-            compactItems: ["09:00  Team Meeting  📍 Gangnam", "+ 1 more"],
+            compactDate: "Dec 10 (Thu)",
+            compactItems: ["09:00 Team Meeting", "+ 1 more"],
             todayItems: ["09:00  Team Meeting  📍 Gangnam", "14:00  Dentist"],
             weeklyRange: "Dec 6 - Dec 12",
             weeklyCount: 3,
-            weeklyLeft: ["▸ Sun 6\n• 10:00 Brunch"],
-            weeklyRight: ["▸ Thu 10\n• 09:00 Team Meeting"]
+            weeklyLeft: ["▸ Sun 6\n  • 10:00 Brunch"],
+            weeklyRight: ["▸ Thu 10\n  • 09:00 Team Meeting"]
         )
     }
 
@@ -54,7 +56,12 @@ struct ScheduleProvider: AppIntentTimelineProvider {
     private func loadEntry(for configuration: ConfigurationAppIntent) -> ScheduleEntry {
         let defaults = UserDefaults(suiteName: appGroupId)
 
-        let widgetDate = defaults?.string(forKey: "widget_date") ?? "Today"
+        let rawWidgetDate = defaults?.string(forKey: "widget_date") ?? "Today"
+        let resolvedWidgetDate = rawWidgetDate.isEmpty ? "Today" : rawWidgetDate
+
+        let rawCompactDate = defaults?.string(forKey: "compact_date") ?? ""
+        let resolvedCompactDate = rawCompactDate.isEmpty ? resolvedWidgetDate : rawCompactDate
+
         let widgetCount = defaults?.integer(forKey: "widget_count") ?? 0
         let compactItems = decodeStringArray(defaults?.string(forKey: "compact_items_json"))
         let todayItems = decodeStringArray(defaults?.string(forKey: "widget_items_json"))
@@ -67,8 +74,9 @@ struct ScheduleProvider: AppIntentTimelineProvider {
         return ScheduleEntry(
             date: Date(),
             configuration: configuration,
-            widgetDate: widgetDate.isEmpty ? "Today" : widgetDate,
+            widgetDate: resolvedWidgetDate,
             widgetCount: widgetCount,
+            compactDate: resolvedCompactDate,
             compactItems: compactItems,
             todayItems: todayItems,
             weeklyRange: weeklyRange.isEmpty ? "This Week" : weeklyRange,
@@ -107,6 +115,7 @@ struct WidgetCardContainer<Content: View>: View {
         
         content(isDark)
             .padding(14)
+            .dynamicTypeSize(...DynamicTypeSize.large)   // 기기 글자 크기 확대 시 위젯 레이아웃 깨짐 방지
             .containerBackground(for: .widget) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
@@ -118,7 +127,7 @@ struct WidgetCardContainer<Content: View>: View {
     }
 }
 
-// Compact Schedule 위젯 (SystemSmall)
+// Compact Schedule 위젯 (SystemSmall - 2x1 컴팩트형)
 struct CompactScheduleWidgetView: View {
     let entry: ScheduleEntry
 
@@ -130,7 +139,7 @@ struct CompactScheduleWidgetView: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    Text(entry.widgetDate)
+                    Text(entry.compactDate)   // 공휴일 제외한 간결한 날짜 표시
                         .font(.system(size: 12, weight: .bold))
                         .foregroundColor(accent)
                         .lineLimit(1)
@@ -138,6 +147,7 @@ struct CompactScheduleWidgetView: View {
                     Text("\(entry.widgetCount)")
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundColor(subText)
+                        .lineLimit(1)
                 }
 
                 if entry.compactItems.isEmpty {
@@ -146,7 +156,7 @@ struct CompactScheduleWidgetView: View {
                         .foregroundColor(primary)
                         .padding(.top, 2)
                 } else {
-                    VStack(alignment: .leading, spacing: 3) {
+                    VStack(alignment: .leading, spacing: 4) {
                         ForEach(entry.compactItems, id: \.self) { item in
                             let isMore = item.trimmingCharacters(in: .whitespacesAndNewlines).hasPrefix("+")
                             Text(isMore ? item : "• \(item)")
@@ -176,7 +186,7 @@ struct CompactScheduleWidget: Widget {
     }
 }
 
-// Today's Schedule 위젯 (SystemMedium)
+// Today's Schedule 위젯 (SystemMedium - 4x2 상세 목록형)
 struct TodayScheduleWidgetView: View {
     let entry: ScheduleEntry
 
@@ -188,13 +198,15 @@ struct TodayScheduleWidgetView: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    Text(entry.widgetDate)
+                    Text(entry.widgetDate)   // 날짜 + 공휴일 배지 표시
                         .font(.system(size: 14, weight: .bold))
                         .foregroundColor(accent)
+                        .lineLimit(1)
                     Spacer()
                     Text("\(entry.widgetCount) schedules")
                         .font(.system(size: 12))
                         .foregroundColor(subText)
+                        .lineLimit(1)
                 }
 
                 if entry.todayItems.isEmpty {
@@ -227,13 +239,13 @@ struct TodayScheduleWidget: Widget {
             TodayScheduleWidgetView(entry: entry)
         }
         .configurationDisplayName("Today's Schedule")
-        .description("Detailed list of today's schedules with location and memo.")
+        .description("List of today's schedules with location.")
         .supportedFamilies([.systemMedium])
         .contentMarginsDisabled()
     }
 }
 
-// Weekly Schedule 위젯 (SystemMedium / SystemLarge - 일~수 / 목~토 2단 분할)
+// Weekly Schedule 위젯 (SystemLarge - 일~수 / 목~토 2단 분할)
 struct WeeklyScheduleWidgetView: View {
     let entry: ScheduleEntry
 
@@ -248,10 +260,12 @@ struct WeeklyScheduleWidgetView: View {
                     Text(entry.weeklyRange)
                         .font(.system(size: 14, weight: .bold))
                         .foregroundColor(accent)
+                        .lineLimit(1)
                     Spacer()
                     Text("\(entry.weeklyCount) schedules")
                         .font(.system(size: 12))
                         .foregroundColor(subText)
+                        .lineLimit(1)
                 }
 
                 HStack(alignment: .top, spacing: 8) {
@@ -282,17 +296,18 @@ struct WeeklyScheduleWidgetView: View {
     private func weeklyColumnView(groups: [String], emptyText: String, primary: Color, accent: Color) -> some View {
         if groups.isEmpty {
             Text(emptyText)
-                .font(.system(size: 11.5))
+                .font(.system(size: 12))
                 .foregroundColor(primary)
                 .frame(maxWidth: .infinity, alignment: .leading)
         } else {
             VStack(alignment: .leading, spacing: 6) {
-                ForEach(groups, id: \.self) { group in
+                ForEach(Array(groups.enumerated()), id: \.offset) { _, group in
+                    let lines = group.components(separatedBy: "\n")
                     VStack(alignment: .leading, spacing: 2) {
-                        ForEach(group.components(separatedBy: "\n"), id: \.self) { line in
+                        ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
                             let isMore = line.trimmingCharacters(in: .whitespaces).hasPrefix("+")
                             Text(line)
-                                .font(.system(size: 11.5))
+                                .font(.system(size: 12))   // Android 12dp와 동일한 가독성으로 통일
                                 .foregroundColor(isMore ? accent : primary)
                                 .lineLimit(1)
                         }

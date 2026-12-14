@@ -1,6 +1,8 @@
 import 'dart:convert';
 
 import 'package:calendar_scheduler/models/schedule_model.dart';
+import 'package:calendar_scheduler/services/holiday_service.dart';
+import 'package:calendar_scheduler/utils/repeat_date_helper.dart';
 
 import 'package:home_widget/home_widget.dart';
 import 'package:intl/intl.dart';
@@ -15,10 +17,17 @@ class HomeWidgetService {
     await HomeWidget.setAppGroupId(_iOSAppGroupId);
   }
 
-  // 장소가 있을 때만 ' 📍 장소' 문자열을 가로로 붙여주는 헬퍼
+  // 한 줄 글자 수를 13자(...)로 제한하는 헬퍼
+  String _truncateText(String text, {int maxChars = 13}) {
+    final trimmed = text.trim();
+    if (trimmed.length <= maxChars) return trimmed;
+    return '${trimmed.substring(0, maxChars)}…';
+  }
+
+  // 장소가 있을 때만 ' 📍 장소' 문자열을 가로로 붙여주는 헬퍼 (Today 4x2 전용)
   String _formatLineWithLocation(String baseText, String? location) {
     if (location != null && location.trim().isNotEmpty) {
-      return '$baseText  📍 ${location.trim()}';
+      return '$baseText  📍 ${_truncateText(location, maxChars: 10)}';
     }
     return baseText;
   }
@@ -26,7 +35,12 @@ class HomeWidgetService {
   // 오늘 일정 목록이 변경될 때마다 호출해 바탕화면 위젯 최신화 (4x2 목록형 및 2x1 컴팩트형 동시 갱신)
   Future<void> updateTodaySchedules(List<ScheduleModel> todaySchedules) async {
     final now = DateTime.now();
-    final dateText = DateFormat('MMM d (E)', 'en_US').format(now);
+    final baseDateText = DateFormat('MMM d (E)', 'en_US').format(now);
+    final holidayName = HolidayService.instance.getHolidayName(now);
+    final detailDateText = holidayName != null && holidayName.trim().isNotEmpty
+        ? '$baseDateText · ${_truncateText(holidayName, maxChars: 10)}'
+        : baseDateText;
+
     final nowMinutes = now.hour * 60 + now.minute;
 
     // 이미 종료된 일정은 제외하고, 진행 중이거나 다가올 일정만 시간순 정렬
@@ -38,37 +52,31 @@ class HomeWidgetService {
       ..sort((a, b) => (a.startTime * 60 + a.startMinute)
           .compareTo(b.startTime * 60 + b.startMinute));
 
-    // 4x2 오늘 일정 위젯용 (최대 6개, 장소 📍 + 메모 📝 가로 병기 + 초과 시 '+ N more')
+    // 4x2 오늘 일정 위젯용 (최대 6개, 시간 + 제목 + 장소 📍 + 초과 시 '+ N more' 표시)
     final detailItems = sorted.take(6).map((s) {
       final time =
           '${s.startTime.toString().padLeft(2, '0')}:${s.startMinute.toString().padLeft(2, '0')}';
-      final buffer = StringBuffer('$time  ${s.content}');
-
-      if (s.location != null && s.location!.trim().isNotEmpty) {
-        buffer.write('  📍 ${s.location!.trim()}');
-      }
-      if (s.memo != null && s.memo!.trim().isNotEmpty) {
-        buffer.write('  📝 ${s.memo!.trim()}');
-      }
-      return buffer.toString();
+      final shortTitle = _truncateText(s.content, maxChars: 15);
+      return _formatLineWithLocation('$time  $shortTitle', s.location);
     }).toList();
 
     if (sorted.length > 6) {
       detailItems.add('  + ${sorted.length - 6} more');
     }
 
-    // 2x1 컴팩트 위젯용 (최대 4개 + 장소 📍 가로 병기 + 초과 시 '+ N more')
-    final compactItems = sorted.take(4).map((s) {
+    // 2x1 컴팩트 위젯용 (최대 3개, 시간 + 제목 + 초과 시 '+ N more' 표시)
+    final compactItems = sorted.take(3).map((s) {
       final time =
           '${s.startTime.toString().padLeft(2, '0')}:${s.startMinute.toString().padLeft(2, '0')}';
-      return _formatLineWithLocation('$time ${s.content}', s.location);
+      return '$time ${_truncateText(s.content, maxChars: 10)}';
     }).toList();
 
-    if (sorted.length > 4) {
-      compactItems.add('  + ${sorted.length - 4} more');
+    if (sorted.length > 3) {
+      compactItems.add('  + ${sorted.length - 3} more');
     }
 
-    await HomeWidget.saveWidgetData<String>('widget_date', dateText);
+    await HomeWidget.saveWidgetData<String>('widget_date', detailDateText);   // Today 4x2 전용 (날짜 + 공휴일)
+    await HomeWidget.saveWidgetData<String>('compact_date', baseDateText);   // Compact 2x1 전용 (날짜만)
     await HomeWidget.saveWidgetData<int>('widget_count', sorted.length);
     await HomeWidget.saveWidgetData<String>(
       'compact_items_json',
@@ -90,15 +98,19 @@ class HomeWidgetService {
     );
   }
 
-  // 이번 주(월~일) 일정 위젯 (요일(하루)당 최대 3개 + 장소 📍 가로 병기 + 초과 시 '+ N more')
+  // 이번 주(일~토) 일정 위젯 (요일당 최대 3개, 시간 + 제목 표시 + 초과 시 '+ N more')
   Future<void> updateWeeklySchedules(
     Map<DateTime, List<ScheduleModel>> cache,
   ) async {
     final now = DateTime.now();
-    final today = DateTime.utc(now.year, now.month, now.day);
+    final today = RepeatDateHelper.normalizeDate(now);
     // 이번 주 일요일 ~ 토요일 계산 (Dart weekday : 7 = 일 -> 0, 1 = 월 -> 1 ... 6 = 토 -> 6)
-    final sunday = today.subtract(Duration(days: today.weekday % 7));
-    final saturday = sunday.add(const Duration(days: 6));
+    final sunday = RepeatDateHelper.normalizeDate(
+      today.subtract(Duration(days: today.weekday % 7)),
+    );
+    final saturday = RepeatDateHelper.normalizeDate(
+      sunday.add(const Duration(days: 6)),
+    );
 
     final rangeText =
         '${DateFormat('MMM d', 'en_US').format(sunday)} - ${DateFormat('MMM d', 'en_US').format(saturday)}';
@@ -109,10 +121,12 @@ class HomeWidgetService {
 
     int leftUsedLines = 0;
     int rightUsedLines = 0;
-    const int maxLinesPerColumn = 16;   // 왼쪽 및 오른쪽 각 칸당 최대 16줄 제한
+    const int maxLinesPerColumn = 25;   // 왼쪽 및 오른쪽 각 칸당 최대 18줄 제한
 
     for (int i = 0; i < 7; i++) {
-      final day = sunday.add(Duration(days: i));
+      final day = RepeatDateHelper.normalizeDate(
+        sunday.add(Duration(days: i)),
+      );
       final daySchedules = [...(cache[day] ?? [])]
         ..sort((a, b) => (a.startTime * 60 + a.startMinute)
             .compareTo(b.startTime * 60 + b.startMinute));
@@ -141,8 +155,7 @@ class HomeWidgetService {
         if (usedLines + cost <= maxLinesPerColumn) {
           final time =
               '${s.startTime.toString().padLeft(2, '0')}:${s.startMinute.toString().padLeft(2, '0')}';
-          final line = _formatLineWithLocation('$time ${s.content}', s.location);
-          groupLines.add('  • $line');
+          groupLines.add('  • $time ${_truncateText(s.content)}');
           shownInDay++;
           usedLines++;
         } else {
@@ -183,7 +196,8 @@ class HomeWidgetService {
 
   // 로그아웃 및 탈퇴 시 위젯 초기화
   Future<void> clear() async {
-    await HomeWidget.saveWidgetData<String>('widget_date', '');
+    await HomeWidget.saveWidgetData<String>('widget_date', '');   // Today 4x2 전용 (날짜 + 공휴일)
+    await HomeWidget.saveWidgetData<String>('compact_date', '');   // Compact 2x1 전용 (날짜만)
     await HomeWidget.saveWidgetData<int>('widget_count', 0);
     await HomeWidget.saveWidgetData<String>('compact_items_json', '[]');
     await HomeWidget.saveWidgetData<String>('widget_items_json', '[]');

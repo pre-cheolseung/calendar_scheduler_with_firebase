@@ -1,4 +1,5 @@
 {
+  "originHash" : "331b2f014acc258c34062f011e36097e9e8ee8d997cf07ac80a0c4e85265c4f4",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -158,10 +159,10 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-protobuf.git",
       "state" : {
-        "revision" : "e4042831ebb4b6774a88d8c7fa75df6e1b25cd1b",
-        "version" : "1.42.1"
+        "revision" : "0c8bd809d31c7322762454fbc2395ce25d1e661f",
+        "version" : "1.43.0"
       }
     }
   ],
-  "version" : 2
+  "version" : 3
 }

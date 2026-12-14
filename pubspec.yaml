@@ -70,6 +70,7 @@ flutter_launcher_icons:
   android: true
   ios: true
   image_path: "assets/img/logo_icon.png"
+  image_path_ios: "assets/img/logo_icon_ios.png" # 미리 E2D6F9 배경이 합성된 불투명 iOS 전용 아이콘
   min_sdk_android: 21
   remove_alpha_ios: true # App Store 심사 필수 (iOS 아이콘 투명 배경 제거)
   background_color_ios: "#E2D6F9" # iOS 아이콘 배경
