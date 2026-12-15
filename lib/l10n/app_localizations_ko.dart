@@ -336,6 +336,19 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String defaultReminderMenu(String value) {
+    return '기본 알림: $value';
+  }
+
+  @override
+  String get defaultReminderTitle => '기본 알림 시간 설정';
+
+  @override
+  String defaultReminderSaved(String value) {
+    return '새 일정 기본 알림이 \'$value\'(으)로 설정되었습니다!';
+  }
+
+  @override
   String get channelScheduleRemindersName => '일정 알림';
 
   @override

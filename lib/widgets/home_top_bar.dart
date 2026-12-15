@@ -186,6 +186,8 @@ class HomeTopBar extends StatelessWidget {
                 onDeleteAccountPressed();
               } else if (value == 'privacy') {
                 _showPrivacyAndInfoDialog(context);
+              } else if (value == 'default_reminder') {
+                await _onDefaultReminderMenuPressed(context);
               }
             },
             itemBuilder: (context) {
@@ -212,6 +214,7 @@ class HomeTopBar extends StatelessWidget {
                       const SizedBox(width: 8.0),
                       Text(
                         themeLabel,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 13.0,
                           letterSpacing: -0.2,
@@ -236,6 +239,7 @@ class HomeTopBar extends StatelessWidget {
                       const SizedBox(width: 8.0),
                       Text(
                         l10n.languageLabel,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 13.0,
                           letterSpacing: -0.2,
@@ -271,6 +275,38 @@ class HomeTopBar extends StatelessWidget {
                             timeStr != null
                                 ? l10n.briefingMenuOn(timeStr)
                                 : l10n.briefingMenuOff,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 13.0,
+                              letterSpacing: -0.2,
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+                const PopupMenuDivider(height: 1),
+                PopupMenuItem(
+                  value: 'default_reminder',
+                  height: 44.0,
+                  padding: const EdgeInsets.symmetric(horizontal: 14.0),   // 좌우 여백 14px로 통일
+                  child: FutureBuilder<int?>(
+                    future: NotificationService.instance.getDefaultReminderMinutes(),
+                    builder: (context, snapshot) {
+                      final label = _reminderLabel(l10n, snapshot.data);
+                      return Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.alarm_outlined,
+                            color: accentColor,
+                            size: 18.0,
+                          ),
+                          const SizedBox(width: 8.0),
+                          Text(
+                            l10n.defaultReminderMenu(label),
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               fontSize: 13.0,
                               letterSpacing: -0.2,
@@ -297,6 +333,7 @@ class HomeTopBar extends StatelessWidget {
                       const SizedBox(width: 8.0),
                       Text(
                         l10n.appInfoAndPrivacy,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 13.0,
                           letterSpacing: -0.2,
@@ -321,6 +358,7 @@ class HomeTopBar extends StatelessWidget {
                       SizedBox(width: 8.0),
                       Text(
                         l10n.logout,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 13.0,
                           letterSpacing: -0.2,
@@ -345,6 +383,7 @@ class HomeTopBar extends StatelessWidget {
                       SizedBox(width: 8.0),
                       Text(
                         l10n.deleteAccount,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: errorColor,
                           fontWeight: FontWeight.w600,
@@ -356,7 +395,7 @@ class HomeTopBar extends StatelessWidget {
                   ),
                 ),
               ];
-            },
+            }
           ),
         ],
       ),
@@ -441,6 +480,116 @@ class HomeTopBar extends StatelessWidget {
           '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
       AppSnackBar.showSuccess(context, l10n.briefingEnabledInfo(newStr));
     }
+  }
+
+  // 기본 알림 시간 설정
+  String _reminderLabel(AppLocalizations l10n, int? minutes) {
+    return switch (minutes) {
+      0 => l10n.reminderOnTime,
+      10 => l10n.reminder10m,
+      30 => l10n.reminder30m,
+      60 => l10n.reminder1h,
+      _ => l10n.reminderNone,
+    };
+  }
+
+  // 기본 알림 시간 설정 함수
+  // 알림 시간을 없음이 아닌 값(0, 10, 30, 60)으로 선택할 때는 알림 권한도 함께 확인해 안전하게 저장
+  Future<void> _onDefaultReminderMenuPressed(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accentColor = isDark ? darkPrimaryColor : primaryColor;
+    final current =
+        await NotificationService.instance.getDefaultReminderMinutes();
+    if (!context.mounted) return;
+
+    final options = <int, String>{
+      -1: l10n.reminderNone,
+      0: l10n.reminderOnTime,
+      10: l10n.reminder10m,
+      30: l10n.reminder30m,
+      60: l10n.reminder1h,
+    };
+    final currentKey = current ?? -1;
+
+    final pickedKey = await showDialog<int>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        backgroundColor: Theme.of(context).cardColor,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16.0),
+        ),
+        title: Text(
+          l10n.defaultReminderTitle,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: isDark ? Colors.white.withValues(alpha: 0.92) : Colors.black87,
+            fontWeight: FontWeight.bold,
+            fontSize: 17.0,
+          ),
+        ),
+        children: options.entries.map((entry) {
+          final isSelected = currentKey == entry.key;
+          return SimpleDialogOption(
+            onPressed: () => Navigator.of(ctx).pop(entry.key),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 20.0,
+              vertical: 12.0,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  entry.value,
+                  style: TextStyle(
+                    color: isSelected
+                        ? accentColor
+                        : (isDark ? Colors.white70 : Colors.black87),
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                    fontSize: 15.0,
+                  ),
+                ),
+                if (isSelected)
+                  Icon(
+                    Icons.check_rounded,
+                    color: accentColor,
+                    size: 20.0,
+                  ),
+              ],
+            ),
+          );
+        }).toList(),
+      ),
+    );
+
+    if (pickedKey == null || !context.mounted) return;
+
+    // '없음(null)'을 선택했을 때와 다이얼로그 바깥 터치(취소)를 정확히 구분
+    final int? newMinutes = pickedKey == -1 ? null : pickedKey;
+    if (newMinutes != null) {
+      final hasPermission =
+          await NotificationService.instance.ensurePermission();
+      if (!context.mounted) return;
+      if (!hasPermission) {
+        final goSettings = await AppDialog.showConfirm(
+          context,
+          title: l10n.notificationPermissionTitle,
+          content: l10n.notificationPermissionContent,
+          confirmText: l10n.settings,
+        );
+        if (goSettings == true) {
+          await NotificationService.instance.openNotificationSettings();
+        }
+        return;
+      }
+    }
+
+    await NotificationService.instance.setDefaultReminderMinutes(newMinutes);
+    if (!context.mounted) return;
+    AppSnackBar.showSuccess(
+      context,
+      l10n.defaultReminderSaved(_reminderLabel(l10n, newMinutes)),
+    );
   }
 
   // 개인정보처리방침 및 오픈소스 라이선스 화면

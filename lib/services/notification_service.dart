@@ -21,6 +21,7 @@ class NotificationService {
   static const String _briefingEnabledKey = 'daily_briefing_enabled';
   static const String _briefingHourKey = 'daily_briefing_hour';
   static const String _briefingMinuteKey = 'daily_briefing_minute';
+  static const String _defaultReminderKey = 'default_reminder_minutes';
 
   // 앱 시작 시 1회 초기화 및 권한 요청
   Future<void> init() async {
@@ -256,5 +257,24 @@ class NotificationService {
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
       matchDateTimeComponents: DateTimeComponents.time,   // 매일 같은 시각 반복!
     );
+  }
+
+  // 기본 알림 시간 조회 (설정 안 함이면 null, 설정됨이면 0, 10, 30, 60 반환)
+  Future<int?> getDefaultReminderMinutes() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!prefs.containsKey(_defaultReminderKey)) return null;
+    final val = prefs.getInt(_defaultReminderKey);
+    if (val == null || val < 0) return null;
+    return val;
+  }
+
+  // 기본 알림 시간 저장 (null이면 -1로 저장하여 '없음' 구분)
+  Future<void> setDefaultReminderMinutes(int? minutes) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (minutes == null) {
+      await prefs.setInt(_defaultReminderKey, -1);
+    } else {
+      await prefs.setInt(_defaultReminderKey, minutes);
+    }
   }
 }

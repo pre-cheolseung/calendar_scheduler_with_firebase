@@ -149,6 +149,23 @@
       "end": { "type": "String" }
     }
   },
+  "defaultReminderMenu": "Default reminder: {value}",
+  "@defaultReminderMenu": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "defaultReminderTitle": "Default Reminder",
+  "defaultReminderSaved": "Default reminder set to {value}!",
+  "@defaultReminderSaved": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "channelScheduleRemindersName": "Schedule Reminders",
   "channelScheduleRemindersDesc": "Notifications before scheduled events",
   "briefingMenuOff": "Daily Briefing: OFF",

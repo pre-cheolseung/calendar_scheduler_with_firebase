@@ -76,6 +76,8 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
       _locationController.text = widget.existingSchedule?.location ?? '';
       _memoController.text = widget.existingSchedule?.memo ?? '';
       _reminderMinutes = widget.existingSchedule?.reminderMinutes;   // 기존 알림 값 복원
+    } else {
+      _loadDefaultReminder();   // 새 일정 등록 모드일 때 저장된 기본 알림 시간 자동 적용
     }
 
     // _selectedDate가 준비된 뒤에 반복 종료일 초기화
@@ -95,6 +97,16 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
     if (widget.existingSchedule?.colorHex != null) {
       _selectedColor = hexToColor(widget.existingSchedule!.colorHex);
     }
+  }
+
+  // 기본 알림 시간 설정
+  Future<void> _loadDefaultReminder() async {
+    final defaultMinutes =
+        await NotificationService.instance.getDefaultReminderMinutes();
+    if (!mounted || defaultMinutes == null) return;
+    setState(() {
+      _reminderMinutes = defaultMinutes;
+    });
   }
 
   // 메모리 누수 방지

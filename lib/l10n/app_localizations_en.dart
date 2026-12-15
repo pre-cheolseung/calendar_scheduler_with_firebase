@@ -342,6 +342,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String defaultReminderMenu(String value) {
+    return 'Default reminder: $value';
+  }
+
+  @override
+  String get defaultReminderTitle => 'Default Reminder';
+
+  @override
+  String defaultReminderSaved(String value) {
+    return 'Default reminder set to $value!';
+  }
+
+  @override
   String get channelScheduleRemindersName => 'Schedule Reminders';
 
   @override

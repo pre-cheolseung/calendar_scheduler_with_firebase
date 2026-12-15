@@ -70,6 +70,7 @@ An app for saving and viewing schedules by date and time.
 - Create a new event by entering event information in the new form
   - Time selection popup
   - Schedule repetition (daily, weekday, weekly, monthly)
+    - Set default notification time automatically
   - Location and notes can be included
   - Schedule tag color can be specified
   - Push notifications available before the schedule starts
@@ -121,6 +122,7 @@ An app for saving and viewing schedules by date and time.
 - 새로운 일정 폼에 일정 정보를 입력해서 새로운 일정 생성
   - 시간 선택 팝업
   - 일정 반복 기능 (매일, 평일, 주, 월 단위)
+    - 기본 알림 시간 자동 설정
   - 장소 및 메모 기재 가능
   - 일정 태그 색상 지정 가능
   - 일정 시작 전 푸시 알림 가능

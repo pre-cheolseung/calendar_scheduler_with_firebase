@@ -728,6 +728,24 @@ abstract class AppLocalizations {
   /// **'Starts in {minutes} min ({start} - {end})'**
   String reminderStartsInMinutes(int minutes, String start, String end);
 
+  /// No description provided for @defaultReminderMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Default reminder: {value}'**
+  String defaultReminderMenu(String value);
+
+  /// No description provided for @defaultReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Default Reminder'**
+  String get defaultReminderTitle;
+
+  /// No description provided for @defaultReminderSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Default reminder set to {value}!'**
+  String defaultReminderSaved(String value);
+
   /// No description provided for @channelScheduleRemindersName.
   ///
   /// In en, this message translates to:
