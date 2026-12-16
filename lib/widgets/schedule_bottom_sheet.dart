@@ -51,6 +51,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
   late DateTime _repeatEndDate;   // 일정 반복 종료 날짜
   final TextEditingController _locationController = TextEditingController();   // 장소 (선택 사항)
   final TextEditingController _memoController = TextEditingController();   // 상세 메모 (선택 사항)
+  bool _isDday = false;   // D-Day 배지 표시 상태 변수
   bool _isLoading = false;   // 저장 중 로딩 상태 변수
 
   @override
@@ -76,6 +77,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
       _locationController.text = widget.existingSchedule?.location ?? '';
       _memoController.text = widget.existingSchedule?.memo ?? '';
       _reminderMinutes = widget.existingSchedule?.reminderMinutes;   // 기존 알림 값 복원
+      _isDday = widget.existingSchedule?.isDday ?? false;
     } else {
       _loadDefaultReminder();   // 새 일정 등록 모드일 때 저장된 기본 알림 시간 자동 적용
     }
@@ -412,6 +414,63 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                       }
                                     },
                                   ),
+                                  const SizedBox(height: 12.0),
+                                  // D-Day 카운트다운 배지 표시 토글
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 14.0,
+                                      vertical: 4.0,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: isDark ? darkFieldFillColor : const Color(0xFFF5F6F8),
+                                      borderRadius: BorderRadius.circular(10.0),
+                                      border: Border.all(
+                                        color: isDark ? const Color(0xFF3A3A46) : Colors.grey.shade200,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          Icons.flag_outlined,
+                                          color: _isDday
+                                              ? (isDark ? darkPrimaryColor : primaryColor)
+                                              : (isDark ? darkSubTextColor : subTextColor),
+                                          size: 18.0,
+                                        ),
+                                        const SizedBox(width: 10.0),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                l10n.ddayLabel,
+                                                style: TextStyle(
+                                                  color: isDark ? Colors.white.withValues(alpha: 0.9) : Colors.black87,
+                                                  fontSize: 13.5,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                              Text(
+                                                l10n.ddaySubtitle,
+                                                style: TextStyle(
+                                                  color: isDark ? darkSubTextColor : subTextColor,
+                                                  fontSize: 11.5,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        Switch.adaptive(
+                                          value: _isDday,
+                                          activeTrackColor: isDark ? darkPrimaryColor : primaryColor,
+                                          onChanged: (val) {
+                                            FocusScope.of(context).unfocus();
+                                            setState(() => _isDday = val);
+                                          },
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                   const SizedBox(height: 16.0),
                                   // 새 일정일 때는 Save 버튼이 꽉 차게,
                                   // 수정 모드일 때는 [Update 버튼 (넓게)] + [복제 아이콘 버튼 (정사각형)] 형태
@@ -546,6 +605,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
             reminderMinutes: _reminderMinutes,
             repeatType: _repeatType,
             repeatEndDate: _repeatType == RepeatType.none ? null : _repeatEndDate,
+            isDday: _isDday,
           );
 
           if (_repeatType != RepeatType.none &&
@@ -610,6 +670,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
               reminderMinutes: _reminderMinutes,
               repeatType: _repeatType,
               repeatEndDate: _repeatEndDate,
+              isDday: _isDday,
             ),
             repeatType: _repeatType,
             endDate: _repeatEndDate,
@@ -632,6 +693,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
             reminderMinutes: _reminderMinutes,
             repeatType: _repeatType,
             repeatEndDate: _repeatEndDate,
+            isDday: _isDday,
           ),
           repeatType: _repeatType,
           endDate: _repeatEndDate,

@@ -758,6 +758,18 @@ abstract class AppLocalizations {
   /// **'Notifications before scheduled events'**
   String get channelScheduleRemindersDesc;
 
+  /// No description provided for @ddayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'D-Day Badge'**
+  String get ddayLabel;
+
+  /// No description provided for @ddaySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show countdown badge on schedule card'**
+  String get ddaySubtitle;
+
   /// No description provided for @briefingMenuOff.
   ///
   /// In en, this message translates to:

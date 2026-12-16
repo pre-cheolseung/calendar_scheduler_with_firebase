@@ -196,8 +196,11 @@ class _ScheduleSearchSheetState extends State<ScheduleSearchSheet> {
     ScheduleModel item,
   ) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accentColor = isDark ? darkPrimaryColor : primaryColor;
-    final tagColor = hexToColor(item.colorHex);
+    final isGoogleEvent = item.id.startsWith('google_');
+    final tagColor = isGoogleEvent
+        ? (isDark ? darkGoogleEventColor : googleEventColor)
+        : hexToColor(item.colorHex, isDark: isDark);
+    final ddayText = item.ddayTextFor(item.date);
     final isKo = Localizations.localeOf(context).languageCode == 'ko';
     final formattedDate = DateFormat(
       'yyyy-MM-dd (E)',
@@ -212,87 +215,147 @@ class _ScheduleSearchSheetState extends State<ScheduleSearchSheet> {
     final hasLocation =
         item.location != null && item.location!.trim().isNotEmpty;
     final hasMemo = item.memo != null && item.memo!.trim().isNotEmpty;
+    final mutedColor = isDark ? darkSubTextColor : subTextColor;
 
-    return InkWell(
-      onTap: () {
-        FocusScope.of(context).unfocus();   // 완료 버튼을 눌렀을 때 키보드부터 먼저 숨김
-        // 결과 탭 시 해당 날짜로 달력 이동 후 홈 화면으로 전환
-        provider.changeSelectedDate(date: item.date);
-        provider.getSchedules(date: item.date);
-        Navigator.of(context).pop();
-      },
-      borderRadius: BorderRadius.circular(12.0),
-      child: Container(
-        padding: const EdgeInsets.all(14.0),
-        decoration: BoxDecoration(
-          color: isDark ? darkFieldFillColor : const Color(0xFFF5F6F8),
-          borderRadius: BorderRadius.circular(12.0),
-          border: Border.all(
-            color: isDark
-                ? const Color(0xFF3A3A46)
-                : Colors.grey.shade200
+    return AnimatedOpacity(
+      duration: const Duration(milliseconds: 200),
+      opacity: item.isDone ? 0.55 : 1.0,
+      child: InkWell(
+        onTap: () {
+          FocusScope.of(context).unfocus();   // 완료 버튼을 눌렀을 때 키보드부터 먼저 숨김
+          // 결과 탭 시 해당 날짜로 달력 이동 후 홈 화면으로 전환
+          provider.changeSelectedDate(date: item.date);
+          provider.getSchedules(date: item.date);
+          Navigator.of(context).pop();
+        },
+        borderRadius: BorderRadius.circular(12.0),
+        child: Container(
+          padding: const EdgeInsets.all(14.0),
+          decoration: BoxDecoration(
+            color: isDark ? darkFieldFillColor : const Color(0xFFF5F6F8),
+            borderRadius: BorderRadius.circular(12.0),
+            border: Border.all(
+              color: isDark
+                  ? const Color(0xFF3A3A46)
+                  : Colors.grey.shade200,
+            ),
           ),
-        ),
-        child: Row(
-          children: [
-            // 일정 색상 태그 세로 바
-            Container(
-              width: 4.0,
-              height: (hasLocation || hasMemo) ? 54.0 : 38.0,
-              decoration: BoxDecoration(
-                color: tagColor,
-                borderRadius: BorderRadius.circular(2.0),
+          child: Row(
+            children: [
+              // 일정 색상 태그 세로 바
+              Container(
+                width: 4.0,
+                height: (hasLocation || hasMemo) ? 54.0 : 38.0,
+                decoration: BoxDecoration(
+                  color: tagColor,
+                  borderRadius: BorderRadius.circular(2.0),
+                ),
               ),
-            ),
-            const SizedBox(width: 12.0),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '$formattedDate  ·  $timeRange',
-                    style: TextStyle(
-                      color: accentColor,
-                      fontSize: 12.0,
-                      fontWeight: FontWeight.w700,
+              const SizedBox(width: 12.0),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '$formattedDate  ·  $timeRange',
+                            style: TextStyle(
+                              color: tagColor,
+                              fontSize: 12.0,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        if (ddayText != null) ...[
+                          const SizedBox(width: 6.0),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6.0,
+                              vertical: 2.0,
+                            ),
+                            decoration: BoxDecoration(
+                              color: tagColor.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(6.0),
+                              border: Border.all(
+                                color: tagColor.withValues(alpha: 0.45),
+                                width: 0.8,
+                              ),
+                            ),
+                            child: Text(
+                              ddayText,
+                              style: TextStyle(
+                                color: tagColor,
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.2,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
-                  ),
-                  const SizedBox(height: 4.0),
-                  Text(
-                    item.content,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: isDark
-                          ? Colors.white.withValues(alpha: 0.92)
-                          : Colors.black87,
-                      fontSize: 15.0,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  if (hasLocation || hasMemo) ...[
                     const SizedBox(height: 4.0),
-                    Text(
-                      [
-                        if (hasLocation) '📍 ${item.location!.trim()}',
-                        if (hasMemo) '📝 ${item.memo!.trim()}',
-                      ].join('  '),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: isDark ? darkSubTextColor : subTextColor,
-                        fontSize: 12.0,
-                      ),
+                    Row(
+                      children: [
+                        if (isGoogleEvent) ...[
+                          Image.asset(
+                            'assets/img/google_logo.png',
+                            height: 15.0,
+                            width: 15.0,
+                          ),
+                          const SizedBox(width: 6.0),
+                        ],
+                        Expanded(
+                          child: Text(
+                            item.content,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: isDark
+                                  ? Colors.white.withValues(alpha: 0.92)
+                                  : Colors.black87,
+                              fontSize: 15.0,
+                              fontWeight: FontWeight.w600,
+                              decoration: item.isDone
+                                  ? TextDecoration.lineThrough
+                                  : null,
+                              decorationColor: mutedColor,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
+                    if (hasLocation || hasMemo) ...[
+                      const SizedBox(height: 4.0),
+                      Text(
+                        [
+                          if (hasLocation) '📍 ${item.location!.trim()}',
+                          if (hasMemo) '📝 ${item.memo!.trim()}',
+                        ].join('  '),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: mutedColor,
+                          fontSize: 12.0,
+                          decoration: item.isDone
+                              ? TextDecoration.lineThrough
+                              : null,
+                          decorationColor: mutedColor,
+                        ),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
-            Icon(
-              Icons.chevron_right,
-              color: isDark ? darkSubTextColor : Colors.grey,
-            ),
-          ],
+              const SizedBox(width: 6.0),
+              Icon(
+                Icons.chevron_right,
+                color: mutedColor,
+              ),
+            ],
+          ),
         ),
       ),
     );

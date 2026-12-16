@@ -17,6 +17,7 @@ class ScheduleModel {
   final String? colorHex;   // 일정 색상 태그 16진수 문자열
   final int? reminderMinutes;   // 시작 전 알림(분) : null(없음), 0(정각), 10, 30, 60
   final bool isDone;   // 일정 완료 여부
+  final bool isDday;   // D-Day 카운트다운 배지 표시 여부
 
   ScheduleModel({
     required this.id,
@@ -33,6 +34,7 @@ class ScheduleModel {
     this.colorHex,
     this.reminderMinutes,
     this.isDone = false,
+    this.isDday = false,
   });
 
   // JSON으로부터 모델을 만들어내는 생성자
@@ -56,7 +58,8 @@ class ScheduleModel {
       memo = json['memo'],
       colorHex = json['colorHex'],
       reminderMinutes = json['reminderMinutes'],
-      isDone = json['isDone'] ?? false;
+      isDone = json['isDone'] ?? false,
+      isDday = json['isDday'] ?? false;
 
   // 모델을 다시 JSON으로 변환
   Map<String, dynamic> toJson() {
@@ -77,6 +80,7 @@ class ScheduleModel {
       if (colorHex != null && colorHex!.isNotEmpty) 'colorHex': colorHex,
       if (reminderMinutes != null) 'reminderMinutes': reminderMinutes,
       'isDone': isDone,
+      if (isDday) 'isDday': true,
     };
   }
 
@@ -97,6 +101,7 @@ class ScheduleModel {
     Object? colorHex = _sentinel,
     Object? reminderMinutes = _sentinel,
     bool? isDone,
+    bool? isDday,
   }) {
     return ScheduleModel(
       id: id ?? this.id,
@@ -117,6 +122,20 @@ class ScheduleModel {
           ? this.reminderMinutes
           : reminderMinutes as int?,
       isDone: isDone ?? this.isDone,
+      isDday: isDday ?? this.isDday,
     );
+  }
+
+  // D-Day 카운트다운 문자열 반환 (isDday가 false면 null)
+  String? ddayTextFor(DateTime targetDate) {
+    if (!isDday) return null;
+    final now = DateTime.now();
+    final today = DateTime.utc(now.year, now.month, now.day);
+    final target = DateTime.utc(targetDate.year, targetDate.month, targetDate.day);
+    final diff = target.difference(today).inDays;
+
+    if (diff == 0) return 'D-Day';
+    if (diff > 0) return 'D-$diff';
+    return 'D+${diff.abs()}';
   }
 }

@@ -362,6 +362,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Notifications before scheduled events';
 
   @override
+  String get ddayLabel => 'D-Day Badge';
+
+  @override
+  String get ddaySubtitle => 'Show countdown badge on schedule card';
+
+  @override
   String get briefingMenuOff => 'Daily Briefing: OFF';
 
   @override

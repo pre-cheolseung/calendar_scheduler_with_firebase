@@ -15,6 +15,7 @@ class ScheduleCard extends StatelessWidget {
   final bool isGoogleEvent;   // 구글 일정 여부
   final bool hasReminder;   // 알림 설정 여부
   final bool isDone;   // 일정 완료 여부
+  final String? ddayText;   // null이 아닐 때만 D-Day 배지 표시 ('D-Day', 'D-3', 'D+2')
   final VoidCallback? onToggleDone;   // 완료 체크박스 탭 콜백
 
   const ScheduleCard({
@@ -30,6 +31,7 @@ class ScheduleCard extends StatelessWidget {
     this.isGoogleEvent = false,
     this.hasReminder = false,   // Default: false
     this.isDone = false,
+    this.ddayText,
     this.onToggleDone,
   });
 
@@ -73,7 +75,7 @@ class ScheduleCard extends StatelessWidget {
                   isDone: isDone,
                 ),
                 const SizedBox(width: 16.0),
-                // 일정 내용, 장소, 메모, 알림 여부를 보여주는 위젯 (알림 여부 색도 tagColor로 통일)
+                // 일정 내용, 장소, 메모 등을 보여주는 위젯 (알림 여부 색도 tagColor로 통일)
                 _Content(
                   content: content,
                   location: location,
@@ -82,6 +84,7 @@ class ScheduleCard extends StatelessWidget {
                   isGoogleEvent: isGoogleEvent,
                   hasReminder: hasReminder,
                   isDone: isDone,
+                  ddayText: ddayText,
                 ),
                 // 우측 완료 체크박스 버튼
                 if (onToggleDone != null) ...[
@@ -174,7 +177,7 @@ class _Time extends StatelessWidget {
   }
 }
 
-// 일정 내용, 장소, 메모를 함께 보여주는 위젯
+// 일정 내용, 장소, 메모 등을 함께 보여주는 위젯
 class _Content extends StatelessWidget {
   final String content;   // 내용
   final String? location;   // 장소 (선택)
@@ -183,6 +186,7 @@ class _Content extends StatelessWidget {
   final bool isGoogleEvent;   // 구글 일정 여부
   final bool hasReminder;   // 알림 설정 여부
   final bool isDone;   // 일정 완료 여부
+  final String? ddayText;   // D-Day 배지
 
   const _Content({
     required this.content,
@@ -192,6 +196,7 @@ class _Content extends StatelessWidget {
     this.isGoogleEvent = false,
     this.hasReminder = false,
     this.isDone = false,
+    this.ddayText,
   });
 
   @override
@@ -238,6 +243,33 @@ class _Content extends StatelessWidget {
                   Icons.notifications_active_rounded,
                   color: color,   // 전달받은 tagColor 사용
                   size: 15.0,
+                ),
+              ],
+              // D-Day 배지 표시 (isDday == true인 일정만 표시)
+              if (ddayText != null) ...[
+                const SizedBox(width: 6.0),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6.0,
+                    vertical: 2.0,
+                  ),
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(6.0),
+                    border: Border.all(
+                      color: color.withValues(alpha: 0.45),
+                      width: 0.8,
+                    ),
+                  ),
+                  child: Text(
+                    ddayText!,
+                    style: TextStyle(
+                      color: color,
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.2,
+                    ),
+                  ),
                 ),
               ],
             ],

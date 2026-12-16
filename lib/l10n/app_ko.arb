@@ -120,6 +120,10 @@
   "defaultReminderSaved": "새 일정 기본 알림이 '{value}'(으)로 설정되었습니다!",
   "channelScheduleRemindersName": "일정 알림",
   "channelScheduleRemindersDesc": "예정된 일정 시작 전 알림",
+
+  "ddayLabel": "D-Day 배지 표시",
+  "ddaySubtitle": "일정 카드에 남은 일수(D-3, D-Day) 표시",
+
   "briefingMenuOff": "일정 브리핑: 끔",
   "briefingMenuOn": "일정 브리핑: {time}",
   "briefingDialogTitle": "오늘 일정 브리핑",

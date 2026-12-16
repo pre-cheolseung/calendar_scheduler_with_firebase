@@ -83,6 +83,7 @@ An app for saving and viewing schedules by date and time.
   - Week-level views available (clicking a date scrolls to the top for that date)
   - Check how many events are scheduled for the given date
   - Filter by category (color tags and Google Calendar)
+  - Important Schedule D-Day Countdown Badge
 - Keyword search available
 - Google Calendar integration (read-only)
   - Real-time inquiry
@@ -134,7 +135,8 @@ An app for saving and viewing schedules by date and time.
   - 일정이 있는 날짜에 점 표시
   - 주 단위 조회 가능 (날짜를 누르면 해당 날짜가 가장 위로 스크롤)
   - 해당 날짜에 몇 개의 일정이 있는지 확인
-  - 카테고리(색상 태그 및 구글 일정) 필터링
+  - 카테고리 필터링 (색상 태그 및 구글 일정)
+  - 중요 일정 D-Day 카운트다운 배지
 - 키워드 검색 가능
 - 구글 캘린더 연동 (읽기 전용)
   - 실시간 조회

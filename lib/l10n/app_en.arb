@@ -168,6 +168,10 @@
   },
   "channelScheduleRemindersName": "Schedule Reminders",
   "channelScheduleRemindersDesc": "Notifications before scheduled events",
+
+  "ddayLabel": "D-Day Badge",
+  "ddaySubtitle": "Show countdown badge on schedule card",
+
   "briefingMenuOff": "Daily Briefing: OFF",
   "briefingMenuOn": "Daily Briefing: {time}",
   "@briefingMenuOn": {

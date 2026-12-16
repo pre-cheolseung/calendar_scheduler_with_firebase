@@ -355,6 +355,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get channelScheduleRemindersDesc => '예정된 일정 시작 전 알림';
 
   @override
+  String get ddayLabel => 'D-Day 배지 표시';
+
+  @override
+  String get ddaySubtitle => '일정 카드에 남은 일수(D-3, D-Day) 표시';
+
+  @override
   String get briefingMenuOff => '일정 브리핑: 끔';
 
   @override

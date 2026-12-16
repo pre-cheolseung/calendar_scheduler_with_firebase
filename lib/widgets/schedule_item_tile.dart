@@ -119,6 +119,7 @@ class ScheduleItemTile extends StatelessWidget {
             isGoogleEvent: isGoogleEvent,
             hasReminder: schedule.reminderMinutes != null,
             isDone: schedule.isDone,
+            ddayText: schedule.ddayTextFor(targetDate),
             onToggleDone: () => provider.toggleScheduleDone(schedule),
           ),
         ),
