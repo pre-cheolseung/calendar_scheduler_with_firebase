@@ -116,6 +116,18 @@
   "noSchedulesForDay": "No schedules for this day!",
   "noSchedulesForWeek": "No schedules for this week!",
 
+  "monthlyReportTitle": "{month} Report",
+  "@monthlyReportTitle": {
+    "placeholders": {
+      "month": { "type": "String" }
+    }
+  },
+  "reportTotalSchedules": "Total",
+  "reportCompletedSchedules": "Completed",
+  "reportRemainingSchedules": "Remaining",
+  "reportCategoryBreakdown": "By Category",
+  "reportNoData": "No schedules in this month yet!",
+
   "filterAll": "All",
   "tagPurple": "Purple",
   "tagBlue": "Blue",

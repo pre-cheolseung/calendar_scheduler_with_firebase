@@ -81,6 +81,13 @@
   "noSchedulesForDay": "이 날짜에 등록된 일정이 없습니다!",
   "noSchedulesForWeek": "이번 주에 등록된 일정이 없습니다!",
 
+  "monthlyReportTitle": "{month} 일정 리포트",
+  "reportTotalSchedules": "전체 일정",
+  "reportCompletedSchedules": "완료됨",
+  "reportRemainingSchedules": "남은 일정",
+  "reportCategoryBreakdown": "카테고리별 분포",
+  "reportNoData": "이 달에 등록된 일정이 없습니다!",
+
   "filterAll": "전체",
   "tagPurple": "보라",
   "tagBlue": "파랑",

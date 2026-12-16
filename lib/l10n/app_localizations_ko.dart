@@ -244,6 +244,26 @@ class AppLocalizationsKo extends AppLocalizations {
   String get noSchedulesForWeek => '이번 주에 등록된 일정이 없습니다!';
 
   @override
+  String monthlyReportTitle(String month) {
+    return '$month 일정 리포트';
+  }
+
+  @override
+  String get reportTotalSchedules => '전체 일정';
+
+  @override
+  String get reportCompletedSchedules => '완료됨';
+
+  @override
+  String get reportRemainingSchedules => '남은 일정';
+
+  @override
+  String get reportCategoryBreakdown => '카테고리별 분포';
+
+  @override
+  String get reportNoData => '이 달에 등록된 일정이 없습니다!';
+
+  @override
   String get filterAll => '전체';
 
   @override

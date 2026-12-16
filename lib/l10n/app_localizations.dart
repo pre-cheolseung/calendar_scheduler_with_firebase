@@ -536,6 +536,42 @@ abstract class AppLocalizations {
   /// **'No schedules for this week!'**
   String get noSchedulesForWeek;
 
+  /// No description provided for @monthlyReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} Report'**
+  String monthlyReportTitle(String month);
+
+  /// No description provided for @reportTotalSchedules.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get reportTotalSchedules;
+
+  /// No description provided for @reportCompletedSchedules.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get reportCompletedSchedules;
+
+  /// No description provided for @reportRemainingSchedules.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining'**
+  String get reportRemainingSchedules;
+
+  /// No description provided for @reportCategoryBreakdown.
+  ///
+  /// In en, this message translates to:
+  /// **'By Category'**
+  String get reportCategoryBreakdown;
+
+  /// No description provided for @reportNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No schedules in this month yet!'**
+  String get reportNoData;
+
   /// No description provided for @filterAll.
   ///
   /// In en, this message translates to:

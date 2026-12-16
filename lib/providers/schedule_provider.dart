@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:calendar_scheduler/consts/colors.dart';
 import 'package:calendar_scheduler/models/repeat_type.dart';
 import 'package:calendar_scheduler/models/schedule_model.dart';
 import 'package:calendar_scheduler/repositories/google_calendar_repository.dart';
@@ -143,6 +144,41 @@ class ScheduleProvider extends ChangeNotifier {
     });
 
     return (completed: completed, total: total);
+  }
+
+  // 특정 월의 상세 통계 (전체, 완료, 카테고리별 및 구글 일정 개수) 반환
+  ({
+    int total,
+    int completed,
+    Map<String, int> categoryCounts,
+    int googleCount,
+  }) getMonthlyDetailedStats(DateTime month) {
+    int total = 0;
+    int completed = 0;
+    int googleCount = 0;
+    final Map<String, int> categoryCounts = {};
+
+    cache.forEach((date, list) {
+      if (date.year == month.year && date.month == month.month) {
+        for (final s in list) {
+          total++;
+          if (s.isDone) completed++;
+          if (s.id.startsWith('google_')) {
+            googleCount++;
+          } else {
+            final hex = colorToHex(hexToColor(s.colorHex));
+            categoryCounts[hex] = (categoryCounts[hex] ?? 0) + 1;
+          }
+        }
+      }
+    });
+
+    return (
+      total: total,
+      completed: completed,
+      categoryCounts: categoryCounts,
+      googleCount: googleCount,
+    );
   }
 
   // 구글 캘린더 일정만 단독으로 새로고침 (자동 새로고침 10초 쿨타임 포함)

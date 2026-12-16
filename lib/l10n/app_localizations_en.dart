@@ -247,6 +247,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noSchedulesForWeek => 'No schedules for this week!';
 
   @override
+  String monthlyReportTitle(String month) {
+    return '$month Report';
+  }
+
+  @override
+  String get reportTotalSchedules => 'Total';
+
+  @override
+  String get reportCompletedSchedules => 'Completed';
+
+  @override
+  String get reportRemainingSchedules => 'Remaining';
+
+  @override
+  String get reportCategoryBreakdown => 'By Category';
+
+  @override
+  String get reportNoData => 'No schedules in this month yet!';
+
+  @override
   String get filterAll => 'All';
 
   @override

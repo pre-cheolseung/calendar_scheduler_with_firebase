@@ -86,6 +86,7 @@ An app for saving and viewing schedules by date and time.
   - Check how many events are scheduled for the given date
   - Filter by category (color tags and Google Calendar)
   - Important Schedule D-Day Countdown Badge
+    - Click to view the monthly schedule statistics report sheet
   - Schedule details can be shared via KakaoTalk or message
 - Keyword search available
 - Google Calendar integration (read-only)
@@ -141,6 +142,7 @@ An app for saving and viewing schedules by date and time.
   - 해당 날짜에 몇 개의 일정이 있는지 확인
   - 카테고리 필터링 (색상 태그 및 구글 일정)
   - 중요 일정 D-Day 카운트다운 배지
+    - 누르면 월간 일정 통계 리포트 시트 열람 가능
   - 일정 내용 카카오톡 및 메시지 공유 가능
 - 키워드 검색 가능
 - 구글 캘린더 연동 (읽기 전용)

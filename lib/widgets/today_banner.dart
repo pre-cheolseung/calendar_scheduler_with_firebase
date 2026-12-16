@@ -6,6 +6,7 @@ import 'package:calendar_scheduler/providers/schedule_provider.dart';
 import 'package:calendar_scheduler/providers/theme_provider.dart';
 import 'package:calendar_scheduler/services/holiday_service.dart';
 import 'package:calendar_scheduler/utils/date_formatter.dart';
+import 'package:calendar_scheduler/widgets/monthly_report_sheet.dart';
 
 import 'package:provider/provider.dart';
 
@@ -143,59 +144,70 @@ class TodayBanner extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8.0),
-              // 우측: [ 이번 달 달성률 원형 게이지 배지 + 오늘 일정 개수 ]
+              // 우측: [ 이번 달 달성률 원형 게이지 배지 + 오늘 일정 개수 ] 그룹
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (showCompletionBadge && completionPercent != null) ...[
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8.5,
-                        vertical: 2.5,
-                      ),
-                      decoration: BoxDecoration(
-                        // 라이트: 깔끔한 순백색 알약 / 다크: 배너보다 한 톤 깊은 다크 필
-                        color: isDark ? const Color(0xFF1B1724) : Colors.white,
-                        borderRadius: BorderRadius.circular(12.0),
-                        border: isDark
-                            ? Border.all(
-                                color: darkPrimaryColor.withValues(alpha: 0.4),
-                                width: 0.8,
-                              )
-                            : null,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          SizedBox(
-                            width: 11.5,
-                            height: 11.5,
-                            child: CircularProgressIndicator(
-                              value: completionPercent / 100.0,
-                              strokeWidth: 2.2,
-                              strokeCap: StrokeCap.round,
-                              backgroundColor: (isDark ? darkPrimaryColor : primaryColor)
-                                  .withValues(alpha: 0.2),
-                              valueColor: AlwaysStoppedAnimation<Color>(
-                                completionPercent == 100
-                                    ? (isDark ? const Color(0xFF6EE7B7) : const Color(0xFF10B981))
-                                    : (isDark ? darkPrimaryColor : primaryColor),
+                    GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () {
+                        showModalBottomSheet(
+                          context: context,
+                          backgroundColor: Colors.transparent,
+                          isScrollControlled: true,
+                          builder: (_) => MonthlyReportSheet(targetMonth: selectedDate),
+                        );
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8.5,
+                          vertical: 2.5,
+                        ),
+                        decoration: BoxDecoration(
+                          // 라이트: 깔끔한 순백색 알약 / 다크: 배너보다 한 톤 깊은 다크 필
+                          color: isDark ? const Color(0xFF1B1724) : Colors.white,
+                          borderRadius: BorderRadius.circular(12.0),
+                          border: isDark
+                              ? Border.all(
+                                  color: darkPrimaryColor.withValues(alpha: 0.4),
+                                  width: 0.8,
+                                )
+                              : null,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            SizedBox(
+                              width: 11.5,
+                              height: 11.5,
+                              child: CircularProgressIndicator(
+                                value: completionPercent / 100.0,
+                                strokeWidth: 2.2,
+                                strokeCap: StrokeCap.round,
+                                backgroundColor: (isDark ? darkPrimaryColor : primaryColor)
+                                    .withValues(alpha: 0.2),
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  completionPercent == 100
+                                      ? (isDark ? const Color(0xFF6EE7B7) : const Color(0xFF10B981))
+                                      : (isDark ? darkPrimaryColor : primaryColor),
+                                ),
                               ),
                             ),
-                          ),
-                          const SizedBox(width: 5.0),
-                          Text(
-                            '$completionPercent%',
-                            style: TextStyle(
-                              color: completionPercent == 100
-                                  ? (isDark ? const Color(0xFF6EE7B7) : const Color(0xFF059669))
-                                  : (isDark ? darkPrimaryColor : primaryColor),
-                              fontSize: 11.0,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.2,
+                            const SizedBox(width: 5.0),
+                            Text(
+                              '$completionPercent%',
+                              style: TextStyle(
+                                color: completionPercent == 100
+                                    ? (isDark ? const Color(0xFF6EE7B7) : const Color(0xFF059669))
+                                    : (isDark ? darkPrimaryColor : primaryColor),
+                                fontSize: 11.0,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.2,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8.0),
