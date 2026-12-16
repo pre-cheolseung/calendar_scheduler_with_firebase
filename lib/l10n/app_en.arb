@@ -92,6 +92,7 @@
     }
   },
 
+  "selectYearMonthTitle": "Select Year & Month",
   "today": "Today",
   "monthView": "Month",
   "weekView": "Week",

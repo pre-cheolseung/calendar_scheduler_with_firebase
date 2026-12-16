@@ -458,6 +458,12 @@ abstract class AppLocalizations {
   /// **'Default reminder set to {value}!'**
   String defaultReminderSaved(String value);
 
+  /// No description provided for @selectYearMonthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Year & Month'**
+  String get selectYearMonthTitle;
+
   /// No description provided for @today.
   ///
   /// In en, this message translates to:

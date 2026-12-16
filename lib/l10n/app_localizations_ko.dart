@@ -201,6 +201,9 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get selectYearMonthTitle => '연도 및 월 선택';
+
+  @override
   String get today => '오늘';
 
   @override

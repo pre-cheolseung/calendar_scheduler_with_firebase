@@ -1,8 +1,11 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import 'package:calendar_scheduler/consts/colors.dart';
+import 'package:calendar_scheduler/l10n/app_localizations.dart';
 import 'package:calendar_scheduler/services/holiday_service.dart';
 
+import 'package:intl/intl.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 // 달력 위젯
@@ -13,6 +16,7 @@ class MainCalendar extends StatelessWidget {
   final CalendarFormat calendarFormat;   // 달력 형식
   final void Function(CalendarFormat format)? onFormatChanged;   // 스와이프 전환 콜백 
   final void Function(DateTime focusedDay)? onPageChanged;   // 달력 페이지(월) 이동 감지
+  final void Function(DateTime targetMonth)? onMonthJump;   // 연·월 빠른 점프 콜백
   final List<dynamic> Function(DateTime day)? eventLoader;   // 이벤트 로더 (일정 유무 표시)
 
   const MainCalendar({
@@ -23,6 +27,7 @@ class MainCalendar extends StatelessWidget {
     this.calendarFormat = CalendarFormat.month,
     this.onFormatChanged,
     this.onPageChanged,
+    this.onMonthJump,
     this.eventLoader,
   });
 
@@ -126,6 +131,38 @@ class MainCalendar extends StatelessWidget {
                   ),
                 ),
                 calendarBuilders: CalendarBuilders(
+                  // 상단 '2026년 12월' 헤더 타이틀 탭 시 연·월 빠른 점프 피커 호출
+                  headerTitleBuilder: (context, day) {
+                    final headerText = DateFormat.yMMMM(calendarLocale).format(day);
+                    return GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: onMonthJump == null
+                          ? null
+                          : () => _showYearMonthPicker(context, day, isDark, accentColor),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 6.0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              headerText,
+                              style: const TextStyle(
+                                fontSize: 16.0,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(width: 4.0),
+                            Icon(
+                              Icons.keyboard_arrow_down_rounded,
+                              color: isDark ? Colors.white60 : subTextColor,
+                              size: 18.0,
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
                   // 일반 날짜 (평일 / 토요일 파란색 / 일요일 빨간색)
                   defaultBuilder: (context, day, focusedDay) {
                     return _buildDayCell(
@@ -273,6 +310,102 @@ class MainCalendar extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+
+  // 연·월 빠른 점프 바텀 시트 (Cupertino 휠 피커)
+  void _showYearMonthPicker(
+    BuildContext context,
+    DateTime currentFocusedDay,
+    bool isDark,
+    Color accentColor,
+  ) {
+    final mutedTextColor = isDark ? darkSubTextColor : subTextColor;
+    final l10n = AppLocalizations.of(context)!;
+    DateTime tempPicked = DateTime(
+      currentFocusedDay.year,
+      currentFocusedDay.month,
+      1,
+    );
+
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) {
+        return Container(
+          decoration: BoxDecoration(
+            color: Theme.of(context).cardColor,
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(20.0),
+            ),
+          ),
+          padding: const EdgeInsets.fromLTRB(16.0, 12.0, 16.0, 24.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // 드래그 핸들 바
+              Container(
+                height: 4.0,
+                width: 40.0,
+                decoration: BoxDecoration(
+                  color: isDark ? const Color(0xFF3A3A46) : Colors.grey.shade300,
+                  borderRadius: BorderRadius.circular(2.0),
+                ),
+              ),
+              const SizedBox(height: 10.0),
+              // 상단 헤더 [취소 - 제목 - 확인]
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  TextButton(
+                    onPressed: () => Navigator.of(ctx).pop(),
+                    child: Text(
+                      l10n.cancel,
+                      style: TextStyle(
+                        color: mutedTextColor,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    l10n.selectYearMonthTitle,
+                    style: TextStyle(
+                      color: isDark ? Colors.white.withValues(alpha: 0.92) : Colors.black87,
+                      fontSize: 16.0,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      Navigator.of(ctx).pop();
+                      onMonthJump?.call(tempPicked);
+                    },
+                    child: Text(
+                      l10n.confirm,
+                      style: TextStyle(
+                        color: accentColor,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(
+                height: 180.0,
+                child: CupertinoDatePicker(
+                  mode: CupertinoDatePickerMode.monthYear,
+                  initialDateTime: tempPicked,
+                  minimumYear: 2000,
+                  maximumYear: 2199,
+                  onDateTimeChanged: (newDate) {
+                    tempPicked = DateTime(newDate.year, newDate.month, 1);
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

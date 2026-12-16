@@ -185,6 +185,17 @@ class _HomeScreenState extends State<HomeScreen> {
                         onDaySelected(targetDay, targetDay, context);
                       }
                     },
+                    // 달력 상단 연·월 타이틀 탭 시 빠른 연·월 점프
+                    onMonthJump: (pickedMonth) {
+                      final now = DateTime.now();
+                      final targetDay = (pickedMonth.year == now.year &&
+                              pickedMonth.month == now.month)
+                          ? DateTime.utc(now.year, now.month, now.day)
+                          : DateTime.utc(pickedMonth.year, pickedMonth.month, 1);
+
+                      provider.getSchedulesForMonth(targetDay);
+                      onDaySelected(targetDay, targetDay, context);
+                    },
                     // 해당 날짜 캐시에 일정이 있으면 리스트 반환 (달력에 점 표시)
                     eventLoader: (day) {
                       final normalizedDate = RepeatDateHelper.normalizeDate(day);

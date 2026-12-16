@@ -204,6 +204,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get selectYearMonthTitle => 'Select Year & Month';
+
+  @override
   String get today => 'Today';
 
   @override
