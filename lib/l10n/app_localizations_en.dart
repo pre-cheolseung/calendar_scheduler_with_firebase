@@ -319,6 +319,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scheduleCopied => 'Schedule details copied to clipboard!';
 
   @override
+  String get shareScheduleTooltip => 'Share schedule';
+
+  @override
   String get repeatLabel => 'Repeat';
 
   @override

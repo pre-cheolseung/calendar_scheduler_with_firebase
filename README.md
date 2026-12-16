@@ -47,6 +47,7 @@ An app for saving and viewing schedules by date and time.
 - intl: ^0.20.3
 - provider: ^6.1.5+1
 - shared_preferences: ^2.5.6
+- share_plus: ^13.3.1
 - table_calendar: ^3.3.0
 - uuid: ^4.6.0
 - timezone: ^0.11.2
@@ -85,6 +86,7 @@ An app for saving and viewing schedules by date and time.
   - Check how many events are scheduled for the given date
   - Filter by category (color tags and Google Calendar)
   - Important Schedule D-Day Countdown Badge
+  - Schedule details can be shared via KakaoTalk or message
 - Keyword search available
 - Google Calendar integration (read-only)
   - Real-time inquiry
@@ -96,7 +98,7 @@ An app for saving and viewing schedules by date and time.
 - Schedule completion can be marked with checkboxes (schedules are divided with a translucent card and horizontal lines)
   - Summary mini badge for this month's schedule completion rate
 - Edit and duplicate schedules
-  - Schedule information can be copied with one touch
+  - Schedule information can be copied to the clipboard
 - Swipe the schedule from right to left to delete
   - Single schedule
   - Batch repeat schedule
@@ -139,6 +141,7 @@ An app for saving and viewing schedules by date and time.
   - 해당 날짜에 몇 개의 일정이 있는지 확인
   - 카테고리 필터링 (색상 태그 및 구글 일정)
   - 중요 일정 D-Day 카운트다운 배지
+  - 일정 내용 카카오톡 및 메시지 공유 가능
 - 키워드 검색 가능
 - 구글 캘린더 연동 (읽기 전용)
   - 실시간 조회
@@ -150,7 +153,7 @@ An app for saving and viewing schedules by date and time.
 - 체크박스로 일정 완료 표시 가능 (일정 카드 반투명 및 가로선으로 구분)
   - 이번 달 일정 완료율(달성률) 요약 미니 배지
 - 일정 수정 및 복제 가능
-  - 일정 정보 원터치 복사 가능
+  - 일정 정보 클립보드로 복사 가능
 - 일정을 오른쪽에서 왼쪽으로 밀어서 삭제
   - 단일 일정
   - 반복 일정 일괄

@@ -141,6 +141,7 @@
   "scheduleDuplicated": "Schedule duplicated!",
   "copyScheduleTooltip": "Copy schedule info",
   "scheduleCopied": "Schedule details copied to clipboard!",
+  "shareScheduleTooltip": "Share schedule",
 
   "repeatLabel": "Repeat",
   "repeatEndDate": "End date",

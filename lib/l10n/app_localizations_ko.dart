@@ -316,6 +316,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get scheduleCopied => '일정 정보가 클립보드에 복사되었습니다!';
 
   @override
+  String get shareScheduleTooltip => '일정 공유하기';
+
+  @override
   String get repeatLabel => '반복';
 
   @override

@@ -680,6 +680,12 @@ abstract class AppLocalizations {
   /// **'Schedule details copied to clipboard!'**
   String get scheduleCopied;
 
+  /// No description provided for @shareScheduleTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Share schedule'**
+  String get shareScheduleTooltip;
+
   /// No description provided for @repeatLabel.
   ///
   /// In en, this message translates to:

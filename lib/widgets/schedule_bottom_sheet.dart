@@ -20,6 +20,7 @@ import 'package:calendar_scheduler/widgets/repeat_selector.dart';
 import 'package:calendar_scheduler/widgets/schedule_extra_fields.dart';
 
 import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 // 일정 BottomSheet (생성 및 수정 공용)
 class ScheduleBottomSheet extends StatefulWidget {
@@ -177,7 +178,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // 드래그 핸들 바 + 우측 상단 닫기(X) 버튼
+                          // 드래그 핸들 바 + 우측 [복사] + [공유] + [닫기(X)] 버튼
                           Padding(
                             padding: const EdgeInsets.only(bottom: 12.0),
                             child: Stack(
@@ -213,7 +214,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                     borderRadius: BorderRadius.circular(2.0),
                                   ),
                                 ),
-                                // 우측: 원터치 복사 버튼 + 닫기(X) 버튼 배치
+                                // 우측: [복사] + [공유] + [닫기(X)] 버튼 배치
                                 Align(
                                   alignment: Alignment.centerRight,
                                   child: Row(
@@ -224,11 +225,29 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                         icon: Icon(
                                           Icons.copy_rounded,
                                           color: isDark ? darkSubTextColor : subTextColor,
-                                          size: 20.0,
+                                          size: 19.0,
                                         ),
                                         tooltip: l10n.copyScheduleTooltip,
-                                        padding: EdgeInsets.zero,
+                                        padding: const EdgeInsets.all(4.0),
                                         constraints: const BoxConstraints(),
+                                        style: IconButton.styleFrom(
+                                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 14.0),
+                                      IconButton(
+                                        onPressed: _isLoading ? null : () => _onShareSchedulePressed(context),
+                                        icon: Icon(
+                                          Icons.share_outlined,
+                                          color: isDark ? darkSubTextColor : subTextColor,
+                                          size: 19.0,
+                                        ),
+                                        tooltip: l10n.shareScheduleTooltip,
+                                        padding: const EdgeInsets.all(4.0),
+                                        constraints: const BoxConstraints(),
+                                        style: IconButton.styleFrom(
+                                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                        ),
                                       ),
                                       const SizedBox(width: 14.0),
                                       IconButton(
@@ -236,10 +255,13 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                         icon: Icon(
                                           Icons.close,
                                           color: isDark ? darkSubTextColor : subTextColor,
-                                          size: 22.0,
+                                          size: 21.0,
                                         ),
-                                        padding: EdgeInsets.zero,
+                                        padding: const EdgeInsets.all(4.0),
                                         constraints: const BoxConstraints(),
+                                        style: IconButton.styleFrom(
+                                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                        ),
                                       ),
                                     ],
                                   ),
@@ -819,12 +841,10 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
     }
   }
 
-  // 일정 정보 클립보드에 복사
-  Future<void> _onCopySchedulePressed(BuildContext context) async {
-    FocusScope.of(context).unfocus();
+  // 복사 및 외부 공유용 일정 텍스트 생성
+  String _buildFormattedScheduleText() {
     formKey.currentState?.save();
 
-    final l10n = AppLocalizations.of(context)!;
     final dateStr =
         '${_selectedDate.year}.${_selectedDate.month.toString().padLeft(2, '0')}.${_selectedDate.day.toString().padLeft(2, '0')}';
     final startStr =
@@ -848,7 +868,30 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
       buffer.write('📝 $memo');
     }
 
-    await Clipboard.setData(ClipboardData(text: buffer.toString().trim()));
+    return buffer.toString().trim();
+  }
+
+  // 일정 정보 외부 앱(카카오톡 및 메시지 등)으로 공유
+  Future<void> _onShareSchedulePressed(BuildContext context) async {
+    FocusScope.of(context).unfocus();
+    final text = _buildFormattedScheduleText();
+    final title = (content ?? '').trim();
+
+    await SharePlus.instance.share(
+      ShareParams(
+        text: text,
+        subject: title.isNotEmpty ? title : null,
+      ),
+    );
+  }
+
+  // 일정 정보 클립보드에 복사
+  Future<void> _onCopySchedulePressed(BuildContext context) async {
+    FocusScope.of(context).unfocus();
+    final l10n = AppLocalizations.of(context)!;
+    final text = _buildFormattedScheduleText();
+
+    await Clipboard.setData(ClipboardData(text: text));
     if (!context.mounted) return;
     AppSnackBar.showSuccess(context, l10n.scheduleCopied);
   }
