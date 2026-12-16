@@ -25,10 +25,10 @@ class RepeatSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final l10n = AppLocalizations.of(context)!;
     final accentColor = isDark ? darkPrimaryColor : primaryColor;
     final fillColor = isDark ? darkFieldFillColor : const Color(0xFFF5F6F8);
     final borderColor = isDark ? const Color(0xFF3A3A46) : Colors.grey.shade200;
+    final l10n = AppLocalizations.of(context)!;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

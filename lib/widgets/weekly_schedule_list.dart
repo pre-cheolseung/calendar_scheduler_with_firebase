@@ -57,12 +57,12 @@ class _WeeklyScheduleListState extends State<WeeklyScheduleList> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final l10n = AppLocalizations.of(context)!;
-    final provider = context.watch<ScheduleProvider>();   // Provider 변경이 있을 때마다 build 함수 재실행
     final accentColor = isDark ? darkPrimaryColor : primaryColor;
     final mutedTextColor = isDark ? darkSubTextColor : subTextColor;
     final holidayColor = isDark ? const Color(0xFFFF6B6B) : Colors.redAccent;
     final saturdayColor = isDark ? const Color(0xFF64B5F6) : Colors.blueAccent;
+    final l10n = AppLocalizations.of(context)!;
+    final provider = context.watch<ScheduleProvider>();   // Provider 변경이 있을 때마다 build 함수 재실행
     final localeStr = l10n.localeName == 'ko' ? 'ko_KR' : 'en_US';
     final weekDays = RepeatDateHelper.getWeekDays(widget.selectedDate);
 

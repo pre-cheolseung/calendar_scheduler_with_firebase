@@ -9,7 +9,7 @@ class CategoryFilterBar extends StatelessWidget {
   final String? selectedFilter;   // null = 전체, 'google' = 구글 일정, '8B5CF6' 등 = 6자리 hex
   final bool showGoogleFilter;    // 구글 로그인 유저일 때만 Google 칩 표시
   final ValueChanged<String?> onFilterChanged;
-  final VoidCallback? onClearCompletedPressed;   // ✅ null이 아닐 때만 맨 앞에 '완료 정리' 칩 표시
+  final VoidCallback? onClearCompletedPressed;   // null이 아닐 때만 맨 앞에 '완료 정리' 칩 표시
 
   const CategoryFilterBar({
     super.key,
@@ -22,8 +22,8 @@ class CategoryFilterBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final l10n = AppLocalizations.of(context)!;
     final activePalette = isDark ? darkScheduleTagColors : scheduleTagColors;
+    final l10n = AppLocalizations.of(context)!;
     // scheduleTagColors(5종)와 1:1 매칭되는 라벨 목록
     final tagLabels = [
     l10n.tagPurple,
@@ -39,24 +39,55 @@ class CategoryFilterBar extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16.0),
         children: [
-          // 완료 일정 정리 칩 (완료된 일정이 1개 이상 있을 때만 맨 앞에 표시)
+          // 완료 일정 정리 액션 버튼 + 세로 구분선 (완료된 일정이 1개 이상 있을 때만 표시)
+                    // 완료 일정 정리 액션 버튼 + 세로 구분선 (차분한 웜 그레이 톤)
           if (onClearCompletedPressed != null) ...[
-            _buildChip(
-              context: context,
-              label: l10n.clearCompleted,
-              isSelected: false,
-              activeColor: errorColor,
-              backgroundColor: errorColor.withValues(alpha: isDark ? 0.16 : 0.08),
-              borderColor: errorColor.withValues(alpha: isDark ? 0.45 : 0.35),
-              textColor: errorColor,
-              leading: const Icon(
-                Icons.delete_sweep_outlined,
-                color: errorColor,
-                size: 15.0,
+            GestureDetector(
+              onTap: onClearCompletedPressed,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 11.0,
+                  vertical: 6.0,
+                ),
+                decoration: BoxDecoration(
+                  // 라이트: 차분한 웜 슬레이트 그레이 / 다크: 눈이 편안한 미디엄 그레이
+                  color: isDark ? const Color(0xFF454152) : const Color(0xFF565164),
+                  borderRadius: BorderRadius.circular(10.0),
+                  border: isDark
+                      ? Border.all(
+                          color: const Color(0xFF5E596E),
+                          width: 0.8,
+                        )
+                      : null,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.cleaning_services_rounded,
+                      color: isDark ? const Color(0xFFEAE6F2) : Colors.white,
+                      size: 14.0,
+                    ),
+                    const SizedBox(width: 5.0),
+                    Text(
+                      l10n.clearCompleted,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: isDark ? const Color(0xFFEAE6F2) : Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              onTap: onClearCompletedPressed!,
             ),
-            const SizedBox(width: 8.0),
+            // 필터 칩들과 영역을 나누는 얇은 세로 구분선
+            Container(
+              height: 18.0,
+              width: 1.0,
+              margin: const EdgeInsets.symmetric(horizontal: 10.0),
+              color: isDark ? const Color(0xFF3A3A46) : Colors.grey.shade300,
+            ),
           ],
 
           // 전체(All) 칩

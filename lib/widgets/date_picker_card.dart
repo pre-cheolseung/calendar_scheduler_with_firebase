@@ -18,6 +18,7 @@ class DatePickerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final mutedTextColor = isDark ? darkSubTextColor : subTextColor;
     final isKo = Localizations.localeOf(context).languageCode == 'ko';
     final localeStr = isKo ? 'ko_KR' : 'en_US';
 
@@ -50,9 +51,7 @@ class DatePickerCard extends StatelessWidget {
             vertical: 12.0,
           ),
           decoration: BoxDecoration(
-            color: isDark
-                ? const Color(0xFF252530)
-                : const Color(0xFFF6F4F9),
+            color: isDark ? const Color(0xFF252530) : const Color(0xFFF6F4F9),
             borderRadius: BorderRadius.circular(12.0),
           ),
           child: Row(
@@ -76,7 +75,7 @@ class DatePickerCard extends StatelessWidget {
               Icon(
                 Icons.chevron_right_rounded,
                 size: 20.0,
-                color: isDark ? darkSubTextColor : subTextColor,
+                color: mutedTextColor,
               ),
             ],
           ),

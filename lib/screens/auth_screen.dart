@@ -59,6 +59,8 @@ class _AuthScreenState extends State<AuthScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accentColor = isDark ? darkPrimaryColor : primaryColor;
+    final mutedTextColor = isDark ? darkSubTextColor : subTextColor;
     final l10n = AppLocalizations.of(context)!;
     final scheduleProvider = context.read<ScheduleProvider>();
 
@@ -92,14 +94,10 @@ class _AuthScreenState extends State<AuthScreen> {
                             vertical: 6.0,
                           ),
                           decoration: BoxDecoration(
-                            color: isDark
-                                ? const Color(0xFF252530)
-                                : const Color(0xFFF6F4F9),
+                            color: isDark ? const Color(0xFF252530) : const Color(0xFFF6F4F9),
                             borderRadius: BorderRadius.circular(20.0),
                             border: Border.all(
-                              color: isDark
-                                  ? const Color(0xFF3A3A46)
-                                  : Colors.grey.shade200,
+                              color: isDark ? const Color(0xFF3A3A46) : Colors.grey.shade200,
                             ),
                           ),
                           child: Row(
@@ -108,7 +106,7 @@ class _AuthScreenState extends State<AuthScreen> {
                               Icon(
                                 Icons.language_rounded,
                                 size: 16.0,
-                                color: isDark ? darkPrimaryColor : primaryColor,
+                                color: accentColor,
                               ),
                               const SizedBox(width: 6.0),
                               Text(
@@ -116,9 +114,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                 style: TextStyle(
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w600,
-                                  color: isDark
-                                      ? Colors.white.withValues(alpha: 0.9)
-                                      : Colors.black87,
+                                  color: isDark ? Colors.white.withValues(alpha: 0.9) : Colors.black87,
                                 ),
                               ),
                             ],
@@ -164,7 +160,7 @@ class _AuthScreenState extends State<AuthScreen> {
                             l10n.welcome,
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              color: isDark ? darkSubTextColor : subTextColor,
+                              color: mutedTextColor,
                               fontSize: 15.0,
                               fontWeight: FontWeight.w600,
                             ),
@@ -254,7 +250,7 @@ class _AuthScreenState extends State<AuthScreen> {
                             child: TextButton(
                               onPressed: _onForgotPasswordPressed,
                               style: TextButton.styleFrom(
-                                foregroundColor: isDark ? darkSubTextColor : subTextColor,
+                                foregroundColor: mutedTextColor,
                                 padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 6.0),
                                 minimumSize: Size.zero,
                                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -306,7 +302,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                 child: Text(
                                   l10n.orDivider,
                                   style: TextStyle(
-                                    color: isDark ? darkSubTextColor : subTextColor,
+                                    color: mutedTextColor,
                                     fontSize: 12.0,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -389,7 +385,7 @@ class _AuthScreenState extends State<AuthScreen> {
                               Text(
                                 l10n.noAccountPrompt,
                                 style: TextStyle(
-                                  color: isDark ? darkSubTextColor : subTextColor,
+                                  color: mutedTextColor,
                                   fontSize: 14.0,
                                 ),
                               ),
@@ -400,7 +396,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                   );
                                 },
                                 style: TextButton.styleFrom(
-                                  foregroundColor: isDark ? darkPrimaryColor : primaryColor,
+                                  foregroundColor: accentColor,
                                   padding:
                                       const EdgeInsets.symmetric(horizontal: 6.0),
                                   minimumSize: Size.zero,
@@ -412,9 +408,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                     fontSize: 14.0,
                                     fontWeight: FontWeight.w700,
                                     decoration: TextDecoration.underline,
-                                    decorationColor: isDark
-                                        ? darkPrimaryColor
-                                        : primaryColor,
+                                    decorationColor: accentColor,
                                   ),
                                 ),
                               ),
@@ -566,6 +560,7 @@ class _CheckOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final mutedTextColor = isDark ? darkSubTextColor : subTextColor;
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,   // 글자와 빈 여백을 눌러도 체크 토글 가능
@@ -589,7 +584,7 @@ class _CheckOption extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              color: isDark ? darkSubTextColor : subTextColor,
+              color: mutedTextColor,
               fontSize: 13.5,
               fontWeight: FontWeight.w500,
             ),

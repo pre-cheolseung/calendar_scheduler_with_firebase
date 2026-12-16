@@ -19,9 +19,9 @@ class MonthlyReportSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final l10n = AppLocalizations.of(context)!;
     final accentColor = isDark ? darkPrimaryColor : primaryColor;
     final mutedColor = isDark ? darkSubTextColor : subTextColor;
+    final l10n = AppLocalizations.of(context)!;
     final isKo = Localizations.localeOf(context).languageCode == 'ko';
     final monthTitle = DateFormat(
       isKo ? 'yyyy년 M월' : 'MMMM yyyy',

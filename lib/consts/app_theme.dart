@@ -49,7 +49,7 @@ class AppTheme {
 
   static TimePickerThemeData _buildTimePickerTheme({required bool isDark}) {
     final accentColor = isDark ? darkPrimaryColor : primaryColor;
-    final mutedColor = isDark ? darkSubTextColor : subTextColor;
+    final mutedTextColor = isDark ? darkSubTextColor : subTextColor;
     final unselectedBoxColor = isDark ? darkFieldFillColor : surfaceColor;
 
     return TimePickerThemeData(
@@ -67,7 +67,7 @@ class AppTheme {
         if (states.contains(WidgetState.selected)) {
           return accentColor;
         }
-        return mutedColor;
+        return mutedTextColor;
       }),
       dayPeriodBorderSide: BorderSide(
         color: accentColor.withValues(alpha: 0.35),
@@ -93,8 +93,8 @@ class AppTheme {
         }
         return isDark ? Colors.white70 : Colors.black87;
       }),
-      entryModeIconColor: mutedColor,
-      cancelButtonStyle: TextButton.styleFrom(foregroundColor: mutedColor),
+      entryModeIconColor: mutedTextColor,
+      cancelButtonStyle: TextButton.styleFrom(foregroundColor: mutedTextColor),
     );
   }
 }

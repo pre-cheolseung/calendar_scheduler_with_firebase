@@ -39,9 +39,9 @@ class HomeTopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final l10n = AppLocalizations.of(context)!;
     final accentColor = isDark ? darkPrimaryColor : primaryColor;
     final mutedTextColor = isDark ? darkSubTextColor : subTextColor;
+    final l10n = AppLocalizations.of(context)!;
     final isWeekMode = calendarFormat == CalendarFormat.week;
 
     // 상단 유틸리티 바 (Today 이동 버튼 + 일정 검색 버튼)
@@ -160,7 +160,7 @@ class HomeTopBar extends StatelessWidget {
             ),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12.0),
-              side: BorderSide(color: isDark ? const Color(0xFF3A3A46) : Colors.grey.shade200,),
+              side: BorderSide(color: isDark ? const Color(0xFF3A3A46) : Colors.grey.shade200),
             ),
             tooltip: l10n.accountTooltip,
             onSelected: (value) async {
@@ -467,9 +467,9 @@ class HomeTopBar extends StatelessWidget {
   // 기본 알림 시간 설정 함수
   // 알림 시간을 없음이 아닌 값(0, 10, 30, 60)으로 선택할 때는 알림 권한도 함께 확인해 안전하게 저장
   Future<void> _onDefaultReminderMenuPressed(BuildContext context) async {
-    final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final accentColor = isDark ? darkPrimaryColor : primaryColor;
+    final l10n = AppLocalizations.of(context)!;
     final current =
         await NotificationService.instance.getDefaultReminderMinutes();
     if (!context.mounted) return;
@@ -566,9 +566,9 @@ class HomeTopBar extends StatelessWidget {
   // 개인정보처리방침 및 오픈소스 라이선스 화면
   void _showPrivacyAndInfoDialog(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final l10n = AppLocalizations.of(context)!;
     final accentColor = isDark ? darkPrimaryColor : primaryColor;
     final mutedColor = isDark ? darkSubTextColor : subTextColor;
+    final l10n = AppLocalizations.of(context)!;
 
     showDialog<void>(
       context: context,

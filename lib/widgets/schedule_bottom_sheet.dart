@@ -123,6 +123,8 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accentColor = isDark ? darkPrimaryColor : primaryColor;
+    final mutedTextColor = isDark ? darkSubTextColor : subTextColor;
     final l10n = AppLocalizations.of(context)!;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;   // 키보드 높이
     // 구글 캘린더에서 불러온 일정은 현재 앱의 5가지 색상 태그나 반복 저장 구조가 없기 때문에,
@@ -198,7 +200,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                       child: Text(
                                         l10n.done,
                                         style: TextStyle(
-                                          color: isDark ? darkPrimaryColor : primaryColor,
+                                          color: accentColor,
                                           fontWeight: FontWeight.w700,
                                           fontSize: 14.0,
                                         ),
@@ -224,7 +226,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                         onPressed: _isLoading ? null : () => _onCopySchedulePressed(context),
                                         icon: Icon(
                                           Icons.copy_rounded,
-                                          color: isDark ? darkSubTextColor : subTextColor,
+                                          color: mutedTextColor,
                                           size: 19.0,
                                         ),
                                         tooltip: l10n.copyScheduleTooltip,
@@ -239,7 +241,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                         onPressed: _isLoading ? null : () => _onShareSchedulePressed(context),
                                         icon: Icon(
                                           Icons.share_outlined,
-                                          color: isDark ? darkSubTextColor : subTextColor,
+                                          color: mutedTextColor,
                                           size: 19.0,
                                         ),
                                         tooltip: l10n.shareScheduleTooltip,
@@ -254,7 +256,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                         onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
                                         icon: Icon(
                                           Icons.close,
-                                          color: isDark ? darkSubTextColor : subTextColor,
+                                          color: mutedTextColor,
                                           size: 21.0,
                                         ),
                                         padding: const EdgeInsets.all(4.0),
@@ -454,9 +456,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                       children: [
                                         Icon(
                                           Icons.flag_outlined,
-                                          color: _isDday
-                                              ? (isDark ? darkPrimaryColor : primaryColor)
-                                              : (isDark ? darkSubTextColor : subTextColor),
+                                          color: _isDday ? accentColor : mutedTextColor,
                                           size: 18.0,
                                         ),
                                         const SizedBox(width: 10.0),
@@ -475,7 +475,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                               Text(
                                                 l10n.ddaySubtitle,
                                                 style: TextStyle(
-                                                  color: isDark ? darkSubTextColor : subTextColor,
+                                                  color: mutedTextColor,
                                                   fontSize: 11.5,
                                                 ),
                                               ),
@@ -484,7 +484,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                         ),
                                         Switch.adaptive(
                                           value: _isDday,
-                                          activeTrackColor: isDark ? darkPrimaryColor : primaryColor,
+                                          activeTrackColor: accentColor,
                                           onChanged: (val) {
                                             FocusScope.of(context).unfocus();
                                             setState(() => _isDday = val);
@@ -505,7 +505,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                           onPressed: _isLoading ? null : () => onSavePressed(context),
                                           style: ElevatedButton.styleFrom(
                                             // 버튼 배경색
-                                            backgroundColor: isDark ? darkPrimaryColor : primaryColor,
+                                            backgroundColor: accentColor,
                                             // 버튼 글자색
                                             foregroundColor: isDark ? const Color(0xFF121216) : Colors.white,
                                             elevation: 0,   // 그림자를 빼서 플랫하고 모던한 느낌
@@ -546,7 +546,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                               child: Text(
                                                 l10n.duplicateSchedule,
                                                 style: TextStyle(
-                                                  color: isDark ? darkPrimaryColor : primaryColor,
+                                                  color: accentColor,
                                                   fontSize: 15.0,
                                                   fontWeight: FontWeight.w700,
                                                 ),

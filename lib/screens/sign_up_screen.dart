@@ -51,6 +51,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accentColor = isDark ? darkPrimaryColor : primaryColor;
+    final mutedTextColor = isDark ? darkSubTextColor : subTextColor;
     final l10n = AppLocalizations.of(context)!;
     final provider = context.read<ScheduleProvider>();
 
@@ -102,7 +104,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         l10n.createAccountPrompt,
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: isDark ? darkSubTextColor : subTextColor,
+                          color: mutedTextColor,
                           fontSize: 15.0,
                           fontWeight: FontWeight.w600,
                         ),
@@ -218,14 +220,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           Text(
                             l10n.alreadyHaveAccountPrompt,
                             style: TextStyle(
-                              color: isDark ? darkSubTextColor : subTextColor,
+                              color: mutedTextColor,
                               fontSize: 14.0,
                             ),
                           ),
                           TextButton(
                             onPressed: () => Navigator.of(context).pop(),
                             style: TextButton.styleFrom(
-                              foregroundColor: isDark ? darkPrimaryColor : primaryColor,
+                              foregroundColor: accentColor,
                               padding:
                                   const EdgeInsets.symmetric(horizontal: 6.0),
                               minimumSize: Size.zero,
@@ -237,7 +239,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                 fontSize: 14.0,
                                 fontWeight: FontWeight.w700,
                                 decoration: TextDecoration.underline,
-                                decorationColor: isDark ? darkPrimaryColor : primaryColor,
+                                decorationColor: accentColor,
                               ),
                             ),
                           ),

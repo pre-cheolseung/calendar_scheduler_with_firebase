@@ -23,8 +23,8 @@ class CustomTextField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final l10n = AppLocalizations.of(context)!;
     final accentColor = isDark ? darkPrimaryColor : primaryColor;
+    final l10n = AppLocalizations.of(context)!;
 
     // 공통 테두리 스타일 정의
     final baseBorder = OutlineInputBorder(

@@ -11,6 +11,7 @@ import 'package:calendar_scheduler/services/notification_service.dart';
 import 'package:calendar_scheduler/utils/repeat_date_helper.dart';
 import 'package:calendar_scheduler/utils/schedule_search_helper.dart';
 
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 class ScheduleProvider extends ChangeNotifier {
@@ -245,9 +246,9 @@ class ScheduleProvider extends ChangeNotifier {
     _syncHomeWidget();
     notifyListeners();   // 캐시 업데이트 반영
 
-    // API 요청
     try {
       final savedSchedule =
+        // API 요청
         await scheduleRepository.createSchedule(
           schedule: schedule.copyWith(date: targetDate),
         );
@@ -337,6 +338,7 @@ class ScheduleProvider extends ChangeNotifier {
       await Future.wait(
         chunk.map((item) async {
           try {
+            // API 요청
             final savedId = await scheduleRepository.createSchedule(
               schedule: item.tempSchedule,
             );
@@ -398,7 +400,7 @@ class ScheduleProvider extends ChangeNotifier {
 
       final ok = await _googleSyncHelper.updateEvent(updatedGoogle);
       if (ok) {
-        await NotificationService.instance.cancelReminder(oldSchedule.id);
+        await NotificationService.instance.cancelReminder(oldSchedule.id);   // 서버 삭제 후 알림 삭제
         await NotificationService.instance.scheduleReminder(updatedGoogle);
       } else {
         // Google 서버 수정 실패 시 앱 화면 캐시를 원래 일정(oldSchedule)으로 복원!
@@ -461,7 +463,7 @@ class ScheduleProvider extends ChangeNotifier {
       );
 
       // 기존 알림 취소 후 새 시간 및 설정으로 재예약
-      await NotificationService.instance.cancelReminder(oldSchedule.id);
+      await NotificationService.instance.cancelReminder(oldSchedule.id);   // 서버 삭제 후 알림 삭제
       await NotificationService.instance.scheduleReminder(finalSchedule);
     } catch (e) {
       // 실패 시 새 날짜에서 임시 일정 제거 후 원래 날짜로 복원
@@ -542,8 +544,12 @@ class ScheduleProvider extends ChangeNotifier {
 
     // 구글 캘린더에서 가져온 외부 일정은 로컬 상태 및 알림만 반영
     if (schedule.id.startsWith('google_')) {
+      await _googleSyncHelper.setGoogleEventDone(
+        schedule.id,
+        toggledSchedule.isDone,
+      );
       if (toggledSchedule.isDone) {
-        await NotificationService.instance.cancelReminder(schedule.id);
+        await NotificationService.instance.cancelReminder(schedule.id);   // 서버 삭제 후 알림 삭제
       } else {
         await NotificationService.instance.scheduleReminder(toggledSchedule);
       }
@@ -561,10 +567,11 @@ class ScheduleProvider extends ChangeNotifier {
     );
 
     try {
+      // API 요청
       final savedId = await scheduleRepository.createSchedule(
         schedule: toggledSchedule.copyWith(date: targetDate),
       );
-      await scheduleRepository.deleteSchedule(id: schedule.id);
+      await scheduleRepository.deleteSchedule(id: schedule.id);   // API 요청
 
       final finalSchedule = toggledSchedule.copyWith(
         id: savedId,
@@ -577,9 +584,9 @@ class ScheduleProvider extends ChangeNotifier {
       );
 
       if (finalSchedule.isDone) {
-        await NotificationService.instance.cancelReminder(schedule.id);
+        await NotificationService.instance.cancelReminder(schedule.id);   // 서버 삭제 후 알림 삭제
       } else {
-        await NotificationService.instance.cancelReminder(schedule.id);
+        await NotificationService.instance.cancelReminder(schedule.id);   // 서버 삭제 후 알림 삭제
         await NotificationService.instance.scheduleReminder(finalSchedule);
       }
     } catch (e) {
@@ -619,15 +626,13 @@ class ScheduleProvider extends ChangeNotifier {
     notifyListeners();   // 캐시 업데이트 반영
 
     try {
-      await scheduleRepository.deleteSchedule(id: id);   // API 요청
-      await NotificationService.instance.cancelReminder(id);   // 서버 삭제 후 알림 삭제
-
       if (id.startsWith('google_')) {
         await _googleSyncHelper.deleteEvent(id);
+        await _googleSyncHelper.setGoogleEventDone(id, false);
       } else {
-        await scheduleRepository.deleteSchedule(id: id);
+        await scheduleRepository.deleteSchedule(id: id);   // API 요청
       }
-      await NotificationService.instance.cancelReminder(id);
+      await NotificationService.instance.cancelReminder(id);   // 서버 삭제 후 알림 삭제
     } catch (e) {
       if (targetSchedule != null) {
         cache.update(
@@ -728,8 +733,10 @@ class ScheduleProvider extends ChangeNotifier {
 
   // 회원탈퇴 시 서버 데이터 + 로컬 캐시 모두 초기화
   Future<void> deleteAllUserData() async {
-    await scheduleRepository.deleteAllSchedules();
+    await scheduleRepository.deleteAllSchedules();   // API 요청
     await NotificationService.instance.cancelAll();   // 예약된 모든 알림 일괄 취소
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('completed_google_event_ids');
     clearCache();
   }
 

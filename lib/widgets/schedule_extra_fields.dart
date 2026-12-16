@@ -17,12 +17,12 @@ class ScheduleExtraFields extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final l10n = AppLocalizations.of(context)!;
     final accentColor = isDark ? darkPrimaryColor : primaryColor;
     final fillColor = isDark ? darkSurfaceColor : const Color(0xFFF5F6F8);
     final iconColor = isDark ? darkSubTextColor : subTextColor;
     final textColor = isDark ? Colors.white.withValues(alpha: 0.92) : Colors.black87;
     final hintColor = isDark ? Colors.white38 : Colors.grey.shade500;
+    final l10n = AppLocalizations.of(context)!;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

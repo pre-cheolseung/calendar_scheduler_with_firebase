@@ -86,8 +86,9 @@ class CustomTimePicker extends StatelessWidget {
   // 스크롤 휠 시간 선택 팝업 (실시간 반영 + 빈 공간 탭 시 유지)
   void _showPickerModal(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final l10n = AppLocalizations.of(context)!;
     final accentColor = isDark ? darkPrimaryColor : primaryColor;
+    final mutedTextColor = isDark ? darkSubTextColor : subTextColor;
+    final l10n = AppLocalizations.of(context)!;
     int tempHour = selectedHour;
     int tempMinute = _minuteOptions.contains(selectedMinute) ? selectedMinute : 0;
 
@@ -117,7 +118,7 @@ class CustomTimePicker extends StatelessWidget {
                           onPressed: () => Navigator.pop(context),
                           child: Text(
                             l10n.cancel,
-                            style: TextStyle(color: isDark ? darkSubTextColor : subTextColor),
+                            style: TextStyle(color: mutedTextColor),
                           ),
                         ),
                         Text(

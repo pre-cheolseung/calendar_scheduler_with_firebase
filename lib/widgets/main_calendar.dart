@@ -29,11 +29,11 @@ class MainCalendar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final isKo = Localizations.localeOf(context).languageCode == 'ko';
     final accentColor = isDark ? darkPrimaryColor : primaryColor;
     final cellColor = isDark ? darkSurfaceColor : surfaceColor;
     final holidayColor = isDark ? const Color(0xFFFF6B6B) : Colors.redAccent;
     final saturdayColor = isDark ? const Color(0xFF64B5F6) : Colors.blueAccent;
+    final isKo = Localizations.localeOf(context).languageCode == 'ko';
     final calendarLocale = isKo ? 'ko_KR' : 'en_US';
     // 반복되는 박스 스타일
     final defaultBoxDecoration = BoxDecoration(

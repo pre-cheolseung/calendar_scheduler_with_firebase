@@ -58,9 +58,9 @@ class AppDialog {
       String? title,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final l10n = AppLocalizations.of(context)!;
     final accentColor = isDark ? darkPrimaryColor : primaryColor;
     final mutedTextColor = isDark ? darkSubTextColor : subTextColor;
+    final l10n = AppLocalizations.of(context)!;
     final resolvedCancel = cancelText ?? l10n.cancel;
     final resolvedConfirm = confirmText ?? l10n.confirm;
     final resolvedHint = hintText ?? l10n.enterPasswordHint;
@@ -155,9 +155,9 @@ class AppDialog {
     TextInputType keyboardType = TextInputType.text,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final l10n = AppLocalizations.of(context)!;
     final accentColor = isDark ? darkPrimaryColor : primaryColor;
     final mutedTextColor = isDark ? darkSubTextColor : subTextColor;
+    final l10n = AppLocalizations.of(context)!;
     final resolvedCancel = cancelText ?? l10n.cancel;
     final resolvedConfirm = confirmText ?? l10n.confirm;
     final controller = TextEditingController(text: initialValue);
@@ -269,9 +269,9 @@ class AppDialog {
     Color secondOptionColor = errorColor,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final l10n = AppLocalizations.of(context)!;
     final accentColor = isDark ? darkPrimaryColor : primaryColor;
     final mutedTextColor = isDark ? darkSubTextColor : subTextColor;
+    final l10n = AppLocalizations.of(context)!;
     final resolvedCancel = cancelText ?? l10n.cancel;
 
     return showDialog<T>(

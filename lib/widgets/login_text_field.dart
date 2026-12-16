@@ -34,6 +34,7 @@ class LoginTextField extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final accentColor = isDark ? darkPrimaryColor : secondaryColor;
+    final mutedTextColor = isDark ? darkSubTextColor : subTextColor;
     final fillColor = isDark ? darkFieldFillColor : textFieldFillColor;
 
     return TextFormField(
@@ -53,7 +54,7 @@ class LoginTextField extends StatelessWidget {
       decoration: InputDecoration(
         hintText: hintText,   // 텍스트 필드에 아무것도 입력하지 않았을 때 보여주는 힌트 문자
         hintStyle: TextStyle(
-          color: isDark ? darkSubTextColor : subTextColor,
+          color: mutedTextColor,
         ),
         filled: true,   // 배경색 채우기 활성화
         fillColor: fillColor,

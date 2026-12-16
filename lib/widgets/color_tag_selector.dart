@@ -16,13 +16,14 @@ class ColorTagSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final mutedTextColor = isDark ? darkSubTextColor : subTextColor;
     final displayColors = isDark ? darkScheduleTagColors : scheduleTagColors;
 
     return Row(
       children: [
         Icon(
           Icons.palette_outlined,
-          color: isDark ? darkSubTextColor : subTextColor,
+          color: mutedTextColor,
           size: 20.0,
         ),
         const SizedBox(width: 12.0),

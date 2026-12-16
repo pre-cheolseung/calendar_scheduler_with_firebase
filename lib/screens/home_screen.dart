@@ -271,6 +271,7 @@ class _HomeScreenState extends State<HomeScreen> {
     List<ScheduleModel> schedules,   // filteredSchedules 포함
   ) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accentColor = isDark ? darkPrimaryColor : primaryColor;
 
     if (_calendarFormat == CalendarFormat.week) {
       return WeeklyScheduleList(
@@ -289,7 +290,7 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Text(
               AppLocalizations.of(context)!.noSchedulesForDay,
               style: TextStyle(
-                color: isDark ? darkSubTextColor : subTextColor,
+                color: accentColor,
                 fontSize: 15.0,
               ),
             ),
@@ -360,9 +361,9 @@ class _HomeScreenState extends State<HomeScreen> {
     List<ScheduleModel> daySchedules,
   ) async {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final l10n = AppLocalizations.of(context)!;
     final accentColor = isDark ? darkPrimaryColor : primaryColor;
     final mutedTextColor = isDark ? darkSubTextColor : subTextColor;
+    final l10n = AppLocalizations.of(context)!;
 
     final completedAll = daySchedules.where((s) => s.isDone).toList();
     if (completedAll.isEmpty) return;

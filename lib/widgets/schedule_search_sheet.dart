@@ -29,9 +29,10 @@ class _ScheduleSearchSheetState extends State<ScheduleSearchSheet> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final l10n = AppLocalizations.of(context)!;
     final accentColor = isDark ? darkPrimaryColor : primaryColor;
+    final mutedTextColor = isDark ? darkSubTextColor : subTextColor;
     final fillColor = isDark ? darkFieldFillColor : const Color(0xFFF5F6F8);
+    final l10n = AppLocalizations.of(context)!;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     final provider = context.watch<ScheduleProvider>();
     final results = provider.searchSchedules(_query);
@@ -76,7 +77,7 @@ class _ScheduleSearchSheetState extends State<ScheduleSearchSheet> {
                         },
                         icon: Icon(
                           Icons.close,
-                          color: isDark ? darkSubTextColor : subTextColor,
+                          color: mutedTextColor,
                           size: 22.0,
                         ),
                         padding: EdgeInsets.zero,
@@ -143,7 +144,7 @@ class _ScheduleSearchSheetState extends State<ScheduleSearchSheet> {
                       style: TextStyle(
                         fontSize: 12.0,
                         fontWeight: FontWeight.w600,
-                        color: isDark ? darkSubTextColor : subTextColor,
+                        color: mutedTextColor,
                       ),
                     ),
                   ),
@@ -201,8 +202,8 @@ class _ScheduleSearchSheetState extends State<ScheduleSearchSheet> {
     final tagColor = isGoogleEvent
         ? (isDark ? darkGoogleEventColor : googleEventColor)
         : hexToColor(item.colorHex, isDark: isDark);
-    final ddayText = item.ddayTextFor(item.date);
     final isKo = Localizations.localeOf(context).languageCode == 'ko';
+    final ddayText = item.ddayTextFor(item.date);
     final formattedDate = DateFormat(
       'yyyy-MM-dd (E)',
       isKo ? 'ko_KR' : 'en_US',
@@ -216,7 +217,7 @@ class _ScheduleSearchSheetState extends State<ScheduleSearchSheet> {
     final hasLocation =
         item.location != null && item.location!.trim().isNotEmpty;
     final hasMemo = item.memo != null && item.memo!.trim().isNotEmpty;
-    final mutedColor = isDark ? darkSubTextColor : subTextColor;
+    final mutedTextColor = isDark ? darkSubTextColor : subTextColor;
 
     return AnimatedOpacity(
       duration: const Duration(milliseconds: 200),
@@ -236,9 +237,7 @@ class _ScheduleSearchSheetState extends State<ScheduleSearchSheet> {
             color: isDark ? darkFieldFillColor : const Color(0xFFF5F6F8),
             borderRadius: BorderRadius.circular(12.0),
             border: Border.all(
-              color: isDark
-                  ? const Color(0xFF3A3A46)
-                  : Colors.grey.shade200,
+              color: isDark ? const Color(0xFF3A3A46) : Colors.grey.shade200,
             ),
           ),
           child: Row(
@@ -295,15 +294,13 @@ class _ScheduleSearchSheetState extends State<ScheduleSearchSheet> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              color: isDark
-                                  ? Colors.white.withValues(alpha: 0.92)
-                                  : Colors.black87,
+                              color: isDark ? Colors.white.withValues(alpha: 0.92) : Colors.black87,
                               fontSize: 15.0,
                               fontWeight: FontWeight.w600,
                               decoration: item.isDone
                                   ? TextDecoration.lineThrough
                                   : null,
-                              decorationColor: mutedColor,
+                              decorationColor: mutedTextColor,
                             ),
                           ),
                         ),
@@ -319,12 +316,12 @@ class _ScheduleSearchSheetState extends State<ScheduleSearchSheet> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: mutedColor,
+                          color: mutedTextColor,
                           fontSize: 12.0,
                           decoration: item.isDone
                               ? TextDecoration.lineThrough
                               : null,
-                          decorationColor: mutedColor,
+                          decorationColor: mutedTextColor,
                         ),
                       ),
                     ],
@@ -334,7 +331,7 @@ class _ScheduleSearchSheetState extends State<ScheduleSearchSheet> {
               const SizedBox(width: 6.0),
               Icon(
                 Icons.chevron_right,
-                color: mutedColor,
+                color: mutedTextColor,
               ),
             ],
           ),

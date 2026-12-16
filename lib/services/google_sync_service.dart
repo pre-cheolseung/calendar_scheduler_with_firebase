@@ -3,9 +3,12 @@ import 'package:calendar_scheduler/repositories/google_calendar_repository.dart'
 import 'package:calendar_scheduler/services/notification_service.dart';
 import 'package:calendar_scheduler/utils/repeat_date_helper.dart';
 
+import 'package:shared_preferences/shared_preferences.dart';
+
 // 구글 캘린더 조회, 자동 새로고침 쿨타임, 알림 동기화 및 캐시 병합을 전담하는 서비스
 class GoogleSyncService {
   final GoogleCalendarRepository repository;
+  static const String _completedIdsKey = 'completed_google_event_ids';
 
   DateTime? _lastAutoRefreshTime;   // 자동 새로고침 쿨타임 기록
   bool isSyncing = false;   // 동기화 여부
@@ -16,6 +19,35 @@ class GoogleSyncService {
   void reset() {
     _lastAutoRefreshTime = null;
     isSyncing = false;
+  }
+
+  // 완료된 구글 일정 ID 목록 호출
+  Future<Set<String>> _getCompletedIds() async {
+    final prefs = await SharedPreferences.getInstance();
+    return (prefs.getStringList(_completedIdsKey) ?? []).toSet();
+  }
+
+  // 구글 일정 완료 상태 저장 및 해제
+  Future<void> setGoogleEventDone(String eventId, bool isDone) async {
+    final prefs = await SharedPreferences.getInstance();
+    final ids = (prefs.getStringList(_completedIdsKey) ?? []).toSet();
+    if (isDone) {
+      ids.add(eventId);
+    } else {
+      ids.remove(eventId);
+    }
+    await prefs.setStringList(_completedIdsKey, ids.toList());
+  }
+
+  // 받아온 구글 일정 목록에 저장된 완료 상태(isDone) 복원
+  List<ScheduleModel> _applySavedDoneState(
+    List<ScheduleModel> events,
+    Set<String> completedIds,
+  ) {
+    if (completedIds.isEmpty) return events;
+    return events.map((e) {
+      return completedIds.contains(e.id) ? e.copyWith(isDone: true) : e;
+    }).toList();
   }
 
   // 특정 월의 구글 캘린더 일정을 조회하여 기존 캐시에 병합 (병합된 데이터가 있으면 true 반환)
@@ -31,7 +63,8 @@ class GoogleSyncService {
         end: lastDay,
       );
 
-      await _syncGoogleReminders(googleEventsMap);
+      final completedIds = await _getCompletedIds();
+      await _syncGoogleReminders(googleEventsMap, completedIds);   // 구글 일정 로컬 푸시 알림 동기화
 
       if (googleEventsMap.isEmpty) return false;
 
@@ -40,9 +73,10 @@ class GoogleSyncService {
         // 기존 앱 일정 + 새로운 구글 일정 병합 (중복 ID 제거)
         final nonGoogle =
             existing.where((e) => !e.id.startsWith('google_')).toList();
+        final restoredGoogle = _applySavedDoneState(googleList, completedIds);
         cache[date] = RepeatDateHelper.sortSchedules([
           ...nonGoogle,
-          ...googleList,
+          ...restoredGoogle,
         ]);
       });
 
@@ -79,7 +113,8 @@ class GoogleSyncService {
         end: lastDay,
       );
 
-      await _syncGoogleReminders(googleEventsMap);   // 구글 일정 로컬 푸시 알림 동기화
+      final completedIds = await _getCompletedIds();
+      await _syncGoogleReminders(googleEventsMap, completedIds);   // 구글 일정 로컬 푸시 알림 동기화
 
       for (int day = 1; day <= lastDay.day; day++) {
         final date = DateTime.utc(firstDay.year, firstDay.month, day);
@@ -87,7 +122,10 @@ class GoogleSyncService {
         // 기존 앱 일정 + 새로운 구글 일정 병합 (중복 ID 제거)
         final nonGoogle =
             existing.where((e) => !e.id.startsWith('google_')).toList();
-        final updatedGoogle = googleEventsMap[date] ?? [];
+        final updatedGoogle = _applySavedDoneState(
+          googleEventsMap[date] ?? [],
+          completedIds,
+        );
 
         final merged = RepeatDateHelper.sortSchedules([
           ...nonGoogle,
@@ -119,14 +157,17 @@ class GoogleSyncService {
       repository.deleteGoogleEvent(scheduleId);
 
   // 구글 캘린더 일정의 알림을 기기 로컬 푸시 알림에 일괄 동기화
+  // 이미 완료 체크(isDone)된 구글 일정은 알림이 울리지 않도록 예약 취소
   // scheduleReminder 내부에서 이미 지난 시간은 자동으로 건너뛰고
   // 기존 예약이 있으면 덮어쓰므로 중복 울림 걱정 없이 안전하게 호출
   Future<void> _syncGoogleReminders(
     Map<DateTime, List<ScheduleModel>> googleEvents,
+    Set<String> completedIds,
   ) async {
     for (final list in googleEvents.values) {
       for (final googleSchedule in list) {
-        if (googleSchedule.reminderMinutes != null) {
+        final isDone = completedIds.contains(googleSchedule.id);
+        if (!isDone && googleSchedule.reminderMinutes != null) {
           await NotificationService.instance.scheduleReminder(googleSchedule);
         } else {
           await NotificationService.instance.cancelReminder(googleSchedule.id);
