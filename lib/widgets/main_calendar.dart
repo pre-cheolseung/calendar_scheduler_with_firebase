@@ -27,10 +27,12 @@ class MainCalendar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isKo = Localizations.localeOf(context).languageCode == 'ko';
     final accentColor = isDark ? darkPrimaryColor : primaryColor;
     final cellColor = isDark ? darkSurfaceColor : surfaceColor;
     final holidayColor = isDark ? const Color(0xFFFF6B6B) : Colors.redAccent;
     final saturdayColor = isDark ? const Color(0xFF64B5F6) : Colors.blueAccent;
+    final calendarLocale = isKo ? 'ko_KR' : 'en_US';
     // 반복되는 박스 스타일
     final defaultBoxDecoration = BoxDecoration(
       borderRadius: BorderRadius.circular(6.0),
@@ -51,7 +53,7 @@ class MainCalendar extends StatelessWidget {
             return SizedBox(
               width: constraints.maxWidth.floorToDouble(),   // 소수점 픽셀 제거 (정수 너비로 고정)
               child: TableCalendar(
-                // locale: 'ko_kr',   // 한국어로 언어 변경
+                locale: calendarLocale,   // 앱 언어에 맞춰 헤더 및 요일 자동 전환
                 rowHeight: 58.0,   // 숫자와 점 사이 공간 확보
                 calendarFormat: calendarFormat,   // 현재 월간 및 주간 모드 적용
                 onFormatChanged: onFormatChanged,   // 상하 스와이프 전환 연결
