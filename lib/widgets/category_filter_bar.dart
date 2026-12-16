@@ -45,8 +45,11 @@ class CategoryFilterBar extends StatelessWidget {
               context: context,
               label: l10n.clearCompleted,
               isSelected: false,
-              activeColor: isDark ? darkPrimaryColor : primaryColor,
-              leading: Icon(
+              activeColor: errorColor,
+              backgroundColor: errorColor.withValues(alpha: isDark ? 0.16 : 0.08),
+              borderColor: errorColor.withValues(alpha: isDark ? 0.45 : 0.35),
+              textColor: errorColor,
+              leading: const Icon(
                 Icons.delete_sweep_outlined,
                 color: errorColor,
                 size: 15.0,
@@ -123,6 +126,9 @@ class CategoryFilterBar extends StatelessWidget {
     required bool isSelected,
     required Color activeColor,
     Widget? leading,
+    Color? backgroundColor,
+    Color? borderColor,
+    Color? textColor,
     required VoidCallback onTap,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -136,14 +142,16 @@ class CategoryFilterBar extends StatelessWidget {
           vertical: 6.0,
         ),
         decoration: BoxDecoration(
-          color: isSelected
-              ? activeColor
-              : (isDark ? const Color(0xFF26262E) : const Color(0xFFF5F6F8)),
+          color: backgroundColor ??
+              (isSelected
+                  ? activeColor
+                  : (isDark ? const Color(0xFF26262E) : const Color(0xFFF5F6F8))),
           borderRadius: BorderRadius.circular(20.0),
           border: Border.all(
-            color: isSelected
-                ? activeColor
-                : (isDark ? const Color(0xFF3A3A46) : Colors.grey.shade200),
+            color: borderColor ??
+                (isSelected
+                    ? activeColor
+                    : (isDark ? const Color(0xFF3A3A46) : Colors.grey.shade200)),
           ),
         ),
         child: Row(
@@ -157,10 +165,13 @@ class CategoryFilterBar extends StatelessWidget {
               label,
               style: TextStyle(
                 fontSize: 12.5,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                color: isSelected
-                    ? (isDark ? const Color(0xFF121216) : Colors.white)   // 다크 파스텔 칩 위엔 짙은 글자!
-                    : (isDark ? Colors.white70 : Colors.black87),
+                fontWeight: (isSelected || textColor != null)
+                  ? FontWeight.w600
+                  : FontWeight.w500,
+                color: textColor ??
+                  (isSelected
+                      ? (isDark ? const Color(0xFF121216) : Colors.white)   // 다크 파스텔 칩 위엔 짙은 글자
+                      : (isDark ? Colors.white70 : Colors.black87)),
               ),
             ),
           ],

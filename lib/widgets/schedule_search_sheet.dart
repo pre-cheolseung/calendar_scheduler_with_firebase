@@ -4,6 +4,7 @@ import 'package:calendar_scheduler/consts/colors.dart';
 import 'package:calendar_scheduler/l10n/app_localizations.dart';
 import 'package:calendar_scheduler/models/schedule_model.dart';
 import 'package:calendar_scheduler/providers/schedule_provider.dart';
+import 'package:calendar_scheduler/widgets/schedule_card.dart';
 
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -270,28 +271,9 @@ class _ScheduleSearchSheetState extends State<ScheduleSearchSheet> {
                         ),
                         if (ddayText != null) ...[
                           const SizedBox(width: 6.0),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6.0,
-                              vertical: 2.0,
-                            ),
-                            decoration: BoxDecoration(
-                              color: tagColor.withValues(alpha: 0.14),
-                              borderRadius: BorderRadius.circular(6.0),
-                              border: Border.all(
-                                color: tagColor.withValues(alpha: 0.45),
-                                width: 0.8,
-                              ),
-                            ),
-                            child: Text(
-                              ddayText,
-                              style: TextStyle(
-                                color: tagColor,
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: -0.2,
-                              ),
-                            ),
+                          DdayBadge(
+                            text: ddayText,
+                            color: tagColor,
                           ),
                         ],
                       ],

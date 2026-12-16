@@ -1,6 +1,5 @@
 {
   "@@locale": "en",
-  "languageLabel": "Language: English",
   "appTitle": "Calendar Scheduler",
 
   "save": "Save",
@@ -9,6 +8,7 @@
   "cancel": "Cancel",
   "confirm": "Confirm",
   "delete": "Delete",
+  "close": "Close",
   "settings": "Settings",
 
   "welcome": "Welcome!",
@@ -47,17 +47,13 @@
   "authFailedWithCode": "Authentication failed! ({code})",
   "@authFailedWithCode": {
     "placeholders": {
-      "code": {
-        "type": "String"
-      }
+      "code": { "type": "String" }
     }
   },
   "signUpFailedWithCode": "Sign up failed! ({code})",
   "@signUpFailedWithCode": {
     "placeholders": {
-      "code": {
-        "type": "String"
-      }
+      "code": { "type": "String" }
     }
   },
 
@@ -68,22 +64,53 @@
   "resetPasswordSent": "Password reset email sent!\nCheck your inbox!",
   "resetPasswordFailed": "Failed to send reset email!\nPlease check your email address!",
 
+  "accountTooltip": "Account",
+  "languageLabel": "Language: English",
+  "themeSystem": "Theme: System",
+  "themeLight": "Theme: Light",
+  "themeDark": "Theme: Dark",
+  "completionBadgeOn": "Completion Badge: On",
+  "completionBadgeOff": "Completion Badge: Off",
+  "briefingMenuOff": "Daily Briefing: OFF",
+  "briefingMenuOn": "Daily Briefing: {time}",
+  "@briefingMenuOn": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "defaultReminderMenu": "Default reminder: {value}",
+  "@defaultReminderMenu": {
+    "placeholders": {
+      "value": { "type": "String" }
+    }
+  },
+  "defaultReminderTitle": "Default Reminder",
+  "defaultReminderSaved": "Default reminder set to {value}!",
+  "@defaultReminderSaved": {
+    "placeholders": {
+      "value": { "type": "String" }
+    }
+  },
+
   "today": "Today",
   "monthView": "Month",
   "weekView": "Week",
   "syncGoogleCalendarTooltip": "Sync Google Calendar",
-  "searchSchedulesTooltip": "Search schedules",
-  "accountTooltip": "Account",
-  "themeSystem": "Theme: System",
-  "themeLight": "Theme: Light",
-  "themeDark": "Theme: Dark",
   "googleCalendarSynced": "Google Calendar synced!",
+  "searchSchedulesTooltip": "Search schedules",
+  "searchHint": "Search content, location, or memo...",
+  "searchResultsFound": "{count} found",
+  "@searchResultsFound": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "searchEnterKeyword": "Enter a keyword to search!",
+  "searchNoMatching": "No matching schedules found!",
   "scheduleCount": "Number of schedules : {count}",
   "@scheduleCount": {
     "placeholders": {
-      "count": {
-        "type": "int"
-      }
+      "count": { "type": "int" }
     }
   },
   "noSchedulesForDay": "No schedules for this day!",
@@ -98,18 +125,22 @@
 
   "startTimeLabel": "Start time",
   "endTimeLabel": "End time",
+  "oclockSuffix": "o'clock",
+  "hourUnit": "h",
+  "minuteUnit": "m",
   "contentLabel": "Content",
   "enterContentError": "Please enter the content!",
   "endTimeAfterStartError": "End time must be after start time!",
   "addLocationHint": "Add location (Optional)",
   "addMemoHint": "Add memo (Optional)",
+  "ddayLabel": "D-Day Badge",
+  "ddaySubtitle": "Show countdown badge on schedule card",
+  "savingSchedules": "Saving schedules...",
   "duplicateSchedule": "Duplicate",
   "duplicateScheduleTooltip": "Duplicate to another date",
   "scheduleDuplicated": "Schedule duplicated!",
-  "oclockSuffix": "o'clock",
-  "hourUnit": "h",
-  "minuteUnit": "m",
-  "savingSchedules": "Saving schedules...",
+  "copyScheduleTooltip": "Copy schedule info",
+  "scheduleCopied": "Schedule details copied to clipboard!",
 
   "repeatLabel": "Repeat",
   "repeatEndDate": "End date",
@@ -123,10 +154,29 @@
   "updateRecurringContent": "This looks like a recurring schedule!\nHow would you like to update it?",
   "updateThisOnly": "This only",
   "updateAllRecurring": "All recurring",
+  "googleEventReadOnly": "Google Calendar events are read-only!",
   "googleRecurringSingleUpdated": "Only this occurrence of the Google recurring event was updated!",
   "googleEventUpdateFailed": "Failed to update Google Calendar event! Please try again!",
-  "copyScheduleTooltip": "Copy schedule info",
-  "scheduleCopied": "Schedule details copied to clipboard!",
+
+  "deleteScheduleTitle": "Delete Schedule",
+  "deleteRecurringContent": "This looks like a recurring schedule!\nHow would you like to delete it?",
+  "deleteThisOnly": "This only",
+  "deleteAllRecurring": "All recurring",
+  "clearCompleted": "Clear done",
+  "clearCompletedTitle": "Clear Completed Schedules",
+  "clearCompletedMessage": "Delete {count} completed schedule(s) on this date?",
+  "@clearCompletedMessage": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "includeGoogleEvents": "Also delete Google Calendar events ({count})",
+  "@includeGoogleEvents": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "completedCleared": "Completed schedules cleared!",
 
   "reminderLabel": "Reminder",
   "reminderNone": "None",
@@ -149,45 +199,14 @@
       "end": { "type": "String" }
     }
   },
-  "defaultReminderMenu": "Default reminder: {value}",
-  "@defaultReminderMenu": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "defaultReminderTitle": "Default Reminder",
-  "defaultReminderSaved": "Default reminder set to {value}!",
-  "@defaultReminderSaved": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
   "channelScheduleRemindersName": "Schedule Reminders",
   "channelScheduleRemindersDesc": "Notifications before scheduled events",
 
-  "ddayLabel": "D-Day Badge",
-  "ddaySubtitle": "Show countdown badge on schedule card",
-
-  "briefingMenuOff": "Daily Briefing: OFF",
-  "briefingMenuOn": "Daily Briefing: {time}",
-  "@briefingMenuOn": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "briefingDialogTitle": "Daily Briefing",
   "briefingDialogContent": "Get a daily summary of today's schedules at {time}!",
   "@briefingDialogContent": {
     "placeholders": {
-      "time": {
-        "type": "String"
-      }
+      "time": { "type": "String" }
     }
   },
   "briefingChangeTime": "Change Time",
@@ -195,9 +214,7 @@
   "briefingEnabledInfo": "Daily briefing set for {time}!",
   "@briefingEnabledInfo": {
     "placeholders": {
-      "time": {
-        "type": "String"
-      }
+      "time": { "type": "String" }
     }
   },
   "briefingDisabledInfo": "Daily briefing turned off!",
@@ -206,63 +223,20 @@
   "briefingCountTitle": "{count} schedule(s) today",
   "@briefingCountTitle": {
     "placeholders": {
-      "count": {
-        "type": "int"
-      }
+      "count": { "type": "int" }
     }
   },
   "briefingFirstBody": "First: {time} {content}",
   "@briefingFirstBody": {
     "placeholders": {
-      "time": {
-        "type": "String"
-      },
-      "content": {
-        "type": "String"
-      }
+      "time": { "type": "String" },
+      "content": { "type": "String" }
     }
   },
   "channelDailyBriefingName": "Daily Briefing",
   "channelDailyBriefingDesc": "Daily morning schedule summary",
   "notificationPermissionTitle": "Notification Permission",
   "notificationPermissionContent": "Notifications are currently disabled!\nWould you like to open Settings to enable notifications?",
-
-  "searchHint": "Search content, location, or memo...",
-  "searchResultsFound": "{count} found",
-  "@searchResultsFound": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "searchEnterKeyword": "Enter a keyword to search!",
-  "searchNoMatching": "No matching schedules found!",
-
-  "googleEventReadOnly": "Google Calendar events are read-only!",
-  "deleteScheduleTitle": "Delete Schedule",
-  "deleteRecurringContent": "This looks like a recurring schedule!\nHow would you like to delete it?",
-  "deleteThisOnly": "This only",
-  "deleteAllRecurring": "All recurring",
-  "clearCompleted": "Clear done",
-  "clearCompletedTitle": "Clear Completed Schedules",
-  "clearCompletedMessage": "Delete {count} completed schedule(s) on this date?",
-  "@clearCompletedMessage": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "includeGoogleEvents": "Also delete Google Calendar events ({count})",
-  "@includeGoogleEvents": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "completedCleared": "Completed schedules cleared!",
 
   "logoutConfirmPrefix": "Are you want to log out of\n",
   "logoutConfirmSuffix": "?",
@@ -275,14 +249,11 @@
   "deleteAccountFailedWithCode": "Failed to delete account! ({code})",
   "@deleteAccountFailedWithCode": {
     "placeholders": {
-      "code": {
-        "type": "String"
-      }
+      "code": { "type": "String" }
     }
   },
   "appInfoAndPrivacy": "App Info & Privacy",
   "privacyPolicyTitle": "Privacy Policy & App Info",
   "privacyPolicyBody": "1. Data Collected\n• Email address and user ID for account authentication\n• Schedule data (title, date, time, location, memo) stored securely in Firebase Cloud Firestore\n\n2. Purpose of Use\n• Providing cross-device schedule synchronization, reminders, and optional Google Calendar integration\n\n3. Retention & Deletion\n• All personal data and schedules are permanently deleted immediately upon account deletion ('Delete Account' in the menu).",
-  "openSourceLicenses": "Open Source Licenses",
-  "close": "Close"
+  "openSourceLicenses": "Open Source Licenses"
 }

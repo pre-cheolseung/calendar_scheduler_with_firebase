@@ -98,12 +98,6 @@ abstract class AppLocalizations {
     Locale('ko'),
   ];
 
-  /// No description provided for @languageLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Language: English'**
-  String get languageLabel;
-
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
@@ -145,6 +139,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete'**
   String get delete;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
 
   /// No description provided for @settings.
   ///
@@ -386,6 +386,78 @@ abstract class AppLocalizations {
   /// **'Failed to send reset email!\nPlease check your email address!'**
   String get resetPasswordFailed;
 
+  /// No description provided for @accountTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get accountTooltip;
+
+  /// No description provided for @languageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Language: English'**
+  String get languageLabel;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme: System'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme: Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme: Dark'**
+  String get themeDark;
+
+  /// No description provided for @completionBadgeOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Completion Badge: On'**
+  String get completionBadgeOn;
+
+  /// No description provided for @completionBadgeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Completion Badge: Off'**
+  String get completionBadgeOff;
+
+  /// No description provided for @briefingMenuOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Briefing: OFF'**
+  String get briefingMenuOff;
+
+  /// No description provided for @briefingMenuOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Briefing: {time}'**
+  String briefingMenuOn(String time);
+
+  /// No description provided for @defaultReminderMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Default reminder: {value}'**
+  String defaultReminderMenu(String value);
+
+  /// No description provided for @defaultReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Default Reminder'**
+  String get defaultReminderTitle;
+
+  /// No description provided for @defaultReminderSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Default reminder set to {value}!'**
+  String defaultReminderSaved(String value);
+
   /// No description provided for @today.
   ///
   /// In en, this message translates to:
@@ -410,41 +482,41 @@ abstract class AppLocalizations {
   /// **'Sync Google Calendar'**
   String get syncGoogleCalendarTooltip;
 
+  /// No description provided for @googleCalendarSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Calendar synced!'**
+  String get googleCalendarSynced;
+
   /// No description provided for @searchSchedulesTooltip.
   ///
   /// In en, this message translates to:
   /// **'Search schedules'**
   String get searchSchedulesTooltip;
 
-  /// No description provided for @accountTooltip.
+  /// No description provided for @searchHint.
   ///
   /// In en, this message translates to:
-  /// **'Account'**
-  String get accountTooltip;
+  /// **'Search content, location, or memo...'**
+  String get searchHint;
 
-  /// No description provided for @themeSystem.
+  /// No description provided for @searchResultsFound.
   ///
   /// In en, this message translates to:
-  /// **'Theme: System'**
-  String get themeSystem;
+  /// **'{count} found'**
+  String searchResultsFound(int count);
 
-  /// No description provided for @themeLight.
+  /// No description provided for @searchEnterKeyword.
   ///
   /// In en, this message translates to:
-  /// **'Theme: Light'**
-  String get themeLight;
+  /// **'Enter a keyword to search!'**
+  String get searchEnterKeyword;
 
-  /// No description provided for @themeDark.
+  /// No description provided for @searchNoMatching.
   ///
   /// In en, this message translates to:
-  /// **'Theme: Dark'**
-  String get themeDark;
-
-  /// No description provided for @googleCalendarSynced.
-  ///
-  /// In en, this message translates to:
-  /// **'Google Calendar synced!'**
-  String get googleCalendarSynced;
+  /// **'No matching schedules found!'**
+  String get searchNoMatching;
 
   /// No description provided for @scheduleCount.
   ///
@@ -512,6 +584,24 @@ abstract class AppLocalizations {
   /// **'End time'**
   String get endTimeLabel;
 
+  /// No description provided for @oclockSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'o\'clock'**
+  String get oclockSuffix;
+
+  /// No description provided for @hourUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'h'**
+  String get hourUnit;
+
+  /// No description provided for @minuteUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'m'**
+  String get minuteUnit;
+
   /// No description provided for @contentLabel.
   ///
   /// In en, this message translates to:
@@ -542,6 +632,24 @@ abstract class AppLocalizations {
   /// **'Add memo (Optional)'**
   String get addMemoHint;
 
+  /// No description provided for @ddayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'D-Day Badge'**
+  String get ddayLabel;
+
+  /// No description provided for @ddaySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show countdown badge on schedule card'**
+  String get ddaySubtitle;
+
+  /// No description provided for @savingSchedules.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving schedules...'**
+  String get savingSchedules;
+
   /// No description provided for @duplicateSchedule.
   ///
   /// In en, this message translates to:
@@ -560,29 +668,17 @@ abstract class AppLocalizations {
   /// **'Schedule duplicated!'**
   String get scheduleDuplicated;
 
-  /// No description provided for @oclockSuffix.
+  /// No description provided for @copyScheduleTooltip.
   ///
   /// In en, this message translates to:
-  /// **'o\'clock'**
-  String get oclockSuffix;
+  /// **'Copy schedule info'**
+  String get copyScheduleTooltip;
 
-  /// No description provided for @hourUnit.
+  /// No description provided for @scheduleCopied.
   ///
   /// In en, this message translates to:
-  /// **'h'**
-  String get hourUnit;
-
-  /// No description provided for @minuteUnit.
-  ///
-  /// In en, this message translates to:
-  /// **'m'**
-  String get minuteUnit;
-
-  /// No description provided for @savingSchedules.
-  ///
-  /// In en, this message translates to:
-  /// **'Saving schedules...'**
-  String get savingSchedules;
+  /// **'Schedule details copied to clipboard!'**
+  String get scheduleCopied;
 
   /// No description provided for @repeatLabel.
   ///
@@ -656,6 +752,12 @@ abstract class AppLocalizations {
   /// **'All recurring'**
   String get updateAllRecurring;
 
+  /// No description provided for @googleEventReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Calendar events are read-only!'**
+  String get googleEventReadOnly;
+
   /// No description provided for @googleRecurringSingleUpdated.
   ///
   /// In en, this message translates to:
@@ -668,17 +770,59 @@ abstract class AppLocalizations {
   /// **'Failed to update Google Calendar event! Please try again!'**
   String get googleEventUpdateFailed;
 
-  /// No description provided for @copyScheduleTooltip.
+  /// No description provided for @deleteScheduleTitle.
   ///
   /// In en, this message translates to:
-  /// **'Copy schedule info'**
-  String get copyScheduleTooltip;
+  /// **'Delete Schedule'**
+  String get deleteScheduleTitle;
 
-  /// No description provided for @scheduleCopied.
+  /// No description provided for @deleteRecurringContent.
   ///
   /// In en, this message translates to:
-  /// **'Schedule details copied to clipboard!'**
-  String get scheduleCopied;
+  /// **'This looks like a recurring schedule!\nHow would you like to delete it?'**
+  String get deleteRecurringContent;
+
+  /// No description provided for @deleteThisOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'This only'**
+  String get deleteThisOnly;
+
+  /// No description provided for @deleteAllRecurring.
+  ///
+  /// In en, this message translates to:
+  /// **'All recurring'**
+  String get deleteAllRecurring;
+
+  /// No description provided for @clearCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear done'**
+  String get clearCompleted;
+
+  /// No description provided for @clearCompletedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear Completed Schedules'**
+  String get clearCompletedTitle;
+
+  /// No description provided for @clearCompletedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {count} completed schedule(s) on this date?'**
+  String clearCompletedMessage(int count);
+
+  /// No description provided for @includeGoogleEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'Also delete Google Calendar events ({count})'**
+  String includeGoogleEvents(int count);
+
+  /// No description provided for @completedCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed schedules cleared!'**
+  String get completedCleared;
 
   /// No description provided for @reminderLabel.
   ///
@@ -728,24 +872,6 @@ abstract class AppLocalizations {
   /// **'Starts in {minutes} min ({start} - {end})'**
   String reminderStartsInMinutes(int minutes, String start, String end);
 
-  /// No description provided for @defaultReminderMenu.
-  ///
-  /// In en, this message translates to:
-  /// **'Default reminder: {value}'**
-  String defaultReminderMenu(String value);
-
-  /// No description provided for @defaultReminderTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Default Reminder'**
-  String get defaultReminderTitle;
-
-  /// No description provided for @defaultReminderSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Default reminder set to {value}!'**
-  String defaultReminderSaved(String value);
-
   /// No description provided for @channelScheduleRemindersName.
   ///
   /// In en, this message translates to:
@@ -757,30 +883,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Notifications before scheduled events'**
   String get channelScheduleRemindersDesc;
-
-  /// No description provided for @ddayLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'D-Day Badge'**
-  String get ddayLabel;
-
-  /// No description provided for @ddaySubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Show countdown badge on schedule card'**
-  String get ddaySubtitle;
-
-  /// No description provided for @briefingMenuOff.
-  ///
-  /// In en, this message translates to:
-  /// **'Daily Briefing: OFF'**
-  String get briefingMenuOff;
-
-  /// No description provided for @briefingMenuOn.
-  ///
-  /// In en, this message translates to:
-  /// **'Daily Briefing: {time}'**
-  String briefingMenuOn(String time);
 
   /// No description provided for @briefingDialogTitle.
   ///
@@ -866,90 +968,6 @@ abstract class AppLocalizations {
   /// **'Notifications are currently disabled!\nWould you like to open Settings to enable notifications?'**
   String get notificationPermissionContent;
 
-  /// No description provided for @searchHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Search content, location, or memo...'**
-  String get searchHint;
-
-  /// No description provided for @searchResultsFound.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} found'**
-  String searchResultsFound(int count);
-
-  /// No description provided for @searchEnterKeyword.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter a keyword to search!'**
-  String get searchEnterKeyword;
-
-  /// No description provided for @searchNoMatching.
-  ///
-  /// In en, this message translates to:
-  /// **'No matching schedules found!'**
-  String get searchNoMatching;
-
-  /// No description provided for @googleEventReadOnly.
-  ///
-  /// In en, this message translates to:
-  /// **'Google Calendar events are read-only!'**
-  String get googleEventReadOnly;
-
-  /// No description provided for @deleteScheduleTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete Schedule'**
-  String get deleteScheduleTitle;
-
-  /// No description provided for @deleteRecurringContent.
-  ///
-  /// In en, this message translates to:
-  /// **'This looks like a recurring schedule!\nHow would you like to delete it?'**
-  String get deleteRecurringContent;
-
-  /// No description provided for @deleteThisOnly.
-  ///
-  /// In en, this message translates to:
-  /// **'This only'**
-  String get deleteThisOnly;
-
-  /// No description provided for @deleteAllRecurring.
-  ///
-  /// In en, this message translates to:
-  /// **'All recurring'**
-  String get deleteAllRecurring;
-
-  /// No description provided for @clearCompleted.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear done'**
-  String get clearCompleted;
-
-  /// No description provided for @clearCompletedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear Completed Schedules'**
-  String get clearCompletedTitle;
-
-  /// No description provided for @clearCompletedMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete {count} completed schedule(s) on this date?'**
-  String clearCompletedMessage(int count);
-
-  /// No description provided for @includeGoogleEvents.
-  ///
-  /// In en, this message translates to:
-  /// **'Also delete Google Calendar events ({count})'**
-  String includeGoogleEvents(int count);
-
-  /// No description provided for @completedCleared.
-  ///
-  /// In en, this message translates to:
-  /// **'Completed schedules cleared!'**
-  String get completedCleared;
-
   /// No description provided for @logoutConfirmPrefix.
   ///
   /// In en, this message translates to:
@@ -1027,12 +1045,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open Source Licenses'**
   String get openSourceLicenses;
-
-  /// No description provided for @close.
-  ///
-  /// In en, this message translates to:
-  /// **'Close'**
-  String get close;
 }
 
 class _AppLocalizationsDelegate

@@ -248,28 +248,9 @@ class _Content extends StatelessWidget {
               // D-Day 배지 표시 (isDday == true인 일정만 표시)
               if (ddayText != null) ...[
                 const SizedBox(width: 6.0),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6.0,
-                    vertical: 2.0,
-                  ),
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(6.0),
-                    border: Border.all(
-                      color: color.withValues(alpha: 0.45),
-                      width: 0.8,
-                    ),
-                  ),
-                  child: Text(
-                    ddayText!,
-                    style: TextStyle(
-                      color: color,
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.2,
-                    ),
-                  ),
+                DdayBadge(
+                  text: ddayText!,
+                  color: color,
                 ),
               ],
             ],
@@ -329,6 +310,45 @@ class _Content extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+// 일정 카드 및 검색 결과에서 공통으로 사용하는 D-Day 카운트다운 배지 위젯
+class DdayBadge extends StatelessWidget {
+  final String text;
+  final Color color;
+
+  const DdayBadge({
+    super.key,
+    required this.text,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 6.0,
+        vertical: 2.0,
+      ),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(6.0),
+        border: Border.all(
+          color: color.withValues(alpha: 0.45),
+          width: 0.8,
+        ),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          color: color,
+          fontSize: 10.5,
+          fontWeight: FontWeight.w800,
+          letterSpacing: -0.2,
+        ),
       ),
     );
   }

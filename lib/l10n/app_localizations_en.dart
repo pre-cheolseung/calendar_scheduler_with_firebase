@@ -10,9 +10,6 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get languageLabel => 'Language: English';
-
-  @override
   String get appTitle => 'Calendar Scheduler';
 
   @override
@@ -32,6 +29,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get delete => 'Delete';
+
+  @override
+  String get close => 'Close';
 
   @override
   String get settings => 'Settings';
@@ -162,6 +162,48 @@ class AppLocalizationsEn extends AppLocalizations {
       'Failed to send reset email!\nPlease check your email address!';
 
   @override
+  String get accountTooltip => 'Account';
+
+  @override
+  String get languageLabel => 'Language: English';
+
+  @override
+  String get themeSystem => 'Theme: System';
+
+  @override
+  String get themeLight => 'Theme: Light';
+
+  @override
+  String get themeDark => 'Theme: Dark';
+
+  @override
+  String get completionBadgeOn => 'Completion Badge: On';
+
+  @override
+  String get completionBadgeOff => 'Completion Badge: Off';
+
+  @override
+  String get briefingMenuOff => 'Daily Briefing: OFF';
+
+  @override
+  String briefingMenuOn(String time) {
+    return 'Daily Briefing: $time';
+  }
+
+  @override
+  String defaultReminderMenu(String value) {
+    return 'Default reminder: $value';
+  }
+
+  @override
+  String get defaultReminderTitle => 'Default Reminder';
+
+  @override
+  String defaultReminderSaved(String value) {
+    return 'Default reminder set to $value!';
+  }
+
+  @override
   String get today => 'Today';
 
   @override
@@ -174,22 +216,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncGoogleCalendarTooltip => 'Sync Google Calendar';
 
   @override
+  String get googleCalendarSynced => 'Google Calendar synced!';
+
+  @override
   String get searchSchedulesTooltip => 'Search schedules';
 
   @override
-  String get accountTooltip => 'Account';
+  String get searchHint => 'Search content, location, or memo...';
 
   @override
-  String get themeSystem => 'Theme: System';
+  String searchResultsFound(int count) {
+    return '$count found';
+  }
 
   @override
-  String get themeLight => 'Theme: Light';
+  String get searchEnterKeyword => 'Enter a keyword to search!';
 
   @override
-  String get themeDark => 'Theme: Dark';
-
-  @override
-  String get googleCalendarSynced => 'Google Calendar synced!';
+  String get searchNoMatching => 'No matching schedules found!';
 
   @override
   String scheduleCount(int count) {
@@ -227,6 +271,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get endTimeLabel => 'End time';
 
   @override
+  String get oclockSuffix => 'o\'clock';
+
+  @override
+  String get hourUnit => 'h';
+
+  @override
+  String get minuteUnit => 'm';
+
+  @override
   String get contentLabel => 'Content';
 
   @override
@@ -242,6 +295,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addMemoHint => 'Add memo (Optional)';
 
   @override
+  String get ddayLabel => 'D-Day Badge';
+
+  @override
+  String get ddaySubtitle => 'Show countdown badge on schedule card';
+
+  @override
+  String get savingSchedules => 'Saving schedules...';
+
+  @override
   String get duplicateSchedule => 'Duplicate';
 
   @override
@@ -251,16 +313,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scheduleDuplicated => 'Schedule duplicated!';
 
   @override
-  String get oclockSuffix => 'o\'clock';
+  String get copyScheduleTooltip => 'Copy schedule info';
 
   @override
-  String get hourUnit => 'h';
-
-  @override
-  String get minuteUnit => 'm';
-
-  @override
-  String get savingSchedules => 'Saving schedules...';
+  String get scheduleCopied => 'Schedule details copied to clipboard!';
 
   @override
   String get repeatLabel => 'Repeat';
@@ -300,6 +356,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateAllRecurring => 'All recurring';
 
   @override
+  String get googleEventReadOnly => 'Google Calendar events are read-only!';
+
+  @override
   String get googleRecurringSingleUpdated =>
       'Only this occurrence of the Google recurring event was updated!';
 
@@ -308,10 +367,36 @@ class AppLocalizationsEn extends AppLocalizations {
       'Failed to update Google Calendar event! Please try again!';
 
   @override
-  String get copyScheduleTooltip => 'Copy schedule info';
+  String get deleteScheduleTitle => 'Delete Schedule';
 
   @override
-  String get scheduleCopied => 'Schedule details copied to clipboard!';
+  String get deleteRecurringContent =>
+      'This looks like a recurring schedule!\nHow would you like to delete it?';
+
+  @override
+  String get deleteThisOnly => 'This only';
+
+  @override
+  String get deleteAllRecurring => 'All recurring';
+
+  @override
+  String get clearCompleted => 'Clear done';
+
+  @override
+  String get clearCompletedTitle => 'Clear Completed Schedules';
+
+  @override
+  String clearCompletedMessage(int count) {
+    return 'Delete $count completed schedule(s) on this date?';
+  }
+
+  @override
+  String includeGoogleEvents(int count) {
+    return 'Also delete Google Calendar events ($count)';
+  }
+
+  @override
+  String get completedCleared => 'Completed schedules cleared!';
 
   @override
   String get reminderLabel => 'Reminder';
@@ -342,38 +427,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String defaultReminderMenu(String value) {
-    return 'Default reminder: $value';
-  }
-
-  @override
-  String get defaultReminderTitle => 'Default Reminder';
-
-  @override
-  String defaultReminderSaved(String value) {
-    return 'Default reminder set to $value!';
-  }
-
-  @override
   String get channelScheduleRemindersName => 'Schedule Reminders';
 
   @override
   String get channelScheduleRemindersDesc =>
       'Notifications before scheduled events';
-
-  @override
-  String get ddayLabel => 'D-Day Badge';
-
-  @override
-  String get ddaySubtitle => 'Show countdown badge on schedule card';
-
-  @override
-  String get briefingMenuOff => 'Daily Briefing: OFF';
-
-  @override
-  String briefingMenuOn(String time) {
-    return 'Daily Briefing: $time';
-  }
 
   @override
   String get briefingDialogTitle => 'Daily Briefing';
@@ -428,55 +486,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Notifications are currently disabled!\nWould you like to open Settings to enable notifications?';
 
   @override
-  String get searchHint => 'Search content, location, or memo...';
-
-  @override
-  String searchResultsFound(int count) {
-    return '$count found';
-  }
-
-  @override
-  String get searchEnterKeyword => 'Enter a keyword to search!';
-
-  @override
-  String get searchNoMatching => 'No matching schedules found!';
-
-  @override
-  String get googleEventReadOnly => 'Google Calendar events are read-only!';
-
-  @override
-  String get deleteScheduleTitle => 'Delete Schedule';
-
-  @override
-  String get deleteRecurringContent =>
-      'This looks like a recurring schedule!\nHow would you like to delete it?';
-
-  @override
-  String get deleteThisOnly => 'This only';
-
-  @override
-  String get deleteAllRecurring => 'All recurring';
-
-  @override
-  String get clearCompleted => 'Clear done';
-
-  @override
-  String get clearCompletedTitle => 'Clear Completed Schedules';
-
-  @override
-  String clearCompletedMessage(int count) {
-    return 'Delete $count completed schedule(s) on this date?';
-  }
-
-  @override
-  String includeGoogleEvents(int count) {
-    return 'Also delete Google Calendar events ($count)';
-  }
-
-  @override
-  String get completedCleared => 'Completed schedules cleared!';
-
-  @override
   String get logoutConfirmPrefix => 'Are you want to log out of\n';
 
   @override
@@ -518,7 +527,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openSourceLicenses => 'Open Source Licenses';
-
-  @override
-  String get close => 'Close';
 }

@@ -188,71 +188,53 @@ class HomeTopBar extends StatelessWidget {
                 _showPrivacyAndInfoDialog(context);
               } else if (value == 'default_reminder') {
                 await _onDefaultReminderMenuPressed(context);
+              } else if (value == 'completion_badge') {
+                context.read<ThemeProvider>().toggleCompletionBadge();
               }
             },
             itemBuilder: (context) {
-              final currentMode = context.read<ThemeProvider>().themeMode;
-              final (themeIcon, themeLabel) = switch (currentMode) {
+              final themeProvider = context.read<ThemeProvider>();
+              final (themeIcon, themeLabel) = switch (themeProvider.themeMode) {
                 ThemeMode.system => (Icons.brightness_auto_rounded, l10n.themeSystem),
                 ThemeMode.light => (Icons.light_mode_rounded, l10n.themeLight),
                 ThemeMode.dark => (Icons.dark_mode_rounded, l10n.themeDark),
               };
+              final showBadge = themeProvider.showCompletionBadge;
 
               return [
-                PopupMenuItem(
-                  value: 'theme',
-                  height: 44.0,
-                  padding: const EdgeInsets.symmetric(horizontal: 14.0),   // 좌우 여백 14px로 통일
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        themeIcon,
-                        color: accentColor,
-                        size: 18.0,
-                      ),
-                      const SizedBox(width: 8.0),
-                      Text(
-                        themeLabel,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 13.0,
-                          letterSpacing: -0.2,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const PopupMenuDivider(height: 1),
-                PopupMenuItem(
+                // 언어 설정
+                _buildMenuItem(
                   value: 'language',
-                  height: 44.0,
-                  padding: const EdgeInsets.symmetric(horizontal: 14.0),   // 좌우 여백 14px로 통일
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.language_rounded,
-                        color: accentColor,
-                        size: 18.0,
-                      ),
-                      const SizedBox(width: 8.0),
-                      Text(
-                        l10n.languageLabel,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 13.0,
-                          letterSpacing: -0.2,
-                        ),
-                      ),
-                    ],
-                  ),
+                  icon: Icons.language_rounded,
+                  iconColor: accentColor,
+                  label: l10n.languageLabel,
                 ),
                 const PopupMenuDivider(height: 1),
-                PopupMenuItem(
+                // 테마 설정
+                _buildMenuItem(
+                  value: 'theme',
+                  icon: themeIcon,
+                  iconColor: accentColor,
+                  label: themeLabel,
+                ),
+                const PopupMenuDivider(height: 1),
+                // 달성률 배지 On/Off
+                _buildMenuItem(
+                  value: 'completion_badge',
+                  icon: showBadge
+                      ? Icons.pie_chart_rounded
+                      : Icons.pie_chart_outline_rounded,
+                  iconColor: accentColor,
+                  label: showBadge
+                      ? l10n.completionBadgeOn
+                      : l10n.completionBadgeOff,
+                ),
+                const PopupMenuDivider(height: 1),
+                // 데일리 브리핑
+                PopupMenuItem<String>(
                   value: 'briefing',
                   height: 44.0,
-                  padding: const EdgeInsets.symmetric(horizontal: 14.0),   // 좌우 여백 14px로 통일
+                  padding: const EdgeInsets.symmetric(horizontal: 14.0),
                   child: FutureBuilder<TimeOfDay?>(
                     future: NotificationService.instance.getDailyBriefingTime(),
                     builder: (context, snapshot) {
@@ -287,10 +269,11 @@ class HomeTopBar extends StatelessWidget {
                   ),
                 ),
                 const PopupMenuDivider(height: 1),
-                PopupMenuItem(
+                // 기본 알림 시간
+                PopupMenuItem<String>(
                   value: 'default_reminder',
                   height: 44.0,
-                  padding: const EdgeInsets.symmetric(horizontal: 14.0),   // 좌우 여백 14px로 통일
+                  padding: const EdgeInsets.symmetric(horizontal: 14.0),
                   child: FutureBuilder<int?>(
                     future: NotificationService.instance.getDefaultReminderMinutes(),
                     builder: (context, snapshot) {
@@ -318,84 +301,37 @@ class HomeTopBar extends StatelessWidget {
                   ),
                 ),
                 const PopupMenuDivider(height: 1),
-                PopupMenuItem(
+                // 앱 정보 및 개인정보
+                _buildMenuItem(
                   value: 'privacy',
-                  height: 44.0,
-                  padding: const EdgeInsets.symmetric(horizontal: 14.0),   // 좌우 여백 14px로 통일
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.privacy_tip_outlined,
-                        color: accentColor,
-                        size: 18.0,
-                      ),
-                      const SizedBox(width: 8.0),
-                      Text(
-                        l10n.appInfoAndPrivacy,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 13.0,
-                          letterSpacing: -0.2,
-                        ),
-                      ),
-                    ],
-                  ),
+                  icon: Icons.privacy_tip_outlined,
+                  iconColor: accentColor,
+                  label: l10n.appInfoAndPrivacy,
                 ),
                 const PopupMenuDivider(height: 1),
-                PopupMenuItem(
+                // 로그아웃
+                _buildMenuItem(
                   value: 'logout',
-                  height: 44.0,
-                  padding: const EdgeInsets.symmetric(horizontal: 14.0),   // 좌우 여백 14px로 통일
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.logout,
-                        color: mutedTextColor,
-                        size: 18.0,
-                      ),
-                      SizedBox(width: 8.0),
-                      Text(
-                        l10n.logout,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 13.0,
-                          letterSpacing: -0.2,
-                        ),
-                      ),
-                    ],
-                  ),
+                  icon: Icons.logout,
+                  iconColor: mutedTextColor,
+                  label: l10n.logout,
                 ),
                 const PopupMenuDivider(height: 1),
-                PopupMenuItem(
+                // 회원 탈퇴
+                _buildMenuItem(
                   value: 'delete',
-                  height: 44.0,
-                  padding: const EdgeInsets.symmetric(horizontal: 14.0),   // 좌우 여백 14px로 통일
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.person_remove_outlined,
-                        color: errorColor,
-                        size: 18.0,
-                      ),
-                      SizedBox(width: 8.0),
-                      Text(
-                        l10n.deleteAccount,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: errorColor,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 13.0,
-                          letterSpacing: -0.2,
-                        ),
-                      ),
-                    ],
+                  icon: Icons.person_remove_outlined,
+                  iconColor: errorColor,
+                  label: l10n.deleteAccount,
+                  textStyle: const TextStyle(
+                    color: errorColor,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13.0,
+                    letterSpacing: -0.2,
                   ),
                 ),
               ];
-            }
+            },
           ),
         ],
       ),
@@ -408,6 +344,41 @@ class HomeTopBar extends StatelessWidget {
     return date.year == now.year &&
         date.month == now.month &&
         date.day == now.day;
+  }
+
+  // 팝업 메뉴 헬퍼 함수
+  PopupMenuItem<String> _buildMenuItem({
+    required String value,
+    required IconData icon,
+    required Color iconColor,
+    required String label,
+    TextStyle? textStyle,
+  }) {
+    return PopupMenuItem<String>(
+      value: value,
+      height: 44.0,
+      padding: const EdgeInsets.symmetric(horizontal: 14.0),   // 좌우 여백 14px로 통일
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            icon,
+            color: iconColor,
+            size: 18.0,
+          ),
+          const SizedBox(width: 8.0),
+          Text(
+            label,
+            overflow: TextOverflow.ellipsis,
+            style: textStyle ??
+                const TextStyle(
+                  fontSize: 13.0,
+                  letterSpacing: -0.2,
+                ),
+          ),
+        ],
+      ),
+    );
   }
 
   // 브리핑 메뉴 함수

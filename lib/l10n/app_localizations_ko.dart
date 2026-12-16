@@ -10,9 +10,6 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
-  String get languageLabel => '언어: 한국어';
-
-  @override
   String get appTitle => '캘린더 스케줄러';
 
   @override
@@ -32,6 +29,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get delete => '삭제';
+
+  @override
+  String get close => '닫기';
 
   @override
   String get settings => '설정으로 이동';
@@ -159,6 +159,48 @@ class AppLocalizationsKo extends AppLocalizations {
   String get resetPasswordFailed => '재설정 메일 발송에 실패했습니다!\n이메일 주소를 확인해 주세요!';
 
   @override
+  String get accountTooltip => '계정';
+
+  @override
+  String get languageLabel => '언어: 한국어';
+
+  @override
+  String get themeSystem => '테마: 시스템';
+
+  @override
+  String get themeLight => '테마: 라이트';
+
+  @override
+  String get themeDark => '테마: 다크';
+
+  @override
+  String get completionBadgeOn => '달성률 배지: 켜짐';
+
+  @override
+  String get completionBadgeOff => '달성률 배지: 꺼짐';
+
+  @override
+  String get briefingMenuOff => '일정 브리핑: 끔';
+
+  @override
+  String briefingMenuOn(String time) {
+    return '일정 브리핑: $time';
+  }
+
+  @override
+  String defaultReminderMenu(String value) {
+    return '기본 알림: $value';
+  }
+
+  @override
+  String get defaultReminderTitle => '기본 알림 시간 설정';
+
+  @override
+  String defaultReminderSaved(String value) {
+    return '새 일정 기본 알림이 \'$value\'(으)로 설정되었습니다!';
+  }
+
+  @override
   String get today => '오늘';
 
   @override
@@ -171,22 +213,24 @@ class AppLocalizationsKo extends AppLocalizations {
   String get syncGoogleCalendarTooltip => 'Google 캘린더 동기화';
 
   @override
+  String get googleCalendarSynced => 'Google 캘린더와 동기화되었습니다!';
+
+  @override
   String get searchSchedulesTooltip => '일정 검색';
 
   @override
-  String get accountTooltip => '계정';
+  String get searchHint => '내용, 장소 또는 메모 검색...';
 
   @override
-  String get themeSystem => '테마: 시스템';
+  String searchResultsFound(int count) {
+    return '검색 결과 $count건';
+  }
 
   @override
-  String get themeLight => '테마: 라이트';
+  String get searchEnterKeyword => '검색어를 입력해 주세요!';
 
   @override
-  String get themeDark => '테마: 다크';
-
-  @override
-  String get googleCalendarSynced => 'Google 캘린더와 동기화되었습니다!';
+  String get searchNoMatching => '일치하는 일정이 없습니다!';
 
   @override
   String scheduleCount(int count) {
@@ -224,6 +268,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get endTimeLabel => '종료 시간';
 
   @override
+  String get oclockSuffix => '시';
+
+  @override
+  String get hourUnit => '시';
+
+  @override
+  String get minuteUnit => '분';
+
+  @override
   String get contentLabel => '일정 내용';
 
   @override
@@ -239,6 +292,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get addMemoHint => '메모 추가 (선택)';
 
   @override
+  String get ddayLabel => 'D-Day 배지 표시';
+
+  @override
+  String get ddaySubtitle => '일정 카드에 남은 일수(D-3, D-Day) 표시';
+
+  @override
+  String get savingSchedules => '일정을 저장하는 중...';
+
+  @override
   String get duplicateSchedule => '일정 복제';
 
   @override
@@ -248,16 +310,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get scheduleDuplicated => '일정이 복제되었습니다!';
 
   @override
-  String get oclockSuffix => '시';
+  String get copyScheduleTooltip => '일정 정보 복사';
 
   @override
-  String get hourUnit => '시';
-
-  @override
-  String get minuteUnit => '분';
-
-  @override
-  String get savingSchedules => '일정을 저장하는 중...';
+  String get scheduleCopied => '일정 정보가 클립보드에 복사되었습니다!';
 
   @override
   String get repeatLabel => '반복';
@@ -296,16 +352,44 @@ class AppLocalizationsKo extends AppLocalizations {
   String get updateAllRecurring => '모든 반복 일정';
 
   @override
+  String get googleEventReadOnly => 'Google 캘린더 일정은 읽기 전용입니다!';
+
+  @override
   String get googleRecurringSingleUpdated => 'Google 반복 일정 중 해당 날짜만 수정되었습니다!';
 
   @override
   String get googleEventUpdateFailed => 'Google 캘린더 일정 수정에 실패했습니다! 다시 시도해 주세요!';
 
   @override
-  String get copyScheduleTooltip => '일정 정보 복사';
+  String get deleteScheduleTitle => '일정 삭제';
 
   @override
-  String get scheduleCopied => '일정 정보가 클립보드에 복사되었습니다!';
+  String get deleteRecurringContent => '반복 일정으로 보입니다!\n어떻게 삭제하시겠습니까?';
+
+  @override
+  String get deleteThisOnly => '이 일정만';
+
+  @override
+  String get deleteAllRecurring => '모든 반복 일정';
+
+  @override
+  String get clearCompleted => '완료 정리';
+
+  @override
+  String get clearCompletedTitle => '완료된 일정 정리';
+
+  @override
+  String clearCompletedMessage(int count) {
+    return '이 날짜의 완료된 일정 $count개를 삭제할까요?';
+  }
+
+  @override
+  String includeGoogleEvents(int count) {
+    return '구글 캘린더 일정($count개)도 함께 삭제';
+  }
+
+  @override
+  String get completedCleared => '완료된 일정을 정리했습니다!';
 
   @override
   String get reminderLabel => '알림';
@@ -336,37 +420,10 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String defaultReminderMenu(String value) {
-    return '기본 알림: $value';
-  }
-
-  @override
-  String get defaultReminderTitle => '기본 알림 시간 설정';
-
-  @override
-  String defaultReminderSaved(String value) {
-    return '새 일정 기본 알림이 \'$value\'(으)로 설정되었습니다!';
-  }
-
-  @override
   String get channelScheduleRemindersName => '일정 알림';
 
   @override
   String get channelScheduleRemindersDesc => '예정된 일정 시작 전 알림';
-
-  @override
-  String get ddayLabel => 'D-Day 배지 표시';
-
-  @override
-  String get ddaySubtitle => '일정 카드에 남은 일수(D-3, D-Day) 표시';
-
-  @override
-  String get briefingMenuOff => '일정 브리핑: 끔';
-
-  @override
-  String briefingMenuOn(String time) {
-    return '일정 브리핑: $time';
-  }
 
   @override
   String get briefingDialogTitle => '오늘 일정 브리핑';
@@ -420,54 +477,6 @@ class AppLocalizationsKo extends AppLocalizations {
       '현재 알림 권한이 꺼져 있습니다!\n알림을 받으려면 설정에서 권한을 허용해 주세요!';
 
   @override
-  String get searchHint => '내용, 장소 또는 메모 검색...';
-
-  @override
-  String searchResultsFound(int count) {
-    return '검색 결과 $count건';
-  }
-
-  @override
-  String get searchEnterKeyword => '검색어를 입력해 주세요!';
-
-  @override
-  String get searchNoMatching => '일치하는 일정이 없습니다!';
-
-  @override
-  String get googleEventReadOnly => 'Google 캘린더 일정은 읽기 전용입니다!';
-
-  @override
-  String get deleteScheduleTitle => '일정 삭제';
-
-  @override
-  String get deleteRecurringContent => '반복 일정으로 보입니다!\n어떻게 삭제하시겠습니까?';
-
-  @override
-  String get deleteThisOnly => '이 일정만';
-
-  @override
-  String get deleteAllRecurring => '모든 반복 일정';
-
-  @override
-  String get clearCompleted => '완료 정리';
-
-  @override
-  String get clearCompletedTitle => '완료된 일정 정리';
-
-  @override
-  String clearCompletedMessage(int count) {
-    return '이 날짜의 완료된 일정 $count개를 삭제할까요?';
-  }
-
-  @override
-  String includeGoogleEvents(int count) {
-    return '구글 캘린더 일정($count개)도 함께 삭제';
-  }
-
-  @override
-  String get completedCleared => '완료된 일정을 정리했습니다!';
-
-  @override
   String get logoutConfirmPrefix => '다음 계정에서 로그아웃하시겠습니까?\n';
 
   @override
@@ -508,7 +517,4 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get openSourceLicenses => '오픈소스 라이선스';
-
-  @override
-  String get close => '닫기';
 }
