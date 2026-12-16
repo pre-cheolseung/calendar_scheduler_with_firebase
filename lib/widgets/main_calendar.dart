@@ -9,6 +9,7 @@ import 'package:table_calendar/table_calendar.dart';
 class MainCalendar extends StatelessWidget {
   final DateTime selectedDate;   // 선택된 날짜
   final OnDaySelected onDaySelected;   // 날짜 선택 시 실행할 함수
+  final OnDaySelected? onDayLongPressed;   // 날짜 길게 누르기 콜백
   final CalendarFormat calendarFormat;   // 달력 형식
   final void Function(CalendarFormat format)? onFormatChanged;   // 스와이프 전환 콜백 
   final void Function(DateTime focusedDay)? onPageChanged;   // 달력 페이지(월) 이동 감지
@@ -18,6 +19,7 @@ class MainCalendar extends StatelessWidget {
     super.key,
     required this.selectedDate,
     required this.onDaySelected,
+    this.onDayLongPressed,
     this.calendarFormat = CalendarFormat.month,
     this.onFormatChanged,
     this.onPageChanged,
@@ -59,6 +61,7 @@ class MainCalendar extends StatelessWidget {
                 onFormatChanged: onFormatChanged,   // 상하 스와이프 전환 연결
                 availableGestures: AvailableGestures.all,
                 onDaySelected: onDaySelected,
+                onDayLongPressed: onDayLongPressed,
                 onPageChanged: onPageChanged,
                 eventLoader: eventLoader,   // 달력에 이벤트 로더 연결
                 // 날짜 선택 시 실행할 함수

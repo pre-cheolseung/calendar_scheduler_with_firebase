@@ -1,6 +1,7 @@
 import 'dart:async';   // Timer 사용
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'package:calendar_scheduler/consts/colors.dart';
 import 'package:calendar_scheduler/l10n/app_localizations.dart';
@@ -99,21 +100,10 @@ class _HomeScreenState extends State<HomeScreen> {
           },
           child: Scaffold(
             resizeToAvoidBottomInset: false,   // 바텀 시트에서 키보드가 올라올 때 오버플로우 나는 현상 원천 차단
-            // 새 일정 버튼
+            // 새 일정 버튼 (새 일정 등록 바텀 시트 호출)
             floatingActionButton: FloatingActionButton(
               backgroundColor: accentColor,
-              onPressed: () {
-                // BottomSheet 열기
-                showModalBottomSheet(
-                  context: context,
-                  backgroundColor: Colors.transparent,
-                  isDismissible: true,   // 배경을 탭 했을 때 BottomSheet 닫기
-                  isScrollControlled: true,   // BottomSheet의 높이를 화면의 최대 높이로 정의하고 스크롤 가능하게 변경
-                  builder: (_) => ScheduleBottomSheet(
-                    selectedDate: selectedDate,   // 선택된 날짜를 전달
-                  ),
-                );
-              },
+              onPressed: () => _openScheduleSheet(selectedDate),
               child: Icon(
                 Icons.add,
                 color: isDark ? const Color(0xFF121216) : Colors.white,
@@ -170,6 +160,15 @@ class _HomeScreenState extends State<HomeScreen> {
                     // 날짜가 선택될 때마다 실행할 함수
                     onDaySelected: (selectedDate, focusedDate) =>
                       onDaySelected(selectedDate, focusedDate, context),
+                    // 달력 날짜를 길게 누를 때마다 실행할 함수 (새 일정 등록 바텀 시트 호출)
+                    onDayLongPressed: (longPressedDate, focusedDate) {
+                      HapticFeedback.vibrate();   // 안드로이드 및 iOS 표준 진동 피드백
+                      if (longPressedDate.month != selectedDate.month) {
+                        provider.getSchedulesForMonth(longPressedDate);
+                      }
+                      onDaySelected(longPressedDate, focusedDate, context);
+                      _openScheduleSheet(longPressedDate);
+                    },
                     // 달력을 좌우로 넘겨 다른 달로 이동할 때도 해당 월 전체 일정 수신
                     onPageChanged: (focusedDay) {
                       provider.getSchedulesForMonth(focusedDay);
@@ -338,6 +337,19 @@ class _HomeScreenState extends State<HomeScreen> {
     if (success) {
       AppSnackBar.showSuccess(context, AppLocalizations.of(context)!.googleCalendarSynced);
     }
+  }
+
+  // 새 일정 등록 바텀 시트 호출
+  void _openScheduleSheet(DateTime targetDate) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isDismissible: true,
+      isScrollControlled: true,
+      builder: (_) => ScheduleBottomSheet(
+        selectedDate: targetDate,
+      ),
+    );
   }
 
   // 완료 일정 정리 확인 다이얼로그
