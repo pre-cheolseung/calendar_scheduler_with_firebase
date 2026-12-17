@@ -240,7 +240,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String scheduleCount(int count) {
-    return 'Number of schedules : $count';
+    return 'Schedules: $count';
   }
 
   @override

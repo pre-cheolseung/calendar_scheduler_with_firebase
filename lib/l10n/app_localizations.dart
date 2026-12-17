@@ -527,7 +527,7 @@ abstract class AppLocalizations {
   /// No description provided for @scheduleCount.
   ///
   /// In en, this message translates to:
-  /// **'Number of schedules : {count}'**
+  /// **'Schedules: {count}'**
   String scheduleCount(int count);
 
   /// No description provided for @noSchedulesForDay.

@@ -78,7 +78,7 @@
   "searchResultsFound": "검색 결과 {count}건",
   "searchEnterKeyword": "검색어를 입력해 주세요!",
   "searchNoMatching": "일치하는 일정이 없습니다!",
-  "scheduleCount": "일정 개수 : {count}개",
+  "scheduleCount": "일정 개수: {count}개",
   "noSchedulesForDay": "이 날짜에 등록된 일정이 없습니다!",
   "noSchedulesForWeek": "이번 주에 등록된 일정이 없습니다!",
 

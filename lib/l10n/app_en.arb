@@ -108,7 +108,7 @@
   },
   "searchEnterKeyword": "Enter a keyword to search!",
   "searchNoMatching": "No matching schedules found!",
-  "scheduleCount": "Number of schedules : {count}",
+  "scheduleCount": "Schedules: {count}",
   "@scheduleCount": {
     "placeholders": {
       "count": { "type": "int" }

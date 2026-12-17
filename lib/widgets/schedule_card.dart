@@ -57,18 +57,19 @@ class ScheduleCard extends StatelessWidget {
           // 높이를 내부 위젯들의 최대 높이로 설정
           child: IntrinsicHeight(
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // 카드 왼쪽 색상 태그 바
+                // 카드 왼쪽 색상 태그 바 (세로 전체 높이 채움)
                 Container(
                   width: 4.0,
+                  constraints: const BoxConstraints(minHeight: 38.0),
                   decoration: BoxDecoration(
                     color: tagColor,
                     borderRadius: BorderRadius.circular(4.0),
                   ),
                 ),
                 const SizedBox(width: 12.0),
-                // 시작과 종료 시간을 보여주는 위젯 (시간 글자 색도 tagColor로 통일)
+                // 시작과 종료 시간을 보여주는 위젯
                 _Time(
                   startTime: startTime,
                   endTime: endTime,
@@ -78,7 +79,7 @@ class ScheduleCard extends StatelessWidget {
                   isDone: isDone,
                 ),
                 const SizedBox(width: 16.0),
-                // 일정 내용, 장소, 메모 등을 보여주는 위젯 (알림 여부 색도 tagColor로 통일)
+                // 일정 내용, 메타 배지(D-Day·알림), 장소, 메모를 보여주는 위젯
                 _Content(
                   content: content,
                   location: location,
@@ -89,58 +90,72 @@ class ScheduleCard extends StatelessWidget {
                   isDone: isDone,
                   ddayText: ddayText,
                 ),
-                // 우측 내일로 미루기 버튼 (미완료 일정일 때만 표시)
-                if (!isDone && onPostponeTomorrow != null) ...[
-                  const SizedBox(width: 12.0),
-                  Center(
-                    child: Tooltip(
-                      message: AppLocalizations.of(context)!.postponeToTomorrowTooltip,
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: onPostponeTomorrow,
-                        child: Padding(
-                          padding: const EdgeInsets.all(4.0),
-                          child: Icon(
-                            Icons.redo_rounded,
-                            color: tagColor.withValues(alpha: 0.7),
-                            size: 18.0,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-                // 우측 완료 체크박스 버튼
-                if (onToggleDone != null) ...[
-                  const SizedBox(width: 12.0),
-                  Center(
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: onToggleDone,
-                      child: Padding(
-                        padding: const EdgeInsets.all(4.0),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 180),
-                          height: 22.0,
-                          width: 22.0,
-                          decoration: BoxDecoration(
-                            color: isDone ? tagColor : Colors.transparent,
-                            borderRadius: BorderRadius.circular(6.0),
-                            border: Border.all(
-                              color: isDone
-                                  ? tagColor
-                                  : tagColor.withValues(alpha: 0.65),
-                              width: 1.8,
+                // 우측 액션 버튼 그룹
+                if ((!isDone && onPostponeTomorrow != null) ||
+                    onToggleDone != null) ...[
+                  const SizedBox(width: 8.0),
+                  // 시간 높이에 맞춰 상단 정렬
+                  Align(
+                    alignment: Alignment.topCenter,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 5.0),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          // 우측 내일로 미루기 버튼 (미완료 일정일 때만 표시)
+                          if (!isDone && onPostponeTomorrow != null)
+                            Tooltip(
+                              message: AppLocalizations.of(context)!
+                                  .postponeToTomorrowTooltip,
+                              child: GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: onPostponeTomorrow,
+                                child: Padding(
+                                  padding: const EdgeInsets.all(4.0),
+                                  child: Icon(
+                                    Icons.redo_rounded,
+                                    color: tagColor.withValues(alpha: 0.7),
+                                    size: 18.0,
+                                  ),
+                                ),
+                              ),
                             ),
-                          ),
-                          child: isDone
-                              ? const Icon(
-                                  Icons.check_rounded,
-                                  color: Colors.white,
-                                  size: 15.0,
-                                )
-                              : null,
-                        ),
+                          if (!isDone &&
+                              onPostponeTomorrow != null &&
+                              onToggleDone != null)
+                            const SizedBox(width: 8.0),
+                          // 우측 완료 체크박스 버튼
+                          if (onToggleDone != null)
+                            GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: onToggleDone,
+                              child: Padding(
+                                padding: const EdgeInsets.all(2.0),
+                                child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 180),
+                                  height: 22.0,
+                                  width: 22.0,
+                                  decoration: BoxDecoration(
+                                    color: isDone ? tagColor : Colors.transparent,
+                                    borderRadius: BorderRadius.circular(6.0),
+                                    border: Border.all(
+                                      color: isDone
+                                          ? tagColor
+                                          : tagColor.withValues(alpha: 0.65),
+                                      width: 1.8,
+                                    ),
+                                  ),
+                                  child: isDone
+                                      ? const Icon(
+                                          Icons.check_rounded,
+                                          color: Colors.white,
+                                          size: 15.0,
+                                        )
+                                      : null,
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                   ),
@@ -201,7 +216,7 @@ class _Time extends StatelessWidget {
   }
 }
 
-// 일정 내용, 장소, 메모 등을 함께 보여주는 위젯
+// 일정 내용, 상태 배지(D-Day·알림), 장소, 메모를 깔끔하게 분리해 보여주는 위젯
 class _Content extends StatelessWidget {
   final String content;   // 내용
   final String? location;   // 장소 (선택)
@@ -229,6 +244,7 @@ class _Content extends StatelessWidget {
     final mutedColor = isDark ? darkSubTextColor : subTextColor;
     final hasLocation = location != null && location!.isNotEmpty;
     final hasMemo = memo != null && memo!.isNotEmpty;
+    final hasMetaRow = ddayText != null || hasReminder || hasLocation;
     final decoration = isDone ? TextDecoration.lineThrough : null;
     
     // 최대한 넓게 확장
@@ -237,14 +253,19 @@ class _Content extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,   // 세로 중앙 정렬
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // 1번째 줄: 구글 아이콘 + 순수 일정 제목
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (isGoogleEvent) ...[   // 조건이 참일 때만 실행하는 스프레드 연산자
-                // Google 컬러 포인트 'G' 배지
-                Image.asset(
-                  'assets/img/google_logo.png',
-                  height: 16.0,
-                  width: 16.0,
+                Padding(
+                  padding: const EdgeInsets.only(top: 2.0),
+                  // Google 컬러 포인트 'G' 배지
+                  child: Image.asset(
+                    'assets/img/google_logo.png',
+                    height: 15.0,
+                    width: 15.0,
+                  ),
                 ),
                 const SizedBox(width: 6.0),
               ],
@@ -253,62 +274,69 @@ class _Content extends StatelessWidget {
                   content,
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.onSurface,   // 라이트 -> 검정, 다크 -> 흰색 자동 전환
-                    fontWeight: FontWeight.w500,
                     decoration: decoration,
                     decorationColor: mutedColor,
+                    fontSize: 15.0,
+                    fontWeight: FontWeight.w500,
+                    height: 1.3,
                   ),
                 ),
               ),
-              // 알림이 켜져 있을 때만 내용 오른쪽 끝에 종 아이콘 표시
-              if (hasReminder) ...[
-                const SizedBox(width: 6.0),
-                Icon(
-                  // Icons.notifications_active_outlined,
-                  Icons.notifications_active_rounded,
-                  color: color,   // 전달받은 tagColor 사용
-                  size: 15.0,
-                ),
-              ],
-              // D-Day 배지 표시 (isDday == true인 일정만 표시)
-              if (ddayText != null) ...[
-                const SizedBox(width: 6.0),
-                DdayBadge(
-                  text: ddayText!,
-                  color: color,
-                ),
-              ],
             ],
           ),
-          // 장소가 있을 때만 핀 아이콘 + 한 줄 요약 표시
-          if (hasLocation) ...[   // 조건이 참일 때만 실행하는 스프레드 연산자
-            const SizedBox(height: 4.0),
-            Row(
+          // 2번째 줄: [D-Day 배지] · [🔔 알림] · [📍 장소] 한 줄 통합
+          if (hasMetaRow) ...[   // 조건이 참일 때만 실행하는 스프레드 연산자
+            const SizedBox(height: 6.0),
+            Wrap(
+              spacing: 8.0,
+              runSpacing: 4.0,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Icon(
-                  Icons.location_on_outlined,
-                  color: mutedColor,
-                  size: 13.0,
-                ),
-                const SizedBox(width: 4.0),
-                Expanded(
-                  child: Text(
-                    location!,
-                    style: TextStyle(
-                      color: mutedColor,
-                      fontSize: 12.0,
-                      decoration: decoration,
-                      decorationColor: mutedColor,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                // D-Day 배지 표시 (isDday == true인 일정만 표시)
+                if (ddayText != null)
+                  DdayBadge(
+                    color: color,   // 전달받은 tagColor 사용
+                    text: ddayText!,
                   ),
-                ),
+                // 알림이 켜져 있을 때만 내용 오른쪽 끝에 종 아이콘 표시
+                if (hasReminder)
+                  Icon(
+                    Icons.notifications_active_rounded,
+                    color: color,   // 전달받은 tagColor 사용
+                    size: 14.0,
+                  ),
+                // 장소가 있을 때만 핀 아이콘 + 한 줄 요약 표시
+                if (hasLocation)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.location_on_outlined,
+                        color: mutedColor,
+                        size: 13.0,
+                      ),
+                      const SizedBox(width: 2.0),
+                      Flexible(
+                        child: Text(
+                          location!.trim(),
+                          style: TextStyle(
+                            color: mutedColor,
+                            fontSize: 12.0,
+                            decoration: decoration,
+                            decorationColor: mutedColor,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
               ],
             ),
           ],
-          // 메모가 있을 때만 메모 아이콘 + 한 줄 요약 표시
+          // 3번째 줄: 메모 요약 (있을 때만 표시)
           if (hasMemo) ...[   // 조건이 참일 때만 실행하는 스프레드 연산자
-            const SizedBox(height: 3.0),
+            const SizedBox(height: 4.0),
             Row(
               children: [
                 Icon(
@@ -319,7 +347,7 @@ class _Content extends StatelessWidget {
                 const SizedBox(width: 4.0),
                 Expanded(
                   child: Text(
-                    memo!,
+                    memo!.trim(),
                     style: TextStyle(
                       color: mutedColor.withValues(alpha: 0.85),
                       fontSize: 12.0,

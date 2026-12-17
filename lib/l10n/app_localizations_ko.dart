@@ -237,7 +237,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String scheduleCount(int count) {
-    return '일정 개수 : $count개';
+    return '일정 개수: $count개';
   }
 
   @override
