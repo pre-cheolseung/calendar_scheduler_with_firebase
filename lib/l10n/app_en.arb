@@ -129,6 +129,18 @@
   "reportCategoryBreakdown": "By Category",
   "reportNoData": "No schedules in this month yet!",
 
+  "saveTemplate": "Save template",
+  "templateSaved": "Saved as template!",
+  "templateApplied": "Template applied!",
+  "deleteTemplateTitle": "Delete Template",
+  "deleteTemplateConfirm": "Delete template '{title}'?",
+  "@deleteTemplateConfirm": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "templateDeleted": "Template deleted!",
+
   "filterAll": "All",
   "tagPurple": "Purple",
   "tagBlue": "Blue",

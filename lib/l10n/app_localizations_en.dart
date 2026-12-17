@@ -270,6 +270,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportNoData => 'No schedules in this month yet!';
 
   @override
+  String get saveTemplate => 'Save template';
+
+  @override
+  String get templateSaved => 'Saved as template!';
+
+  @override
+  String get templateApplied => 'Template applied!';
+
+  @override
+  String get deleteTemplateTitle => 'Delete Template';
+
+  @override
+  String deleteTemplateConfirm(String title) {
+    return 'Delete template \'$title\'?';
+  }
+
+  @override
+  String get templateDeleted => 'Template deleted!';
+
+  @override
   String get filterAll => 'All';
 
   @override

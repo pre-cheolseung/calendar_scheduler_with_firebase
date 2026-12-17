@@ -18,6 +18,7 @@ import 'package:calendar_scheduler/widgets/loading_overlay.dart';
 import 'package:calendar_scheduler/widgets/reminder_selector.dart';
 import 'package:calendar_scheduler/widgets/repeat_selector.dart';
 import 'package:calendar_scheduler/widgets/schedule_extra_fields.dart';
+import 'package:calendar_scheduler/widgets/schedule_template_bar.dart';
 
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -52,6 +53,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
   late DateTime _repeatEndDate;   // 일정 반복 종료 날짜
   final TextEditingController _locationController = TextEditingController();   // 장소 (선택 사항)
   final TextEditingController _memoController = TextEditingController();   // 상세 메모 (선택 사항)
+  final TextEditingController _contentController = TextEditingController();   // 자주 쓰는 일정 템플릿
   bool _isDday = false;   // D-Day 배지 표시 상태 변수
   bool _isLoading = false;   // 저장 중 로딩 상태 변수
 
@@ -77,6 +79,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
       // 수정 모드일 경우 기존 장소 및 메모를 불러오고, 새 일정이면 빈 칸('')으로 시작
       _locationController.text = widget.existingSchedule?.location ?? '';
       _memoController.text = widget.existingSchedule?.memo ?? '';
+      _contentController.text = widget.existingSchedule!.content;
       _reminderMinutes = widget.existingSchedule?.reminderMinutes;   // 기존 알림 값 복원
       _isDday = widget.existingSchedule?.isDday ?? false;
     } else {
@@ -117,6 +120,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
   void dispose() {
     _locationController.dispose();
     _memoController.dispose();
+    _contentController.dispose();
     super.dispose();
   }
 
@@ -297,6 +301,44 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                       });
                                     },
                                   ),
+                                  // 자주 쓰는 일정 템플릿
+                                  if (!isGoogleEvent) ...[
+                                    const SizedBox(height: 10.0),
+                                    ScheduleTemplateBar(
+                                      onBuildCurrentTemplate: () {
+                                        formKey.currentState?.save();
+                                        return ScheduleTemplate(
+                                          id: DateTime.now().millisecondsSinceEpoch.toString(),
+                                          content: (content ?? '').trim(),
+                                          startTime: startTime,
+                                          startMinute: startMinute,
+                                          endTime: endTime,
+                                          endMinute: endMinute,
+                                          colorHex: colorToHex(_selectedColor),
+                                          location: _locationController.text.trim().isEmpty
+                                              ? null
+                                              : _locationController.text.trim(),
+                                          memo: _memoController.text.trim().isEmpty
+                                              ? null
+                                              : _memoController.text.trim(),
+                                          reminderMinutes: _reminderMinutes,
+                                        );
+                                      },
+                                      onApplyTemplate: (template) {
+                                        setState(() {
+                                          content = template.content;
+                                          startTime = template.startTime;
+                                          startMinute = template.startMinute;
+                                          endTime = template.endTime;
+                                          endMinute = template.endMinute;
+                                          _selectedColor = hexToColor(template.colorHex);
+                                          _locationController.text = template.location ?? '';
+                                          _memoController.text = template.memo ?? '';
+                                          _reminderMinutes = template.reminderMinutes;
+                                        });
+                                      },
+                                    ),
+                                  ],
                                   const SizedBox(height: 12.0),
                                   // 시작 시간 & 종료 시간 선택
                                   Row(
@@ -377,10 +419,11 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                   const SizedBox(height: 12.0),
                                   // 일정 내용 입력창
                                   CustomTextField(
+                                    key: ValueKey('content_${content ?? ''}'),
                                     label: l10n.contentLabel,
                                     isTime: false,
                                     // 기존 내용을 미리 입력
-                                    initialValue: widget.existingSchedule?.content,
+                                    initialValue: content,
                                     // 저장이 실행되면 content 변수에 텍스트 필드 값 저장
                                     onSaved: (String? val) => content = val,
                                     validator: contentValidator,   // 검증 함수

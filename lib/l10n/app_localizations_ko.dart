@@ -267,6 +267,26 @@ class AppLocalizationsKo extends AppLocalizations {
   String get reportNoData => '이 달에 등록된 일정이 없습니다!';
 
   @override
+  String get saveTemplate => '템플릿 저장';
+
+  @override
+  String get templateSaved => '자주 쓰는 템플릿으로 저장했습니다!';
+
+  @override
+  String get templateApplied => '템플릿이 적용되었습니다!';
+
+  @override
+  String get deleteTemplateTitle => '템플릿 삭제';
+
+  @override
+  String deleteTemplateConfirm(String title) {
+    return '\'$title\' 템플릿을 삭제할까요?';
+  }
+
+  @override
+  String get templateDeleted => '템플릿을 삭제했습니다!';
+
+  @override
   String get filterAll => '전체';
 
   @override

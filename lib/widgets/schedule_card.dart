@@ -105,17 +105,24 @@ class ScheduleCard extends StatelessWidget {
                           // 우측 내일로 미루기 버튼 (미완료 일정일 때만 표시)
                           if (!isDone && onPostponeTomorrow != null)
                             Tooltip(
-                              message: AppLocalizations.of(context)!
-                                  .postponeToTomorrowTooltip,
+                              message: AppLocalizations.of(context)!.postponeToTomorrowTooltip,
                               child: GestureDetector(
                                 behavior: HitTestBehavior.opaque,
                                 onTap: onPostponeTomorrow,
                                 child: Padding(
-                                  padding: const EdgeInsets.all(4.0),
-                                  child: Icon(
-                                    Icons.redo_rounded,
-                                    color: tagColor.withValues(alpha: 0.7),
-                                    size: 18.0,
+                                  padding: const EdgeInsets.all(2.0),
+                                  child: Container(
+                                    height: 22.0,
+                                    width: 22.0,
+                                    decoration: BoxDecoration(
+                                      color: tagColor.withValues(alpha: 0.12),
+                                      borderRadius: BorderRadius.circular(6.0),
+                                    ),
+                                    child: Icon(
+                                      Icons.keyboard_double_arrow_right_rounded,
+                                      color: tagColor,
+                                      size: 16.0,
+                                    ),
                                   ),
                                 ),
                               ),

@@ -578,6 +578,42 @@ abstract class AppLocalizations {
   /// **'No schedules in this month yet!'**
   String get reportNoData;
 
+  /// No description provided for @saveTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Save template'**
+  String get saveTemplate;
+
+  /// No description provided for @templateSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved as template!'**
+  String get templateSaved;
+
+  /// No description provided for @templateApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Template applied!'**
+  String get templateApplied;
+
+  /// No description provided for @deleteTemplateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Template'**
+  String get deleteTemplateTitle;
+
+  /// No description provided for @deleteTemplateConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete template \'{title}\'?'**
+  String deleteTemplateConfirm(String title);
+
+  /// No description provided for @templateDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Template deleted!'**
+  String get templateDeleted;
+
   /// No description provided for @filterAll.
   ///
   /// In en, this message translates to:

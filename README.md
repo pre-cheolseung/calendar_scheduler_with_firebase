@@ -70,6 +70,7 @@ An app for saving and viewing schedules by date and time.
 - Click the Add Schedule button to open a new schedule form
   - Press and hold a calendar date to quickly add an event
 - Create a new event by entering event information in the new form
+  - Quick input for frequently used schedule templates (tab: apply immediately / press and hold: delete)
   - Time selection popup
   - Schedule repetition (daily, weekday, weekly, monthly)
     - Set default notification time automatically
@@ -86,7 +87,7 @@ An app for saving and viewing schedules by date and time.
   - Week-level views available (clicking a date scrolls to the top for that date)
   - Check how many events are scheduled for the given date
   - Filter by category (color tags and Google Calendar)
-  - Important Schedule D-Day Countdown Badge
+  - Important schedule D-Day countdown badge
     - Click to view the monthly schedule statistics report sheet
   - Schedule details can be shared via KakaoTalk or message
 - Keyword search available
@@ -109,7 +110,7 @@ An app for saving and viewing schedules by date and time.
 - Apply caching and positive responses to make it appear as if there is no latency
 - Delete account, including identity verification
 - Common componentization of AppDialog, AppSnackBar, LoadingOverlay, AppLifecycleObserver
-- Privacy Policy and Open Source License Page
+- Privacy policy and open source license page
 
 ## 기능
 
@@ -128,6 +129,7 @@ An app for saving and viewing schedules by date and time.
 - 일정 추가 버튼을 누르면 새로운 일정 폼 실행
   - 달력 날짜 길게 눌러 빠른 일정 추가 가능
 - 새로운 일정 폼에 일정 정보를 입력해서 새로운 일정 생성
+  - 자주 쓰는 일정 템플릿 빠른 입력 가능 (탭: 즉시 적용 / 길게 누르기: 삭제)
   - 시간 선택 팝업
   - 일정 반복 기능 (매일, 평일, 주, 월 단위)
     - 기본 알림 시간 자동 설정
