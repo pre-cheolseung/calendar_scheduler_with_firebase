@@ -170,7 +170,7 @@ class HomeTopBar extends StatelessWidget {
             icon: Icon(
               Icons.search,
               color: mutedTextColor,
-              size: 22.0,
+              size: 23.0,
             ),
             tooltip: l10n.searchSchedulesTooltip,
           ),
@@ -191,32 +191,35 @@ class HomeTopBar extends StatelessWidget {
             ),
             tooltip: l10n.accountTooltip,
             onSelected: (value) async {
-              if (value == 'theme') {
-                final themeProvider = context.read<ThemeProvider>();
-                final nextMode = switch (themeProvider.themeMode) {
-                  ThemeMode.system => ThemeMode.light,
-                  ThemeMode.light => ThemeMode.dark,
-                  ThemeMode.dark => ThemeMode.system,
-                };
-                themeProvider.setThemeMode(nextMode);
-              } else if (value == 'language') {
-                final localeProvider = context.read<LocaleProvider>();
-                final isKo = localeProvider.isKorean(context);
-                localeProvider.setLocale(
-                  isKo ? const Locale('en') : const Locale('ko'),
-                );
-              } else if (value == 'briefing') {
-                await _onBriefingMenuPressed(context);
-              } else if (value == 'logout') {
-                onLogoutPressed();
-              } else if (value == 'delete') {
-                onDeleteAccountPressed();
-              } else if (value == 'privacy') {
-                _showPrivacyAndInfoDialog(context);
-              } else if (value == 'default_reminder') {
-                await _onDefaultReminderMenuPressed(context);
-              } else if (value == 'completion_badge') {
-                context.read<ThemeProvider>().toggleCompletionBadge();
+              switch (value) {
+                case 'language':
+                  final localeProvider = context.read<LocaleProvider>();
+                  final isKo = localeProvider.isKorean(context);
+                  localeProvider.setLocale(
+                    isKo ? const Locale('en') : const Locale('ko'),
+                  );
+                case 'theme':
+                  final themeProvider = context.read<ThemeProvider>();
+                  final nextMode = switch (themeProvider.themeMode) {
+                    ThemeMode.system => ThemeMode.light,
+                    ThemeMode.light => ThemeMode.dark,
+                    ThemeMode.dark => ThemeMode.system,
+                  };
+                  themeProvider.setThemeMode(nextMode);
+                case 'completion_badge':
+                  context.read<ThemeProvider>().toggleCompletionBadge();
+                case 'week_start_day':
+                  context.read<ThemeProvider>().toggleWeekStartDay();
+                case 'briefing':
+                  await _onBriefingMenuPressed(context);
+                case 'default_reminder':
+                  await _onDefaultReminderMenuPressed(context);
+                case 'privacy':
+                  _showPrivacyAndInfoDialog(context);
+                case 'logout':
+                  onLogoutPressed();
+                case 'delete':
+                  onDeleteAccountPressed();
               }
             },
             itemBuilder: (context) {
@@ -227,6 +230,7 @@ class HomeTopBar extends StatelessWidget {
                 ThemeMode.dark => (Icons.dark_mode_rounded, l10n.themeDark),
               };
               final showBadge = themeProvider.showCompletionBadge;
+              final startWeekOnMonday = themeProvider.startWeekOnMonday;
 
               return [
                 // 언어 설정
@@ -257,6 +261,16 @@ class HomeTopBar extends StatelessWidget {
                       : l10n.completionBadgeOff,
                 ),
                 const PopupMenuDivider(height: 1),
+                // 주 시작 요일 (일요일 / 월요일)
+                _buildMenuItem(
+                  value: 'week_start_day',
+                  icon: Icons.date_range_outlined,
+                  iconColor: accentColor,
+                  label: startWeekOnMonday
+                      ? l10n.weekStartMonday
+                      : l10n.weekStartSunday,
+                ),
+                const PopupMenuDivider(height: 1),
                 // 데일리 브리핑
                 PopupMenuItem<String>(
                   value: 'briefing',
@@ -269,28 +283,14 @@ class HomeTopBar extends StatelessWidget {
                       final timeStr = time == null
                           ? null
                           : '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
-                      return Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            time != null
-                                ? Icons.notifications_active_outlined
-                                : Icons.notifications_off_outlined,
-                            color: accentColor,
-                            size: 18.0,
-                          ),
-                          const SizedBox(width: 8.0),
-                          Text(
-                            timeStr != null
-                                ? l10n.briefingMenuOn(timeStr)
-                                : l10n.briefingMenuOff,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 13.0,
-                              letterSpacing: -0.2,
-                            ),
-                          ),
-                        ],
+                      return _buildMenuRow(
+                        icon: time != null
+                            ? Icons.notifications_active_outlined
+                            : Icons.notifications_off_outlined,
+                        iconColor: accentColor,
+                        label: timeStr != null
+                            ? l10n.briefingMenuOn(timeStr)
+                            : l10n.briefingMenuOff,
                       );
                     },
                   ),
@@ -305,24 +305,10 @@ class HomeTopBar extends StatelessWidget {
                     future: NotificationService.instance.getDefaultReminderMinutes(),
                     builder: (context, snapshot) {
                       final label = _reminderLabel(l10n, snapshot.data);
-                      return Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.alarm_outlined,
-                            color: accentColor,
-                            size: 18.0,
-                          ),
-                          const SizedBox(width: 8.0),
-                          Text(
-                            l10n.defaultReminderMenu(label),
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 13.0,
-                              letterSpacing: -0.2,
-                            ),
-                          ),
-                        ],
+                      return _buildMenuRow(
+                        icon: Icons.alarm_outlined,
+                        iconColor: accentColor,
+                        label: l10n.defaultReminderMenu(label),
                       );
                     },
                   ),
@@ -405,6 +391,35 @@ class HomeTopBar extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  // 팝업 메뉴 헬퍼 함수
+  Widget _buildMenuRow({
+    required IconData icon,
+    required Color iconColor,
+    required String label,
+    Color? textColor,
+  }) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(
+          icon,
+          color: iconColor,
+          size: 18.0,
+        ),
+        const SizedBox(width: 8.0),
+        Text(
+          label,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: textColor,
+            fontSize: 13.0,
+            letterSpacing: -0.2,
+          ),
+        ),
+      ],
     );
   }
 

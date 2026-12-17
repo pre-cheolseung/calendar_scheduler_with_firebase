@@ -84,6 +84,7 @@ An app for saving and viewing schedules by date and time.
   - Provider
 - Tap a date to view the events for that specific date
   - Quick year/month jumps available via the year/month title tab at the top of the calendar
+  - Weekday start date can be switched (Sunday / Monday)
   - Sort by start time (if same, sort by end time)
   - Mark dates with a dot
   - Week-level views available (clicking a date scrolls to the top for that date)
@@ -145,6 +146,7 @@ An app for saving and viewing schedules by date and time.
   - Provider
 - 달력의 날짜를 눌러서 특정 날짜의 일정을 조회
   - 달력 상단 연/월 타이틀 탭 시 빠른 연/월 점프 가능
+  - 주 시작 요일 전환 가능 (일요일 / 월요일)
   - 시작 시간순(같으면 종료 시간순)으로 정렬
   - 일정이 있는 날짜에 점 표시
   - 주 단위 조회 가능 (날짜를 누르면 해당 날짜가 가장 위로 스크롤)

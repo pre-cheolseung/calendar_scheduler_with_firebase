@@ -180,6 +180,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get completionBadgeOff => '달성률 배지: 꺼짐';
 
   @override
+  String get weekStartDay => '주 시작 요일';
+
+  @override
+  String get weekStartSunday => '주 시작 요일: 일';
+
+  @override
+  String get weekStartMonday => '주 시작 요일: 월';
+
+  @override
   String get briefingMenuOff => '일정 브리핑: 끔';
 
   @override
@@ -348,7 +357,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get addMemoHint => '메모 추가 (선택)';
 
   @override
-  String get ddayLabel => 'D-Day 배지 표시';
+  String get ddayLabel => 'D-Day 배지';
 
   @override
   String get ddaySubtitle => '일정 카드에 남은 일수(D-3, D-Day) 표시';

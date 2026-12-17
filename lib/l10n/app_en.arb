@@ -71,6 +71,9 @@
   "themeDark": "Theme: Dark",
   "completionBadgeOn": "Completion Badge: On",
   "completionBadgeOff": "Completion Badge: Off",
+  "weekStartDay": "Start week on",
+  "weekStartSunday": "Start week on: Sun",
+  "weekStartMonday": "Start week on: Mon",
   "briefingMenuOff": "Daily Briefing: OFF",
   "briefingMenuOn": "Daily Briefing: {time}",
   "@briefingMenuOn": {

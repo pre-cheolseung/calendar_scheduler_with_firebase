@@ -8,6 +8,7 @@ import 'package:calendar_scheduler/l10n/app_localizations.dart';
 import 'package:calendar_scheduler/models/schedule_model.dart';
 import 'package:calendar_scheduler/providers/auth_provider.dart';
 import 'package:calendar_scheduler/providers/schedule_provider.dart';
+import 'package:calendar_scheduler/providers/theme_provider.dart';
 import 'package:calendar_scheduler/utils/repeat_date_helper.dart';
 import 'package:calendar_scheduler/widgets/account_dialog_helper.dart';
 import 'package:calendar_scheduler/widgets/app_dialog.dart';
@@ -74,7 +75,11 @@ class _HomeScreenState extends State<HomeScreen> {
     final schedules = provider.cache[selectedDate] ?? [];   // 선택된 날짜에 해당되는 일정들
     final isWeekMode = _calendarFormat == CalendarFormat.week;
     // 주간 모드일 때는 이번 주 7일 중 현재 필터에 맞는 일정 개수를 합산
-    final weekTotalCount = RepeatDateHelper.getWeekDays(selectedDate).fold<int>(
+    final startWeekOnMonday = context.watch<ThemeProvider>().startWeekOnMonday;
+    final weekTotalCount = RepeatDateHelper.getWeekDays(
+      selectedDate,
+      startOnMonday: startWeekOnMonday,
+    ).fold<int>(
       0,
       (sum, day) =>
           sum +

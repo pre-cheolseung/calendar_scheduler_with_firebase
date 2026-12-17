@@ -183,6 +183,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get completionBadgeOff => 'Completion Badge: Off';
 
   @override
+  String get weekStartDay => 'Start week on';
+
+  @override
+  String get weekStartSunday => 'Start week on: Sun';
+
+  @override
+  String get weekStartMonday => 'Start week on: Mon';
+
+  @override
   String get briefingMenuOff => 'Daily Briefing: OFF';
 
   @override

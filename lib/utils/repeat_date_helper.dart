@@ -111,20 +111,25 @@ class RepeatDateHelper {
     return dates;
   }
 
-  // 선택된 날짜가 속한 주(일요일 ~ 토요일)의 7일 날짜 리스트 반환
-  static List<DateTime> getWeekDays(DateTime selectedDate) {
-    final normalized = normalizeDate(selectedDate);
-    // DateTime.sunday는 7이므로, % 7을 하면 일요일 = 0, 월요일 = 1 ... 토요일 = 6
-    final daysFromSunday = normalized.weekday % 7;
-    final sunday = DateTime.utc(
+  // 선택된 날짜가 속한 한 주(7일: 일~토 또는 월~일)의 날짜 리스트 반환
+  static List<DateTime> getWeekDays(
+    DateTime date, {
+    bool startOnMonday = false,
+  }) {
+    final normalized = normalizeDate(date);
+    // 일요일 시작: Sunday(7)->0, Monday(1)->1 ... Saturday(6)->6
+    // 월요일 시작: Monday(1)->0, Tuesday(2)->1 ... Sunday(7)->6
+    final diffFromStart = startOnMonday
+        ? (normalized.weekday - DateTime.monday)
+        : (normalized.weekday % 7);
+    final weekStart = DateTime.utc(
       normalized.year,
       normalized.month,
-      normalized.day - daysFromSunday,
+      normalized.day - diffFromStart,
     );
-
     return List.generate(
       7,
-      (index) => DateTime.utc(sunday.year, sunday.month, sunday.day + index),
+      (i) => DateTime.utc(weekStart.year, weekStart.month, weekStart.day + i),
     );
   }
 }

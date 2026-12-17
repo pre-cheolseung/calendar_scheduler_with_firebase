@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:calendar_scheduler/consts/colors.dart';
 import 'package:calendar_scheduler/l10n/app_localizations.dart';
 import 'package:calendar_scheduler/providers/schedule_provider.dart';
+import 'package:calendar_scheduler/providers/theme_provider.dart';
 import 'package:calendar_scheduler/services/holiday_service.dart';
 import 'package:calendar_scheduler/utils/repeat_date_helper.dart';
 import 'package:calendar_scheduler/widgets/category_filter_bar.dart';
@@ -63,9 +64,13 @@ class _WeeklyScheduleListState extends State<WeeklyScheduleList> {
     final holidayColor = isDark ? const Color(0xFFFF6B6B) : Colors.redAccent;
     final saturdayColor = isDark ? const Color(0xFF64B5F6) : Colors.blueAccent;
     final l10n = AppLocalizations.of(context)!;
-    final provider = context.watch<ScheduleProvider>();   // Provider 변경이 있을 때마다 build 함수 재실행
     final localeStr = l10n.localeName == 'ko' ? 'ko_KR' : 'en_US';
-    final weekDays = RepeatDateHelper.getWeekDays(widget.selectedDate);
+    final provider = context.watch<ScheduleProvider>();   // Provider 변경이 있을 때마다 build 함수 재실행
+    final startWeekOnMonday = context.watch<ThemeProvider>().startWeekOnMonday;
+    final weekDays = RepeatDateHelper.getWeekDays(
+      widget.selectedDate,
+      startOnMonday: startWeekOnMonday,
+    );
 
     // 이번 주 7일 중 선택된 필터에 맞는 일정이 있는 날짜만 수집 (일정이 아예 없으면 안내 문구 표시)
     final daysWithSchedules = weekDays

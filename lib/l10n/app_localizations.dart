@@ -428,6 +428,24 @@ abstract class AppLocalizations {
   /// **'Completion Badge: Off'**
   String get completionBadgeOff;
 
+  /// No description provided for @weekStartDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Start week on'**
+  String get weekStartDay;
+
+  /// No description provided for @weekStartSunday.
+  ///
+  /// In en, this message translates to:
+  /// **'Start week on: Sun'**
+  String get weekStartSunday;
+
+  /// No description provided for @weekStartMonday.
+  ///
+  /// In en, this message translates to:
+  /// **'Start week on: Mon'**
+  String get weekStartMonday;
+
   /// No description provided for @briefingMenuOff.
   ///
   /// In en, this message translates to:
