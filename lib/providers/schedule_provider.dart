@@ -132,6 +132,29 @@ class ScheduleProvider extends ChangeNotifier {
     }
   }
 
+  // 등록된 모든 D-Day 일정을 다가오는 순으로 반환 (오늘, 미래 오름차순 -> 과거 내림차순)
+  List<ScheduleModel> getDdaySchedules() {
+    final today = RepeatDateHelper.normalizeDate(DateTime.now());
+    final List<ScheduleModel> upcoming = [];
+    final List<ScheduleModel> past = [];
+
+    for (final list in cache.values) {
+      for (final s in list) {
+        if (!s.isDday) continue;
+        final d = RepeatDateHelper.normalizeDate(s.date);
+        if (d.isBefore(today)) {
+          past.add(s);
+        } else {
+          upcoming.add(s);
+        }
+      }
+    }
+
+    upcoming.sort((a, b) => a.date.compareTo(b.date));
+    past.sort((a, b) => b.date.compareTo(a.date));
+    return [...upcoming, ...past];
+  }
+
   // 특정 월의 완료된 일정 수, 전체 일정 수 반환
   ({int completed, int total}) getMonthlyCompletionStats(DateTime month) {
     int total = 0;

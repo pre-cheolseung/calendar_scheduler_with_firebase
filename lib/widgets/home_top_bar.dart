@@ -19,6 +19,7 @@ class HomeTopBar extends StatelessWidget {
   final CalendarFormat calendarFormat;   // 현재 달력 보기 모드 (월간 및 주간)
   final VoidCallback onTodayPressed;   // 'Today' 버튼 콜백
   final VoidCallback onFormatToggled;   // 모드 전환 버튼 콜백
+  final VoidCallback onDdayPressed;   // D-Day 모아보기 버튼 콜백
   final VoidCallback onSearchPressed;   // 일정 검색 버튼 콜백
   final VoidCallback onLogoutPressed;   // 로그아웃 콜백
   final VoidCallback onDeleteAccountPressed;   // 계정 삭제 콜백
@@ -29,6 +30,7 @@ class HomeTopBar extends StatelessWidget {
     required this.selectedDate,
     required this.calendarFormat,
     required this.onTodayPressed,
+    required this.onDdayPressed,
     required this.onFormatToggled,
     required this.onSearchPressed,
     required this.onLogoutPressed,
@@ -52,8 +54,8 @@ class HomeTopBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          // 선택된 날짜가 오늘이 아닐 때만 'Today' 버튼 표시
-          if (!_isToday(selectedDate))
+          // 좌측: 선택된 날짜가 오늘이 아닐 때만 'Today' 버튼 표시
+          if (!_isToday(selectedDate)) ...[
             InkWell(
               onTap: onTodayPressed,
               borderRadius: BorderRadius.circular(20.0),
@@ -63,17 +65,21 @@ class HomeTopBar extends StatelessWidget {
                   vertical: 6.0,
                 ),
                 decoration: BoxDecoration(
-                  color: accentColor.withValues(alpha: 0.16),
+                  color: accentColor.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(20.0),
+                  border: Border.all(
+                    color: accentColor.withValues(alpha: 0.35),
+                  ),
                 ),
                 child: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      Icons.today,
+                      Icons.today_rounded,
                       color: accentColor,
                       size: 15.0,
                     ),
-                    SizedBox(width: 4.0),
+                    const SizedBox(width: 4.0),
                     Text(
                       l10n.today,
                       style: TextStyle(
@@ -86,8 +92,9 @@ class HomeTopBar extends StatelessWidget {
                 ),
               ),
             ),
-          const Spacer(),   // 오른쪽 버튼들을 우측으로 밀어줌
-          // 월간 및 주간 전환 버튼
+            const SizedBox(width: 6.0),
+          ],
+          // 좌측: 월간 및 주간 전환 버튼 (Today 바로 옆에 나란히 배치)
           InkWell(
             onTap: onFormatToggled,
             borderRadius: BorderRadius.circular(20.0),
@@ -105,11 +112,12 @@ class HomeTopBar extends StatelessWidget {
                 ),
               ),
               child: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
                     isWeekMode ? Icons.calendar_view_month : Icons.calendar_view_week,
+                    color: isDark ? Colors.white70 : subTextColor,   // 라이트 -> 짙은 회색, 다크 -> 밝은 흰색
                     size: 15.0,
-                    color: accentColor,
                   ),
                   const SizedBox(width: 4.0),
                   Text(
@@ -124,7 +132,8 @@ class HomeTopBar extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 4.0),
+          const Spacer(),   // 오른쪽 버튼들을 우측으로 밀어줌
+          // 우측: 동일 규격 및 동일 컬러 톤 아이콘 4개 통일
           // 구글 새로고침 버튼
           if (onRefreshPressed != null)
             IconButton(
@@ -133,10 +142,27 @@ class HomeTopBar extends StatelessWidget {
               tooltip: l10n.syncGoogleCalendarTooltip,
               icon: Icon(
                 Icons.sync_rounded,
-                color: accentColor,
-                size: 22.0,
+                color: mutedTextColor,
+                size: 21.0,
               ),
             ),
+          const SizedBox(width: 4.0),
+          // D-Day 모아보기 버튼
+          IconButton(
+            onPressed: onDdayPressed,
+            tooltip: l10n.ddayListTooltip,
+            icon: Icon(
+              Icons.flag_outlined,
+              color: mutedTextColor,
+              size: 22.0,
+            ),
+            padding: const EdgeInsets.all(6.0),
+            constraints: const BoxConstraints(),
+            style: IconButton.styleFrom(
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+          ),
+          const SizedBox(width: 4.0),
           // 일정 검색 버튼
           IconButton(
             onPressed: onSearchPressed,
@@ -144,6 +170,7 @@ class HomeTopBar extends StatelessWidget {
             icon: Icon(
               Icons.search,
               color: mutedTextColor,
+              size: 22.0,
             ),
             tooltip: l10n.searchSchedulesTooltip,
           ),

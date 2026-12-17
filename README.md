@@ -92,6 +92,7 @@ An app for saving and viewing schedules by date and time.
   - Important schedule D-Day countdown badge
     - Click to view the monthly schedule statistics report sheet
   - Schedule details can be shared via KakaoTalk or message
+- View all registered D-Day schedules
 - Keyword search available
 - Google Calendar integration (read-only)
   - Real-time inquiry
@@ -152,6 +153,7 @@ An app for saving and viewing schedules by date and time.
   - 중요 일정 D-Day 카운트다운 배지
     - 누르면 월간 일정 통계 리포트 시트 열람 가능
   - 일정 내용 카카오톡 및 메시지 공유 가능
+- 등록된 모든 D-Day 일정 모아보는 것 가능
 - 키워드 검색 가능
 - 구글 캘린더 연동 (읽기 전용)
   - 실시간 조회

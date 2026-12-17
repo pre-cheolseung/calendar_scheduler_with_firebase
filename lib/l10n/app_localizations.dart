@@ -488,6 +488,30 @@ abstract class AppLocalizations {
   /// **'Sync Google Calendar'**
   String get syncGoogleCalendarTooltip;
 
+  /// No description provided for @ddayListTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'D-Day schedules'**
+  String get ddayListTooltip;
+
+  /// No description provided for @ddayListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'D-Day Schedules'**
+  String get ddayListTitle;
+
+  /// No description provided for @noDdaySchedules.
+  ///
+  /// In en, this message translates to:
+  /// **'No D-Day schedules yet!\nTurn on \'D-Day Badge\' when adding a schedule!'**
+  String get noDdaySchedules;
+
+  /// No description provided for @ddayPastSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Past'**
+  String get ddayPastSection;
+
   /// No description provided for @googleCalendarSynced.
   ///
   /// In en, this message translates to:

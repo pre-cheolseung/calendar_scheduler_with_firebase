@@ -14,6 +14,7 @@ import 'package:calendar_scheduler/widgets/app_dialog.dart';
 import 'package:calendar_scheduler/widgets/app_lifecycle_observer.dart';
 import 'package:calendar_scheduler/widgets/app_snack_bar.dart';
 import 'package:calendar_scheduler/widgets/category_filter_bar.dart';
+import 'package:calendar_scheduler/widgets/dday_list_sheet.dart';
 import 'package:calendar_scheduler/widgets/home_top_bar.dart';
 import 'package:calendar_scheduler/widgets/loading_overlay.dart';
 import 'package:calendar_scheduler/widgets/main_calendar.dart';
@@ -35,6 +36,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  final Map<String, GlobalKey> _scheduleItemKeys = {};   // 스케줄 카드 키
   CalendarFormat _calendarFormat = CalendarFormat.month;   // 기본값은 월간 달력(month), 전환 시 주간 달력(week)
   bool _isLoading = false;   // 탈퇴 처리 중 로딩 상태 변수
   String? _selectedFilter;   // 카테고리 필터 상태 변수
@@ -130,6 +132,25 @@ class _HomeScreenState extends State<HomeScreen> {
                       });
                     },
                     onRefreshPressed: isGoogleUser ? _onRefreshGoogle : null,
+                    onDdayPressed: () {
+                      showModalBottomSheet(
+                        context: context,
+                        backgroundColor: Colors.transparent,
+                        isScrollControlled: true,
+                        builder: (_) => DdayListSheet(
+                          onSelectSchedule: (targetSchedule) async {
+                            final targetDate = RepeatDateHelper.normalizeDate(targetSchedule.date);
+                            if (targetDate.month != selectedDate.month ||
+                                targetDate.year != selectedDate.year) {
+                              await provider.getSchedulesForMonth(targetDate);
+                            }
+                            if (!mounted) return;
+                            onDaySelected(targetDate, targetDate, context);
+                            _scrollToSchedule(targetSchedule.id);
+                          },
+                        ),
+                      );
+                    },
                     onSearchPressed: () {
                       showModalBottomSheet(
                         context: context,
@@ -318,10 +339,17 @@ class _HomeScreenState extends State<HomeScreen> {
       separatorBuilder: (_, _) => const SizedBox(height: 8.0),
       itemBuilder: (context, index) {
         final schedule = schedules[index];   // 현재 index에 해당되는 일정
-        // 해당 날짜의 일정 카드 리스트
-        return ScheduleItemTile(
-          schedule: schedule,
-          targetDate: selectedDate,
+        final itemKey = _scheduleItemKeys.putIfAbsent(
+          schedule.id,
+          () => GlobalKey(),
+        );
+        return Container(
+          key: itemKey,
+          // 해당 날짜의 일정 카드 리스트
+          child: ScheduleItemTile(
+            schedule: schedule,
+            targetDate: selectedDate,
+          ),
         );
       },
     );
@@ -349,6 +377,22 @@ class _HomeScreenState extends State<HomeScreen> {
     if (success) {
       AppSnackBar.showSuccess(context, AppLocalizations.of(context)!.googleCalendarSynced);
     }
+  }
+
+  // 특정 일정 카드가 리스트 최상단에 오도록 자동 스크롤
+  void _scrollToSchedule(String scheduleId) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final targetContext = _scheduleItemKeys[scheduleId]?.currentContext;
+      if (targetContext != null) {
+        Scrollable.ensureVisible(
+          targetContext,
+          duration: const Duration(milliseconds: 500),
+          curve: Curves.easeInOut,
+          alignment: 0.0,   // 해당 날짜 헤더가 리스트 최상단에 오도록 정렬
+        );
+      }
+    });
   }
 
   // 새 일정 등록 바텀 시트 호출

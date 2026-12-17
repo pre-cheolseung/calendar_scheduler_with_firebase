@@ -27,6 +27,16 @@ class WeeklyScheduleList extends StatefulWidget {
 
 class _WeeklyScheduleListState extends State<WeeklyScheduleList> {
   final Map<DateTime, GlobalKey> _headerKeys = {};
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    // 월간 -> 주간 모드로 처음 전환될 때도 현재 선택된 날짜 위치로 즉시 스크롤
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _scrollToDate(widget.selectedDate);
+    });
+  }
 
   @override
   void didUpdateWidget(covariant WeeklyScheduleList oldWidget) {
@@ -39,19 +49,10 @@ class _WeeklyScheduleListState extends State<WeeklyScheduleList> {
     }
   }
 
-  // 특정 날짜 헤더 위치로 부드럽게 스크롤하는 함수
-  void _scrollToDate(DateTime date) {
-    final normalized = RepeatDateHelper.normalizeDate(date);
-    final key = _headerKeys[normalized];
-    final targetContext = key?.currentContext;
-    if (targetContext != null) {
-      Scrollable.ensureVisible(
-        targetContext,
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeInOut,
-        alignment: 0.0,   // 해당 날짜 헤더가 리스트 최상단에 오도록 정렬
-      );
-    }
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
 
   @override
@@ -91,6 +92,7 @@ class _WeeklyScheduleListState extends State<WeeklyScheduleList> {
     }
 
     return SingleChildScrollView(
+      controller: _scrollController,
       padding: const EdgeInsets.only(bottom: 80.0),   // 우측 하단 + 버튼에 가리지 않게 여백 확보
       physics: const AlwaysScrollableScrollPhysics(),
       child: Column(
@@ -190,6 +192,34 @@ class _WeeklyScheduleListState extends State<WeeklyScheduleList> {
           );
         }).toList(),
       ),
+    );
+  }
+
+  // 특정 날짜 헤더 위치로 부드럽게 스크롤하는 함수
+  void _scrollToDate(DateTime date) {
+    if (!mounted || !_scrollController.hasClients) return;
+
+    final normalized = RepeatDateHelper.normalizeDate(date);
+    final targetContext = _headerKeys[normalized]?.currentContext;
+    if (targetContext == null) return;
+
+    final targetBox = targetContext.findRenderObject() as RenderBox?;
+    final scrollBox =
+        _scrollController.position.context.storageContext.findRenderObject()
+            as RenderBox?;
+    if (targetBox == null || scrollBox == null) return;
+
+    // 현재 스크롤 위치 기준으로 타겟 헤더까지의 정확한 Y 거리 계산
+    final dy = targetBox.localToGlobal(Offset.zero, ancestor: scrollBox).dy;
+    final targetOffset = (_scrollController.offset + dy).clamp(
+      0.0,
+      _scrollController.position.maxScrollExtent,
+    );
+
+    _scrollController.animateTo(
+      targetOffset,
+      duration: const Duration(milliseconds: 500),
+      curve: Curves.easeOutCubic,
     );
   }
 }

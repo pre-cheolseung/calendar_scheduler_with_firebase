@@ -219,6 +219,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncGoogleCalendarTooltip => 'Sync Google Calendar';
 
   @override
+  String get ddayListTooltip => 'D-Day schedules';
+
+  @override
+  String get ddayListTitle => 'D-Day Schedules';
+
+  @override
+  String get noDdaySchedules =>
+      'No D-Day schedules yet!\nTurn on \'D-Day Badge\' when adding a schedule!';
+
+  @override
+  String get ddayPastSection => 'Past';
+
+  @override
   String get googleCalendarSynced => 'Google Calendar synced!';
 
   @override

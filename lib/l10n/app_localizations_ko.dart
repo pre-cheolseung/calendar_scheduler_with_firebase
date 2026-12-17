@@ -216,6 +216,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get syncGoogleCalendarTooltip => 'Google 캘린더 동기화';
 
   @override
+  String get ddayListTooltip => 'D-Day 모아보기';
+
+  @override
+  String get ddayListTitle => 'D-Day 일정 모아보기';
+
+  @override
+  String get noDdaySchedules =>
+      '등록된 D-Day 일정이 없습니다!\n일정 등록 시 \'D-Day 배지 표시\'를 켜보세요!';
+
+  @override
+  String get ddayPastSection => '지난 D-Day';
+
+  @override
   String get googleCalendarSynced => 'Google 캘린더와 동기화되었습니다!';
 
   @override
