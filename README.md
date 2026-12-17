@@ -97,6 +97,7 @@ An app for saving and viewing schedules by date and time.
   - Pull to refresh
   - Manual button synchronization
 - The previous schedule is moved to the bottom
+- It is possible to postpone the unfinished schedule to tomorrow
 - Schedule completion can be marked with checkboxes (schedules are divided with a translucent card and horizontal lines)
   - Summary mini badge for this month's schedule completion rate
 - Edit and duplicate schedules
@@ -154,6 +155,7 @@ An app for saving and viewing schedules by date and time.
   - 당겨서 새로고침
   - 수동 버튼 동기화
 - 지난 시간 일정은 하단으로 이동
+- 미완료 일정을 내일로 미루는 것 가능
 - 체크박스로 일정 완료 표시 가능 (일정 카드 반투명 및 가로선으로 구분)
   - 이번 달 일정 완료율(달성률) 요약 미니 배지
 - 일정 수정 및 복제 가능

@@ -4,13 +4,14 @@ import 'package:calendar_scheduler/l10n/app_localizations.dart';
 
 class AppSnackBar {
   // 일반 안내용 스낵바 (완료, 안내 등)
-  static void showInfo(BuildContext context, String message) {
+  static void showInfo(BuildContext context, String message, { VoidCallback? onUndo }) {
     _show(
       context,
       message: message,
       icon: Icons.info_outline_rounded,
       iconColor: const Color(0xFFB5A4FA),   // 소프트 라벤더
       duration: const Duration(seconds: 3),
+      onUndo: onUndo,
     );
   }
 
@@ -45,8 +46,10 @@ class AppSnackBar {
     required Color iconColor,
     required Duration duration,
     bool showConfirmButton = false,
+    VoidCallback? onUndo,
   }) {
     if (!context.mounted) return;
+    final l10n = AppLocalizations.of(context)!;
 
     // 기존 스낵바가 떠 있다면 즉시 닫고 새 알림 표시
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
@@ -91,11 +94,36 @@ class AppSnackBar {
                 ),
               ),
             ),
+            if (onUndo != null) ...[
+              const SizedBox(width: 8.0),
+              TextButton(
+                onPressed: () {
+                  ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                  onUndo();
+                },
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8.0,
+                    vertical: 4.0,
+                  ),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: Text(
+                  l10n.undo,
+                  style: const TextStyle(
+                    color: Color(0xFFB5A4FA),
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13.0,
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
         action: showConfirmButton
             ? SnackBarAction(
-                label: AppLocalizations.of(context)!.confirm,
+                label: l10n.confirm,
                 textColor: const Color(0xFFB5A4FA),   // 소프트 라벤더 버튼 텍스트
                 onPressed: () {
                   ScaffoldMessenger.of(context).hideCurrentSnackBar();

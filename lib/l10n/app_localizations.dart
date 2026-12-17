@@ -800,12 +800,6 @@ abstract class AppLocalizations {
   /// **'All recurring'**
   String get updateAllRecurring;
 
-  /// No description provided for @googleEventReadOnly.
-  ///
-  /// In en, this message translates to:
-  /// **'Google Calendar events are read-only!'**
-  String get googleEventReadOnly;
-
   /// No description provided for @googleRecurringSingleUpdated.
   ///
   /// In en, this message translates to:
@@ -817,6 +811,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to update Google Calendar event! Please try again!'**
   String get googleEventUpdateFailed;
+
+  /// No description provided for @postponeToTomorrowTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Postpone to tomorrow'**
+  String get postponeToTomorrowTooltip;
+
+  /// No description provided for @postponedToTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Postponed to tomorrow ({date})!'**
+  String postponedToTomorrow(String date);
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
 
   /// No description provided for @deleteScheduleTitle.
   ///

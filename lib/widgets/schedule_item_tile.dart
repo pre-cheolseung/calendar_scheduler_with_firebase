@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 
 import 'package:calendar_scheduler/consts/colors.dart';
 import 'package:calendar_scheduler/l10n/app_localizations.dart';
+import 'package:calendar_scheduler/models/repeat_type.dart';
 import 'package:calendar_scheduler/models/schedule_model.dart';
 import 'package:calendar_scheduler/providers/schedule_provider.dart';
 import 'package:calendar_scheduler/widgets/app_dialog.dart';
+import 'package:calendar_scheduler/widgets/app_snack_bar.dart';
 import 'package:calendar_scheduler/widgets/schedule_bottom_sheet.dart';
 import 'package:calendar_scheduler/widgets/schedule_card.dart';
 
@@ -121,9 +123,59 @@ class ScheduleItemTile extends StatelessWidget {
             isDone: schedule.isDone,
             ddayText: schedule.ddayTextFor(targetDate),
             onToggleDone: () => provider.toggleScheduleDone(schedule),
+            onPostponeTomorrow: schedule.isDone
+                ? null
+                : () => _onPostponeTomorrow(context, provider),
           ),
         ),
       ),
+    );
+  }
+
+  // 미완료 일정을 다음 날(+1일) 같은 시간으로 즉시 이동 + 실행 취소 스낵바
+  Future<void> _onPostponeTomorrow(
+    BuildContext context,
+    ScheduleProvider provider,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    final nextDate = DateTime.utc(
+      targetDate.year,
+      targetDate.month,
+      targetDate.day + 1,
+    );
+    final movedSchedule = schedule.copyWith(
+      date: nextDate,
+      repeatType: RepeatType.none,
+      repeatEndDate: null,
+    );
+
+    await provider.updateSchedule(
+      oldSchedule: schedule,
+      newSchedule: movedSchedule,
+    );
+
+    if (!context.mounted) return;
+    final dateLabel = '${nextDate.month}/${nextDate.day}';
+    AppSnackBar.showInfo(
+      context,
+      l10n.postponedToTomorrow(dateLabel),
+      onUndo: () {
+        // 서버가 새로 발급한 ID가 반영된 최신 내일 일정을 캐시에서 찾아 복원
+        final latestMoved = (provider.cache[nextDate] ?? []).firstWhere(
+          (e) =>
+              e.content == movedSchedule.content &&
+              e.startTime == movedSchedule.startTime &&
+              e.startMinute == movedSchedule.startMinute &&
+              e.endTime == movedSchedule.endTime &&
+              e.endMinute == movedSchedule.endMinute,
+          orElse: () => movedSchedule,
+        );
+
+        provider.updateSchedule(
+          oldSchedule: latestMoved,
+          newSchedule: schedule,
+        );
+      },
     );
   }
 }

@@ -378,13 +378,21 @@ class AppLocalizationsKo extends AppLocalizations {
   String get updateAllRecurring => '모든 반복 일정';
 
   @override
-  String get googleEventReadOnly => 'Google 캘린더 일정은 읽기 전용입니다!';
-
-  @override
   String get googleRecurringSingleUpdated => 'Google 반복 일정 중 해당 날짜만 수정되었습니다!';
 
   @override
   String get googleEventUpdateFailed => 'Google 캘린더 일정 수정에 실패했습니다! 다시 시도해 주세요!';
+
+  @override
+  String get postponeToTomorrowTooltip => '내일로 미루기';
+
+  @override
+  String postponedToTomorrow(String date) {
+    return '내일($date)로 미뤘습니다!';
+  }
+
+  @override
+  String get undo => '실행 취소';
 
   @override
   String get deleteScheduleTitle => '일정 삭제';

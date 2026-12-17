@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:calendar_scheduler/consts/colors.dart';
+import 'package:calendar_scheduler/l10n/app_localizations.dart';
 
 // 일정 위젯
 class ScheduleCard extends StatelessWidget {
@@ -17,6 +18,7 @@ class ScheduleCard extends StatelessWidget {
   final bool isDone;   // 일정 완료 여부
   final String? ddayText;   // null이 아닐 때만 D-Day 배지 표시 ('D-Day', 'D-3', 'D+2')
   final VoidCallback? onToggleDone;   // 완료 체크박스 탭 콜백
+  final VoidCallback? onPostponeTomorrow;   // 내일로 미루기 탭 콜백
 
   const ScheduleCard({
     super.key,
@@ -33,6 +35,7 @@ class ScheduleCard extends StatelessWidget {
     this.isDone = false,
     this.ddayText,
     this.onToggleDone,
+    this.onPostponeTomorrow,
   });
 
   @override
@@ -86,6 +89,27 @@ class ScheduleCard extends StatelessWidget {
                   isDone: isDone,
                   ddayText: ddayText,
                 ),
+                // 우측 내일로 미루기 버튼 (미완료 일정일 때만 표시)
+                if (!isDone && onPostponeTomorrow != null) ...[
+                  const SizedBox(width: 12.0),
+                  Center(
+                    child: Tooltip(
+                      message: AppLocalizations.of(context)!.postponeToTomorrowTooltip,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: onPostponeTomorrow,
+                        child: Padding(
+                          padding: const EdgeInsets.all(4.0),
+                          child: Icon(
+                            Icons.redo_rounded,
+                            color: tagColor.withValues(alpha: 0.7),
+                            size: 18.0,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
                 // 우측 완료 체크박스 버튼
                 if (onToggleDone != null) ...[
                   const SizedBox(width: 12.0),

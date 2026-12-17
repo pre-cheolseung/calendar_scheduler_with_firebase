@@ -128,9 +128,11 @@
   "updateRecurringContent": "반복 일정으로 보입니다!\n어떻게 수정하시겠습니까?",
   "updateThisOnly": "이 일정만",
   "updateAllRecurring": "모든 반복 일정",
-  "googleEventReadOnly": "Google 캘린더 일정은 읽기 전용입니다!",
   "googleRecurringSingleUpdated": "Google 반복 일정 중 해당 날짜만 수정되었습니다!",
   "googleEventUpdateFailed": "Google 캘린더 일정 수정에 실패했습니다! 다시 시도해 주세요!",
+  "postponeToTomorrowTooltip": "내일로 미루기",
+  "postponedToTomorrow": "내일({date})로 미뤘습니다!",
+  "undo": "실행 취소",
 
   "deleteScheduleTitle": "일정 삭제",
   "deleteRecurringContent": "반복 일정으로 보입니다!\n어떻게 삭제하시겠습니까?",

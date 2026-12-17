@@ -382,15 +382,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateAllRecurring => 'All recurring';
 
   @override
-  String get googleEventReadOnly => 'Google Calendar events are read-only!';
-
-  @override
   String get googleRecurringSingleUpdated =>
       'Only this occurrence of the Google recurring event was updated!';
 
   @override
   String get googleEventUpdateFailed =>
       'Failed to update Google Calendar event! Please try again!';
+
+  @override
+  String get postponeToTomorrowTooltip => 'Postpone to tomorrow';
+
+  @override
+  String postponedToTomorrow(String date) {
+    return 'Postponed to tomorrow ($date)!';
+  }
+
+  @override
+  String get undo => 'Undo';
 
   @override
   String get deleteScheduleTitle => 'Delete Schedule';
