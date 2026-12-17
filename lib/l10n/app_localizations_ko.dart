@@ -415,6 +415,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get undo => '실행 취소';
 
   @override
+  String get selectMapTitle => '지도 앱 선택';
+
+  @override
+  String get openMapFailed => '지도 앱을 열 수 없습니다!';
+
+  @override
   String get deleteScheduleTitle => '일정 삭제';
 
   @override

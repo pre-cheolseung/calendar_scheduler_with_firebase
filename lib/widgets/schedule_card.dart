@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 import 'package:calendar_scheduler/consts/colors.dart';
 import 'package:calendar_scheduler/l10n/app_localizations.dart';
+import 'package:calendar_scheduler/widgets/app_snack_bar.dart';
+
+import 'package:url_launcher/url_launcher.dart';
 
 // 일정 위젯
 class ScheduleCard extends StatelessWidget {
@@ -312,31 +315,40 @@ class _Content extends StatelessWidget {
                     color: color,   // 전달받은 tagColor 사용
                     size: 14.0,
                   ),
-                // 장소가 있을 때만 핀 아이콘 + 한 줄 요약 표시
+                // 장소가 있을 때만 핀 아이콘 + 한 줄 요약 표시 + 탭하면 지도 앱으로 연결
                 if (hasLocation)
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.location_on_outlined,
-                        color: mutedColor,
-                        size: 13.0,
-                      ),
-                      const SizedBox(width: 2.0),
-                      Flexible(
-                        child: Text(
-                          location!.trim(),
-                          style: TextStyle(
-                            color: mutedColor,
-                            fontSize: 12.0,
-                            decoration: decoration,
-                            decorationColor: mutedColor,
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => _openMapForLocation(context, location!.trim()),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 2.0),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.location_on_outlined,
+                            color: color,
+                            size: 13.0,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                          const SizedBox(width: 2.0),
+                          Flexible(
+                            child: Text(
+                              location!.trim(),
+                              style: TextStyle(
+                                color: mutedColor,
+                                fontSize: 12.0,
+                                decoration: isDone
+                                    ? TextDecoration.lineThrough
+                                    : TextDecoration.underline,
+                                decorationColor: mutedColor.withValues(alpha: 0.6),
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
               ],
             ),
@@ -371,6 +383,103 @@ class _Content extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _openMapForLocation(BuildContext context, String query) async {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = AppLocalizations.of(context)!;
+    
+    final options = <({String name, Color color, Uri uri})>[
+      (
+        name: 'Naver Map (네이버 지도)',
+        color: const Color(0xFF03C75A),
+        uri: Uri(
+          scheme: 'https',
+          host: ['m', 'map', 'naver', 'com'].join('.'),
+          path: '/search2/search.naver',
+          queryParameters: {'query': query},
+        ),
+      ),
+      (
+        name: 'Kakao Map (카카오맵)',
+        color: const Color(0xFFFEE500),
+        uri: Uri(
+          scheme: 'https',
+          host: ['m', 'map', 'kakao', 'com'].join('.'),
+          path: '/actions/searchView',
+          queryParameters: {'q': query},
+        ),
+      ),
+      (
+        name: 'Google Maps',
+        color: const Color(0xFF4285F4),
+        uri: Uri(
+          scheme: 'https',
+          host: ['www', 'google', 'com'].join('.'),
+          path: '/maps/search/',
+          queryParameters: {'api': '1', 'query': query},
+        ),
+      ),
+    ];
+
+    final selectedUri = await showDialog<Uri>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        backgroundColor: Theme.of(context).cardColor,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16.0),
+        ),
+        title: Text(
+          l10n.selectMapTitle,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: isDark ? Colors.white.withValues(alpha: 0.92) : Colors.black87,
+            fontWeight: FontWeight.bold,
+            fontSize: 17.0,
+          ),
+        ),
+        children: options.map((opt) {
+          return SimpleDialogOption(
+            onPressed: () => Navigator.of(ctx).pop(opt.uri),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 20.0,
+              vertical: 12.0,
+            ),
+            child: Row(
+              children: [
+                Container(
+                  height: 10.0,
+                  width: 10.0,
+                  decoration: BoxDecoration(
+                    color: opt.color,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 12.0),
+                Text(
+                  opt.name,
+                  style: TextStyle(
+                    color: isDark ? Colors.white.withValues(alpha: 0.9) : Colors.black87,
+                    fontSize: 15.0,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          );
+        }).toList(),
+      ),
+    );
+
+    if (selectedUri == null || !context.mounted) return;
+
+    final launched = await launchUrl(
+      selectedUri,
+      mode: LaunchMode.externalApplication,
+    );
+    if (!launched && context.mounted) {
+      AppSnackBar.showError(context, l10n.openMapFailed);
+    }
   }
 }
 

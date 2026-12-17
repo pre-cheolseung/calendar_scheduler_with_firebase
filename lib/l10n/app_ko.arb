@@ -141,6 +141,9 @@
   "postponedToTomorrow": "내일({date})로 미뤘습니다!",
   "undo": "실행 취소",
 
+  "selectMapTitle": "지도 앱 선택",
+  "openMapFailed": "지도 앱을 열 수 없습니다!",
+
   "deleteScheduleTitle": "일정 삭제",
   "deleteRecurringContent": "반복 일정으로 보입니다!\n어떻게 삭제하시겠습니까?",
   "deleteThisOnly": "이 일정만",

@@ -191,6 +191,9 @@
   },
   "undo": "Undo",
 
+  "selectMapTitle": "Open in Map",
+  "openMapFailed": "Could not open the map app!",
+
   "deleteScheduleTitle": "Delete Schedule",
   "deleteRecurringContent": "This looks like a recurring schedule!\nHow would you like to delete it?",
   "deleteThisOnly": "This only",

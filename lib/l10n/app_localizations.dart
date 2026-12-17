@@ -866,6 +866,18 @@ abstract class AppLocalizations {
   /// **'Undo'**
   String get undo;
 
+  /// No description provided for @selectMapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Map'**
+  String get selectMapTitle;
+
+  /// No description provided for @openMapFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the map app!'**
+  String get openMapFailed;
+
   /// No description provided for @deleteScheduleTitle.
   ///
   /// In en, this message translates to:

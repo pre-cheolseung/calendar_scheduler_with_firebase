@@ -51,6 +51,7 @@ dependencies:
   share_plus: ^13.3.1
   table_calendar: ^3.3.0 # 달력 기능을 제공하는 플러그인
   timezone: ^0.11.2
+  url_launcher: ^6.3.3
   uuid: ^4.6.0 # UUID를 생성할 수 있게 해주는 플러그인
 
 dev_dependencies:

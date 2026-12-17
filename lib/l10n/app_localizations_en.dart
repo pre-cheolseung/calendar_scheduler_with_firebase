@@ -421,6 +421,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get undo => 'Undo';
 
   @override
+  String get selectMapTitle => 'Open in Map';
+
+  @override
+  String get openMapFailed => 'Could not open the map app!';
+
+  @override
   String get deleteScheduleTitle => 'Delete Schedule';
 
   @override
