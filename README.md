@@ -87,6 +87,7 @@ An app for saving and viewing schedules by date and time.
   - Weekday start date can be switched (Sunday / Monday)
   - Sort by start time (if same, sort by end time)
   - Mark dates with a dot
+    - Multicolor markers for calendar date cells (up to 4 category color dots per schedule)
   - Week-level views available (clicking a date scrolls to the top for that date)
   - Check how many events are scheduled for the given date
   - Filter by category (color tags and Google Calendar)
@@ -149,6 +150,7 @@ An app for saving and viewing schedules by date and time.
   - 주 시작 요일 전환 가능 (일요일 / 월요일)
   - 시작 시간순(같으면 종료 시간순)으로 정렬
   - 일정이 있는 날짜에 점 표시
+    - 달력 날짜 셀에 다중 컬러 마커 (일정별 카테고리 색상 점 최대 4개)
   - 주 단위 조회 가능 (날짜를 누르면 해당 날짜가 가장 위로 스크롤)
   - 해당 날짜에 몇 개의 일정이 있는지 확인
   - 카테고리 필터링 (색상 태그 및 구글 일정)

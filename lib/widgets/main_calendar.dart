@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'package:calendar_scheduler/consts/colors.dart';
 import 'package:calendar_scheduler/l10n/app_localizations.dart';
+import 'package:calendar_scheduler/models/schedule_model.dart';
 import 'package:calendar_scheduler/providers/theme_provider.dart';
 import 'package:calendar_scheduler/services/holiday_service.dart';
 
@@ -226,6 +227,60 @@ class MainCalendar extends StatelessWidget {
                       isDark: isDark,
                     );
                   },
+                  // 날짜 하단에 서로 다른 카테고리(태그)별 컬러 점 1개씩 표시 (중복 색상 제거, 최대 4개)
+                  markerBuilder: (context, day, events) {
+                    if (events.isEmpty) return null;
+
+                    final schedules = events.whereType<ScheduleModel>().toList();
+                    if (schedules.isEmpty) return null;
+
+                    // 미완료 일정을 먼저 순회하며 서로 다른 태그 색상만 1개씩 수집
+                    final sorted = [
+                      ...schedules.where((s) => !s.isDone),
+                      ...schedules.where((s) => s.isDone),
+                    ];
+                    final isOutside = day.month != selectedDate.month;
+
+                    final List<({Color color, bool isDone})> uniqueDots = [];
+                    final Set<int> seenColorValues = {};
+
+                    for (final s in sorted) {
+                      final baseColor = s.id.startsWith('google_')
+                          ? (isDark ? darkGoogleEventColor : googleEventColor)
+                          : hexToColor(s.colorHex, isDark: isDark);
+                      if (seenColorValues.add(baseColor.toARGB32())) {
+                        uniqueDots.add((color: baseColor, isDone: s.isDone));
+                        if (uniqueDots.length >= 4) break;
+                      }
+                    }
+
+                    return Positioned(
+                      bottom: 9.0,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: List.generate(uniqueDots.length, (i) {
+                          final item = uniqueDots[i];
+                          final dotColor = isOutside
+                              ? item.color.withValues(alpha: 0.3)
+                              : (item.isDone
+                                  ? item.color.withValues(alpha: 0.4)
+                                  : item.color);
+
+                          return Container(
+                            width: 4.5,
+                            height: 4.5,
+                            margin: EdgeInsets.only(
+                              left: i == 0 ? 0.0 : 2.5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: dotColor,
+                              shape: BoxShape.circle,
+                            ),
+                          );
+                        }),
+                      ),
+                    );
+                  },
                 ),
               ),
             );
@@ -276,7 +331,9 @@ class MainCalendar extends StatelessWidget {
     }
 
     return Container(
+      width: double.infinity,
       margin: const EdgeInsets.all(6.0),
+      padding: const EdgeInsets.only(top: 5.0, bottom: 12.0),
       decoration: BoxDecoration(
         color: cellColor,
         borderRadius: BorderRadius.circular(6.0),
@@ -287,33 +344,35 @@ class MainCalendar extends StatelessWidget {
               )
             : null,
       ),
-      alignment: Alignment.center,
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
             '${day.day}',
             style: defaultTextStyle.copyWith(
               color: textColor,
-              fontSize: holidayName != null ? 13.5 : 14.0,
+              fontSize: 14.0,
+              height: 1.15,
             ),
           ),
-          if (holidayName != null) ...[
-            const SizedBox(height: 1.0),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2.0),
-              child: Text(
-                holidayName,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: textColor,
-                  fontSize: 8.5,
-                  fontWeight: FontWeight.w600,
+          if (holidayName != null)
+            Expanded(
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 2.0),
+                  child: Text(
+                    holidayName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: textColor,
+                      fontSize: 8.5,
+                      fontWeight: FontWeight.w600,
+                      height: 1.1,
+                    ),
+                  ),
                 ),
               ),
             ),
-          ],
         ],
       ),
     );
