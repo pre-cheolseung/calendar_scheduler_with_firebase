@@ -160,6 +160,8 @@
   "oclockSuffix": "o'clock",
   "hourUnit": "h",
   "minuteUnit": "m",
+  "allDayLabel": "All-day",
+  "allDayToggle": "All-day event",
   "contentLabel": "Content",
   "enterContentError": "Please enter the content!",
   "endTimeAfterStartError": "End time must be after start time!",

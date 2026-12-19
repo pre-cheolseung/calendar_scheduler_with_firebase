@@ -59,8 +59,8 @@ An app for saving and viewing schedules by date and time.
 - Screen rotation lock (portrait only)
 - Home screen widget support
   - Transparency adjustable (not supported on iOS)
-- Support for light and dark modes
 - English and Korean support
+- Support for light and dark modes
 - Sign up and log in
   - JWT
   - Firebase
@@ -122,8 +122,8 @@ An app for saving and viewing schedules by date and time.
 - 화면 회전 잠금 (세로 화면 전용)
 - 홈 화면 위젯 지원
   - 투명도 조절 가능 (iOS 미지원)
-- 라이트 모드 및 다크 모드 지원
 - 한국어 및 영어 지원
+- 라이트 모드 및 다크 모드 지원
 - 회원가입 및 로그인
   - JWT
   - Firebase

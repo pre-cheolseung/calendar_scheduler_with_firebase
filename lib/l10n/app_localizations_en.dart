@@ -345,6 +345,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get minuteUnit => 'm';
 
   @override
+  String get allDayLabel => 'All-day';
+
+  @override
+  String get allDayToggle => 'All-day event';
+
+  @override
   String get contentLabel => 'Content';
 
   @override

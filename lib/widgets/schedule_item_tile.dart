@@ -120,6 +120,7 @@ class ScheduleItemTile extends StatelessWidget {
                 : hexToColor(schedule.colorHex, isDark: isDark),
             isGoogleEvent: isGoogleEvent,
             hasReminder: schedule.reminderMinutes != null,
+            isAllDay: schedule.isAllDay,
             isDone: schedule.isDone,
             ddayText: schedule.ddayTextFor(targetDate),
             onToggleDone: () => provider.toggleScheduleDone(schedule),

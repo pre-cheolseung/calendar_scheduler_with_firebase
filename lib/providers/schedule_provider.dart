@@ -542,6 +542,7 @@ class ScheduleProvider extends ChangeNotifier {
         newSchedule: newTemplate.copyWith(
           id: item.id,
           date: shiftedDate,
+          isAllDay: newTemplate.isAllDay,
           isDone: item.isDone,
         ),
       );

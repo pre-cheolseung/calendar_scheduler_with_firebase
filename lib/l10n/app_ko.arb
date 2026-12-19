@@ -115,6 +115,8 @@
   "oclockSuffix": "시",
   "hourUnit": "시",
   "minuteUnit": "분",
+  "allDayLabel": "종일",
+  "allDayToggle": "종일 일정",
   "contentLabel": "일정 내용",
   "enterContentError": "일정 내용을 입력해 주세요!",
   "endTimeAfterStartError": "종료 시간은 시작 시간보다 뒤여야 합니다!",

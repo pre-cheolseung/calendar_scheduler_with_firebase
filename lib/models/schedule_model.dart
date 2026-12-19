@@ -16,6 +16,7 @@ class ScheduleModel {
   final String? memo;   // 상세 메모 (선택 사항)
   final String? colorHex;   // 일정 색상 태그 16진수 문자열
   final int? reminderMinutes;   // 시작 전 알림(분) : null(없음), 0(정각), 10, 30, 60
+  final bool isAllDay;   // 종일 일정 여부
   final bool isDone;   // 일정 완료 여부
   final bool isDday;   // D-Day 카운트다운 배지 표시 여부
 
@@ -33,6 +34,7 @@ class ScheduleModel {
     this.memo,
     this.colorHex,
     this.reminderMinutes,
+    this.isAllDay = false,
     this.isDone = false,
     this.isDday = false,
   });
@@ -58,6 +60,7 @@ class ScheduleModel {
       memo = json['memo'],
       colorHex = json['colorHex'],
       reminderMinutes = json['reminderMinutes'],
+      isAllDay = json['isAllDay'] ?? false,
       isDone = json['isDone'] ?? false,
       isDday = json['isDday'] ?? false;
 
@@ -79,6 +82,7 @@ class ScheduleModel {
       if (memo != null && memo!.isNotEmpty) 'memo': memo,
       if (colorHex != null && colorHex!.isNotEmpty) 'colorHex': colorHex,
       if (reminderMinutes != null) 'reminderMinutes': reminderMinutes,
+      if (isAllDay) 'isAllDay': true,
       'isDone': isDone,
       if (isDday) 'isDday': true,
     };
@@ -100,6 +104,7 @@ class ScheduleModel {
     Object? memo = _sentinel,
     Object? colorHex = _sentinel,
     Object? reminderMinutes = _sentinel,
+    bool? isAllDay,
     bool? isDone,
     bool? isDday,
   }) {
@@ -121,6 +126,7 @@ class ScheduleModel {
       reminderMinutes: identical(reminderMinutes, _sentinel)
           ? this.reminderMinutes
           : reminderMinutes as int?,
+      isAllDay: isAllDay ?? this.isAllDay,
       isDone: isDone ?? this.isDone,
       isDday: isDday ?? this.isDday,
     );

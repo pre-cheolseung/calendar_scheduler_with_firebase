@@ -18,6 +18,7 @@ class ScheduleCard extends StatelessWidget {
   final Color tagColor;   // 일정 색상 태그
   final bool isGoogleEvent;   // 구글 일정 여부
   final bool hasReminder;   // 알림 설정 여부
+  final bool isAllDay;   // 종일 일정 여부
   final bool isDone;   // 일정 완료 여부
   final String? ddayText;   // null이 아닐 때만 D-Day 배지 표시 ('D-Day', 'D-3', 'D+2')
   final VoidCallback? onToggleDone;   // 완료 체크박스 탭 콜백
@@ -35,6 +36,7 @@ class ScheduleCard extends StatelessWidget {
     this.tagColor = primaryColor,   // Default: 기본 색상
     this.isGoogleEvent = false,
     this.hasReminder = false,   // Default: false
+    this.isAllDay = false,
     this.isDone = false,
     this.ddayText,
     this.onToggleDone,
@@ -79,6 +81,7 @@ class ScheduleCard extends StatelessWidget {
                   startMinute: startMinute,
                   endMinute: endMinute,
                   color: tagColor,
+                  isAllDay: isAllDay,
                   isDone: isDone,
                 ),
                 const SizedBox(width: 16.0),
@@ -186,6 +189,7 @@ class _Time extends StatelessWidget {
   final int startMinute;   // 종료 분
   final int endMinute;   // 종료 분
   final Color color;   // 시간 글자 색
+  final bool isAllDay;   // 종일 일정 여부
   final bool isDone;   // 일정 완료 여부
 
   const _Time({
@@ -194,11 +198,13 @@ class _Time extends StatelessWidget {
     required this.startMinute,
     required this.endMinute,
     required this.color,
+    this.isAllDay = false,
     this.isDone = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final textStyle = TextStyle(
       color: color,   // 전달받은 tagColor 사용
       fontSize: 16.0,
@@ -206,6 +212,21 @@ class _Time extends StatelessWidget {
       decoration: isDone ? TextDecoration.lineThrough : null,
       decorationColor: color,
     );
+
+    if (isAllDay) {
+      return SizedBox(
+        width: 44.0,   // 일반 시간(09:00)과 가로 너비를 동일하게 맞춰 제목 시작선 정렬 유지
+        child: Center(
+          child: Text(
+            l10n.allDayLabel,
+            style: textStyle.copyWith(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+      );
+    }
 
     // 시간을 위에서 아래로 배치
     return Column(

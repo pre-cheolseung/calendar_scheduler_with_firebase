@@ -722,6 +722,18 @@ abstract class AppLocalizations {
   /// **'m'**
   String get minuteUnit;
 
+  /// No description provided for @allDayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'All-day'**
+  String get allDayLabel;
+
+  /// No description provided for @allDayToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'All-day event'**
+  String get allDayToggle;
+
   /// No description provided for @contentLabel.
   ///
   /// In en, this message translates to:

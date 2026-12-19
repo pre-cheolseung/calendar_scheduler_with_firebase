@@ -41,7 +41,6 @@ class RepeatSelector extends StatelessWidget {
             fontWeight: FontWeight.w700,
           ),
         ),
-        const SizedBox(height: 6.0),
         // 반복 주기 선택 칩 리스트
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,

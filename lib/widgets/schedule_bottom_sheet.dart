@@ -54,6 +54,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
   final TextEditingController _locationController = TextEditingController();   // 장소 (선택 사항)
   final TextEditingController _memoController = TextEditingController();   // 상세 메모 (선택 사항)
   final TextEditingController _contentController = TextEditingController();   // 자주 쓰는 일정 템플릿
+  bool _isAllDay = false;   // 종일 일정 상태 변수
   bool _isDday = false;   // D-Day 배지 표시 상태 변수
   bool _isLoading = false;   // 저장 중 로딩 상태 변수
 
@@ -70,6 +71,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
 
     // 수정 모드일 경우 기존 일정 값 복원
     if (widget.existingSchedule != null) {
+      _isAllDay = widget.existingSchedule!.isAllDay;
       startTime = widget.existingSchedule!.startTime;
       endTime = widget.existingSchedule!.endTime;
       startMinute = widget.existingSchedule?.startMinute ?? 0;
@@ -129,6 +131,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final accentColor = isDark ? darkPrimaryColor : primaryColor;
     final mutedTextColor = isDark ? darkSubTextColor : subTextColor;
+    final activeTagColor = hexToColor(colorToHex(_selectedColor), isDark: isDark);
     final l10n = AppLocalizations.of(context)!;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;   // 키보드 높이
     // 구글 캘린더에서 불러온 일정은 현재 앱의 5가지 색상 태그나 반복 저장 구조가 없기 때문에,
@@ -303,7 +306,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                   ),
                                   // 자주 쓰는 일정 템플릿
                                   if (!isGoogleEvent) ...[
-                                    const SizedBox(height: 10.0),
+                                    const SizedBox(height: 12.0),
                                     ScheduleTemplateBar(
                                       onBuildCurrentTemplate: () {
                                         formKey.currentState?.save();
@@ -326,6 +329,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                       },
                                       onApplyTemplate: (template) {
                                         setState(() {
+                                          _isAllDay = false;   // 템플릿 적용 시 시간 일정으로 전환
                                           content = template.content;
                                           startTime = template.startTime;
                                           startMinute = template.startMinute;
@@ -338,64 +342,136 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                         });
                                       },
                                     ),
+                                    const SizedBox(height: 12.0),
+                                    // 종일 일정 스위치 카드
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 14.0,
+                                        vertical: 8.0,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: isDark
+                                            ? darkFieldFillColor
+                                            : const Color(0xFFF5F6F8),
+                                        borderRadius: BorderRadius.circular(12.0),
+                                        border: Border.all(
+                                          color: isDark
+                                              ? const Color(0xFF3A3A46)
+                                              : Colors.grey.shade300,
+                                        ),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Icon(
+                                            Icons.wb_sunny_outlined,
+                                            color: _selectedColor,
+                                            size: 18.0,
+                                          ),
+                                          const SizedBox(width: 12.0),
+                                          Expanded(
+                                            child: Text(
+                                              l10n.allDayToggle,
+                                              style: TextStyle(
+                                                color: isDark
+                                                    ? Colors.white.withValues(alpha: 0.9)
+                                                    : Colors.black87,
+                                                fontSize: 14.0,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ),
+                                          SizedBox(
+                                            height: 24.0,
+                                            child: Transform.scale(
+                                              scale: 0.85,
+                                              alignment: Alignment.centerRight,
+                                              child: Switch.adaptive(
+                                                value: _isAllDay,
+                                                activeThumbColor: isDark
+                                                    ? const Color(0xFF1E1E24)
+                                                    : Colors.white,
+                                                activeTrackColor: activeTagColor,
+                                                onChanged: (val) {
+                                                  setState(() {
+                                                    _isAllDay = val;
+                                                    if (_isAllDay) {
+                                                      startTime = 0;
+                                                      startMinute = 0;
+                                                      endTime = 24;
+                                                      endMinute = 0;
+                                                    } else if (startTime == 0 && endTime == 24) {
+                                                      startTime = 9;
+                                                      endTime = 10;
+                                                    }
+                                                  });
+                                                },
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
                                   ],
-                                  const SizedBox(height: 12.0),
-                                  // 시작 시간 & 종료 시간 선택
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: CustomTimePicker(
-                                          label: l10n.startTimeLabel,
-                                          selectedHour: startTime,
-                                          selectedMinute: startMinute,
-                                          onChanged: (pickedHour) {
-                                            setState(() {
-                                              startTime = pickedHour;
-                                              // 종료 시각이 시작 시각보다 이르거나 같으면 +1시간 보정
-                                              if (endTime * 60 + endMinute <=
-                                                  startTime * 60 + startMinute &&
-                                                  startTime < 24) {
-                                                endTime = startTime + 1;
-                                                endMinute = startMinute;
-                                              }
-                                            });
-                                          },
-                                          onMinuteChanged: (pickedMinute) {
-                                            setState(() {
-                                              startMinute = pickedMinute;
-                                              // 분을 바꿨을 때 종료 시각이 시작 시각보다 이르거나 같아지면 보정
-                                              if (endTime * 60 + endMinute <=
-                                                  startTime * 60 + startMinute &&
-                                                  startTime < 24) {
-                                                endTime = startTime + 1;
-                                                endMinute = startMinute;
-                                              }
-                                            });
-                                          },
+                                  // 종일 일정이 아닐 때만 시작 시간 & 종료 시간 선택 표시
+                                  if (!_isAllDay) ...[
+                                    const SizedBox(height: 10.0),
+                                    // 시작 시간 & 종료 시간 선택
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: CustomTimePicker(
+                                            label: l10n.startTimeLabel,
+                                            selectedHour: startTime,
+                                            selectedMinute: startMinute,
+                                            onChanged: (pickedHour) {
+                                              setState(() {
+                                                startTime = pickedHour;
+                                                // 종료 시각이 시작 시각보다 이르거나 같으면 +1시간 보정
+                                                if (endTime * 60 + endMinute <=
+                                                    startTime * 60 + startMinute &&
+                                                    startTime < 24) {
+                                                  endTime = startTime + 1;
+                                                  endMinute = startMinute;
+                                                }
+                                              });
+                                            },
+                                            onMinuteChanged: (pickedMinute) {
+                                              setState(() {
+                                                startMinute = pickedMinute;
+                                                // 분을 바꿨을 때 종료 시각이 시작 시각보다 이르거나 같아지면 보정
+                                                if (endTime * 60 + endMinute <=
+                                                    startTime * 60 + startMinute &&
+                                                    startTime < 24) {
+                                                  endTime = startTime + 1;
+                                                  endMinute = startMinute;
+                                                }
+                                              });
+                                            },
+                                          ),
                                         ),
-                                      ),
-                                      const SizedBox(width: 16.0),
-                                      Expanded(
-                                        child: CustomTimePicker(
-                                          label: l10n.endTimeLabel,
-                                          selectedHour: endTime,
-                                          selectedMinute: endMinute,
-                                          onChanged: (pickedHour) {
-                                            setState(() {
-                                              endTime = pickedHour;
-                                              if (endTime == 24) endMinute = 0;
-                                            });
-                                          },
-                                          onMinuteChanged: (pickedMinute) {
-                                            setState(() {
-                                              endMinute = endTime == 24 ? 0 : pickedMinute;
-                                            });
-                                          },
+                                        const SizedBox(width: 16.0),
+                                        Expanded(
+                                          child: CustomTimePicker(
+                                            label: l10n.endTimeLabel,
+                                            selectedHour: endTime,
+                                            selectedMinute: endMinute,
+                                            onChanged: (pickedHour) {
+                                              setState(() {
+                                                endTime = pickedHour;
+                                                if (endTime == 24) endMinute = 0;
+                                              });
+                                            },
+                                            onMinuteChanged: (pickedMinute) {
+                                              setState(() {
+                                                endMinute = endTime == 24 ? 0 : pickedMinute;
+                                              });
+                                            },
+                                          ),
                                         ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 12.0),
+                                      ],
+                                    ),
+                                  ],
+                                  const SizedBox(height: 10.0),
                                   // 일정 반복 주기 선택 영역
                                   // 구글 캘린더에서 불러온 일정은 현재 앱의 반복 저장 구조가 없음
                                   if (!isGoogleEvent) ...[
@@ -416,7 +492,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                       },
                                     ),
                                   ],
-                                  const SizedBox(height: 12.0),
+                                  const SizedBox(height: 10.0),
                                   // 일정 내용 입력창
                                   CustomTextField(
                                     key: ValueKey('content_${content ?? ''}'),
@@ -428,13 +504,13 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                     onSaved: (String? val) => content = val,
                                     validator: contentValidator,   // 검증 함수
                                   ),
-                                  const SizedBox(height: 12.0),
+                                  const SizedBox(height: 10.0),
                                   // 장소 및 메모 선택 입력 위젯
                                   ScheduleExtraFields(
                                     locationController: _locationController,
                                     memoController: _memoController,
                                   ),
-                                  const SizedBox(height: 12.0),
+                                  const SizedBox(height: 10.0),
                                   // 일정 색상 태그
                                   // 구글 캘린더에서 불러온 일정은 현재 앱의 색상 태그 구조가 없음
                                   if (!isGoogleEvent) ...[
@@ -448,7 +524,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                       },
                                     ),
                                   ],
-                                  const SizedBox(height: 12.0),
+                                  const SizedBox(height: 10.0),
                                   // 알림 시간 선택
                                   ReminderSelector(
                                     selectedMinutes: _reminderMinutes,
@@ -481,7 +557,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                       }
                                     },
                                   ),
-                                  const SizedBox(height: 12.0),
+                                  const SizedBox(height: 10.0),
                                   // D-Day 카운트다운 배지 표시 토글
                                   Container(
                                     padding: const EdgeInsets.symmetric(
@@ -628,11 +704,20 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
     // debugPrint('content: $content');   // 내용 출력
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accentColor = isDark ? darkPrimaryColor : primaryColor;
     final l10n = AppLocalizations.of(context)!;
-    if (endTime * 60 + endMinute <= startTime * 60 + startMinute) {
+    
+    // 종일 일정이 아닐 때만 시작 및 종료 시간 역전 검사
+    if (!_isAllDay && endTime * 60 + endMinute <= startTime * 60 + startMinute) {
       AppSnackBar.showError(context, l10n.endTimeAfterStartError);
       return;
     }
+
+    // 종일 일정이면 00:00 ~ 24:00으로 고정
+    final finalStartTime = _isAllDay ? 0 : startTime;
+    final finalEndTime = _isAllDay ? 24 : endTime;
+    final finalStartMinute = _isAllDay ? 0 : startMinute;
+    final finalEndMinute = _isAllDay ? 0 : endMinute;
 
     // 입력된 장소와 메모 정리 (비어 있으면 null 처리)
     final rawLocation = _locationController.text.trim();
@@ -659,10 +744,10 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
         if (isSameRepeatRule) {
           final updatedModel = oldSchedule.copyWith(
             date: _selectedDate,
-            startTime: startTime,
-            endTime: endTime,
-            startMinute: startMinute,
-            endMinute: endMinute,
+            startTime: finalStartTime,
+            endTime: finalEndTime,
+            startMinute: finalStartMinute,
+            endMinute: finalEndMinute,
             content: content!,
             location: locationValue,
             memo: memoValue,
@@ -670,6 +755,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
             reminderMinutes: _reminderMinutes,
             repeatType: _repeatType,
             repeatEndDate: _repeatType == RepeatType.none ? null : _repeatEndDate,
+            isAllDay: _isAllDay,
             isDday: _isDday,
           );
 
@@ -684,7 +770,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
               firstOptionValue: 'Single',
               secondOptionText: l10n.updateAllRecurring,
               secondOptionValue: 'All',
-              secondOptionColor: isDark ? darkPrimaryColor : primaryColor,
+              secondOptionColor: accentColor,
             );
             if (choice == null || !context.mounted) return;
 
@@ -724,10 +810,10 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
             baseSchedule: ScheduleModel(
               id: 'new_model',   // 임시 ID (어떤 값을 넣어도 서버에서 자동으로 생성된 값으로 대체)
               date: _selectedDate,
-              startTime: startTime,
-              endTime: endTime,
-              startMinute: startMinute,
-              endMinute: endMinute,
+              startTime: finalStartTime,
+              endTime: finalEndTime,
+              startMinute: finalStartMinute,
+              endMinute: finalEndMinute,
               content: content!,
               location: locationValue,
               memo: memoValue,
@@ -735,6 +821,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
               reminderMinutes: _reminderMinutes,
               repeatType: _repeatType,
               repeatEndDate: _repeatEndDate,
+              isAllDay: _isAllDay,
               isDday: _isDday,
             ),
             repeatType: _repeatType,
@@ -747,10 +834,10 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
           baseSchedule: ScheduleModel(
             id: 'new_model',   // 임시 ID (어떤 값을 넣어도 서버에서 자동으로 생성된 값으로 대체)
             date: _selectedDate,
-            startTime: startTime,
-            endTime: endTime,
-            startMinute: startMinute,
-            endMinute: endMinute,
+            startTime: finalStartTime,
+            endTime: finalEndTime,
+            startMinute: finalStartMinute,
+            endMinute: finalEndMinute,
             content: content!,
             location: locationValue,
             memo: memoValue,
@@ -758,6 +845,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
             reminderMinutes: _reminderMinutes,
             repeatType: _repeatType,
             repeatEndDate: _repeatEndDate,
+            isAllDay: _isAllDay,
             isDday: _isDday,
           ),
           repeatType: _repeatType,

@@ -342,6 +342,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get minuteUnit => '분';
 
   @override
+  String get allDayLabel => '종일';
+
+  @override
+  String get allDayToggle => '종일 일정';
+
+  @override
   String get contentLabel => '일정 내용';
 
   @override
