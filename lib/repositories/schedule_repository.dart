@@ -32,6 +32,15 @@ class ScheduleRepository {
         .toList();
   }
 
+  // 백업용으로 현재 사용자의 모든 일정 한 번에 조회
+  Future<List<ScheduleModel>> getAllSchedules() async {
+    final snapshot = await _userScheduleCollection.get();
+
+    return snapshot.docs
+        .map((doc) => ScheduleModel.fromJson(json: doc.data()))
+        .toList();
+  }
+
   // 새 일정 생성 후 발급된 ID 반환
   Future<String> createSchedule({
     required ScheduleModel schedule,

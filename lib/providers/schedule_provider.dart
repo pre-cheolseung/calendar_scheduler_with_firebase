@@ -9,6 +9,7 @@ import 'package:calendar_scheduler/services/google_sync_service.dart';
 import 'package:calendar_scheduler/services/home_widget_service.dart';
 import 'package:calendar_scheduler/services/notification_service.dart';
 import 'package:calendar_scheduler/utils/repeat_date_helper.dart';
+import 'package:calendar_scheduler/utils/schedule_backup_helper.dart'; 
 import 'package:calendar_scheduler/utils/schedule_search_helper.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -762,6 +763,44 @@ class ScheduleProvider extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('completed_google_event_ids');
     clearCache();
+  }
+
+  // Firestore 전체 로컬 일정을 JSON 파일로 내보내기 (공유 시트 호출)
+  Future<int> exportSchedulesToJson() async {
+    final allSchedules = await scheduleRepository.getAllSchedules();
+    return ScheduleBackupHelper.shareBackupFile(allSchedules);
+  }
+
+  // JSON 파일에서 일정을 읽어와 일괄 복원 (중복 날짜 + 시작시간 + 종료시간 + 내용을 제외)
+  Future<int?> importSchedulesFromJson() async {
+    final imported = await ScheduleBackupHelper.pickAndParseBackupFile();
+    if (imported == null) return null;   // 사용자가 파일 선택을 취소한 경우
+
+    final existingAll = await scheduleRepository.getAllSchedules();
+    int restoredCount = 0;
+
+    for (final item in imported) {
+      final normalizedDate = RepeatDateHelper.normalizeDate(item.date);
+
+      // 동일한 날짜, 시간, 내용의 일정이 이미 있으면 중복 복원 건너뛰기
+      final isDuplicate = existingAll.any((e) {
+        final eDate = RepeatDateHelper.normalizeDate(e.date);
+        return eDate == normalizedDate &&
+            e.startTime == item.startTime &&
+            e.startMinute == item.startMinute &&
+            e.endTime == item.endTime &&
+            e.endMinute == item.endMinute &&
+            e.content == item.content;
+      });
+      if (isDuplicate) continue;
+
+      final toCreate = item.copyWith(date: normalizedDate);
+      await createSchedule(schedule: toCreate);
+      existingAll.add(toCreate);   // 백업 파일 내부 중복도 함께 방지
+      restoredCount++;
+    }
+
+    return restoredCount;
   }
 
   // 현재 선택된 날짜를 매개변수로 입력받은 날짜로 변경

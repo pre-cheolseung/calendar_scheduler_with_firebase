@@ -565,6 +565,25 @@ class AppLocalizationsKo extends AppLocalizations {
       '현재 알림 권한이 꺼져 있습니다!\n알림을 받으려면 설정에서 권한을 허용해 주세요!';
 
   @override
+  String get backupSchedules => '일정 백업 (JSON 내보내기)';
+
+  @override
+  String get restoreSchedules => '일정 복원 (JSON 불러오기)';
+
+  @override
+  String backupSuccess(int count) {
+    return '$count개의 일정을 백업 파일로 내보냈습니다!';
+  }
+
+  @override
+  String restoreSuccess(int count) {
+    return '$count개의 새 일정을 복원했습니다!';
+  }
+
+  @override
+  String get restoreInvalidFile => '올바른 일정 백업 파일이 아닙니다!';
+
+  @override
   String get logoutConfirmPrefix => '다음 계정에서 로그아웃하시겠습니까?\n';
 
   @override

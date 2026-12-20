@@ -214,6 +214,10 @@ class HomeTopBar extends StatelessWidget {
                   await _onBriefingMenuPressed(context);
                 case 'default_reminder':
                   await _onDefaultReminderMenuPressed(context);
+                case 'backup':
+                  await _onBackupMenuPressed(context);
+                case 'restore':
+                  await _onRestoreMenuPressed(context);
                 case 'privacy':
                   _showPrivacyAndInfoDialog(context);
                 case 'logout':
@@ -312,6 +316,22 @@ class HomeTopBar extends StatelessWidget {
                       );
                     },
                   ),
+                ),
+                const PopupMenuDivider(height: 1),
+                // 일정 백업 (JSON 내보내기)
+                _buildMenuItem(
+                  value: 'backup',
+                  icon: Icons.upload_file_outlined,
+                  iconColor: accentColor,
+                  label: l10n.backupSchedules,
+                ),
+                const PopupMenuDivider(height: 1),
+                // 일정 복원 (JSON 불러오기)
+                _buildMenuItem(
+                  value: 'restore',
+                  icon: Icons.download_outlined,
+                  iconColor: accentColor,
+                  label: l10n.restoreSchedules,
                 ),
                 const PopupMenuDivider(height: 1),
                 // 앱 정보 및 개인정보
@@ -603,6 +623,37 @@ class HomeTopBar extends StatelessWidget {
       context,
       l10n.defaultReminderSaved(_reminderLabel(l10n, newMinutes)),
     );
+  }
+
+  // 일정 JSON 백업 실행
+  Future<void> _onBackupMenuPressed(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      final count =
+          await context.read<ScheduleProvider>().exportSchedulesToJson();
+      if (!context.mounted) return;
+      AppSnackBar.showSuccess(context, l10n.backupSuccess(count));
+    } catch (e) {
+      if (!context.mounted) return;
+      AppSnackBar.showError(context, l10n.authFailedWithCode('$e'));
+    }
+  }
+
+  // 일정 JSON 복원 실행
+  Future<void> _onRestoreMenuPressed(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      final count =
+          await context.read<ScheduleProvider>().importSchedulesFromJson();
+      if (count == null || !context.mounted) return;
+      AppSnackBar.showSuccess(context, l10n.restoreSuccess(count));
+    } on FormatException {
+      if (!context.mounted) return;
+      AppSnackBar.showError(context, l10n.restoreInvalidFile);
+    } catch (e) {
+      if (!context.mounted) return;
+      AppSnackBar.showError(context, l10n.authFailedWithCode('$e'));
+    }
   }
 
   // 개인정보처리방침 및 오픈소스 라이선스 화면

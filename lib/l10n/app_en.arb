@@ -283,6 +283,22 @@
   "notificationPermissionTitle": "Notification Permission",
   "notificationPermissionContent": "Notifications are currently disabled!\nWould you like to open Settings to enable notifications?",
 
+  "backupSchedules": "Backup Schedules (Export JSON)",
+  "restoreSchedules": "Restore Schedules (Import JSON)",
+  "backupSuccess": "Exported {count} schedules to backup file!",
+  "@backupSuccess": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "restoreSuccess": "Restored {count} new schedules!",
+  "@restoreSuccess": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "restoreInvalidFile": "Invalid schedule backup file!",
+
   "logoutConfirmPrefix": "Are you want to log out of\n",
   "logoutConfirmSuffix": "?",
   "logoutConfirmNoEmail": "Are you want to log out?",

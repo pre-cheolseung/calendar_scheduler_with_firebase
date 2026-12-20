@@ -574,6 +574,25 @@ class AppLocalizationsEn extends AppLocalizations {
       'Notifications are currently disabled!\nWould you like to open Settings to enable notifications?';
 
   @override
+  String get backupSchedules => 'Backup Schedules (Export JSON)';
+
+  @override
+  String get restoreSchedules => 'Restore Schedules (Import JSON)';
+
+  @override
+  String backupSuccess(int count) {
+    return 'Exported $count schedules to backup file!';
+  }
+
+  @override
+  String restoreSuccess(int count) {
+    return 'Restored $count new schedules!';
+  }
+
+  @override
+  String get restoreInvalidFile => 'Invalid schedule backup file!';
+
+  @override
   String get logoutConfirmPrefix => 'Are you want to log out of\n';
 
   @override

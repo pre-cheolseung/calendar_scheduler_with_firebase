@@ -1130,6 +1130,36 @@ abstract class AppLocalizations {
   /// **'Notifications are currently disabled!\nWould you like to open Settings to enable notifications?'**
   String get notificationPermissionContent;
 
+  /// No description provided for @backupSchedules.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup Schedules (Export JSON)'**
+  String get backupSchedules;
+
+  /// No description provided for @restoreSchedules.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore Schedules (Import JSON)'**
+  String get restoreSchedules;
+
+  /// No description provided for @backupSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Exported {count} schedules to backup file!'**
+  String backupSuccess(int count);
+
+  /// No description provided for @restoreSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored {count} new schedules!'**
+  String restoreSuccess(int count);
+
+  /// No description provided for @restoreInvalidFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid schedule backup file!'**
+  String get restoreInvalidFile;
+
   /// No description provided for @logoutConfirmPrefix.
   ///
   /// In en, this message translates to:

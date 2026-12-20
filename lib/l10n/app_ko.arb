@@ -189,6 +189,12 @@
   "notificationPermissionTitle": "알림 권한 안내",
   "notificationPermissionContent": "현재 알림 권한이 꺼져 있습니다!\n알림을 받으려면 설정에서 권한을 허용해 주세요!",
 
+  "backupSchedules": "일정 백업 (JSON 내보내기)",
+  "restoreSchedules": "일정 복원 (JSON 불러오기)",
+  "backupSuccess": "{count}개의 일정을 백업 파일로 내보냈습니다!",
+  "restoreSuccess": "{count}개의 새 일정을 복원했습니다!",
+  "restoreInvalidFile": "올바른 일정 백업 파일이 아닙니다!",
+
   "logoutConfirmPrefix": "다음 계정에서 로그아웃하시겠습니까?\n",
   "logoutConfirmSuffix": "",
   "logoutConfirmNoEmail": "로그아웃하시겠습니까?",

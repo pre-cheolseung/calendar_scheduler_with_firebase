@@ -37,6 +37,8 @@ An app for saving and viewing schedules by date and time.
 
 - app_settings: ^9.1.0
 - cloud_firestore: ^7.2.0
+- cupertino_icons: ^1.0.8
+- file_picker: ^13.6.3
 - firebase_auth: ^7.1.0
 - firebase_core: ^5.2.0
 - flutter_local_notifications: ^23.0.4
@@ -45,6 +47,7 @@ An app for saving and viewing schedules by date and time.
 - home_widget: ^0.10.0
 - http: ^1.6.0
 - intl: ^0.20.3
+- path_provider: ^2.1.7
 - provider: ^6.1.5+1
 - shared_preferences: ^2.5.6
 - share_plus: ^13.3.1
@@ -113,9 +116,10 @@ An app for saving and viewing schedules by date and time.
   - Batch repeat schedule
   - Organize completed schedules all at once
 - Apply caching and positive responses to make it appear as if there is no latency
+- Schedule backup and restore available
+- Privacy policy and open source license page
 - Delete account, including identity verification
 - Common componentization of AppDialog, AppSnackBar, LoadingOverlay, AppLifecycleObserver
-- Privacy policy and open source license page
 
 ## 기능
 
@@ -176,6 +180,7 @@ An app for saving and viewing schedules by date and time.
   - 반복 일정 일괄
   - 완료된 일정 한 번에 정리
 - 레이턴시가 없는 것처럼 보이게 캐시와 긍정적 응답을 적용
+- 일정 백업 및 복원 가능
+- 개인정보처리방침 및 오픈소스 라이선스 화면
 - 본인 재인증을 포함한 계정 삭제
 - AppDialog, AppSnackBar, LoadingOverlay, AppLifecycleObserver 공통 컴포넌트화
-- 개인정보처리방침 및 오픈소스 라이선스 화면

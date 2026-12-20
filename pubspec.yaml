@@ -38,6 +38,7 @@ dependencies:
   app_settings: ^9.1.0
   cloud_firestore: ^5.6.5 # 파이어스토어 플러그인
   cupertino_icons: ^1.0.8
+  file_picker: ^13.6.3
   firebase_auth: ^5.5.1 # 파이어베이스 인증 플러그인
   firebase_core: ^3.12.1 # 파이어베이스 코어(기본) 플러그인
   flutter_local_notifications: ^23.0.4
@@ -46,6 +47,7 @@ dependencies:
   home_widget: ^0.10.0
   http: ^1.6.0
   intl: ^0.20.3 # 다국어화 기능을 제공하는 플러그인
+  path_provider: ^2.1.7
   provider: ^6.1.5+1 # 글로벌 상태 관리를 가능하게 하는 플러그인
   shared_preferences: ^2.5.6
   share_plus: ^13.3.1
