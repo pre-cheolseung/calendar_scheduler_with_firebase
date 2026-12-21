@@ -172,6 +172,13 @@
   "savingSchedules": "Saving schedules...",
   "duplicateSchedule": "Duplicate",
   "duplicateScheduleTooltip": "Duplicate to another date",
+  "copyDaySchedulesTooltip": "Copy all schedules to another date",
+  "daySchedulesCopied": "Copied {count} schedules!",
+  "@daySchedulesCopied": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "scheduleDuplicated": "Schedule duplicated!",
   "copyScheduleTooltip": "Copy schedule info",
   "scheduleCopied": "Schedule details copied to clipboard!",

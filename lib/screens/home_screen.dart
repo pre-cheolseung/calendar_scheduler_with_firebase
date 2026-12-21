@@ -233,6 +233,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   TodayBanner(
                     selectedDate: selectedDate,
                     count: isWeekMode ? weekTotalCount : filteredSchedules.length,   // 일정 개수 입력
+                    showCopyButton: !isWeekMode,
                     onPrevPressed: () {
                       final step = isWeekMode ? 7 : 1;
                       final target = DateTime.utc(

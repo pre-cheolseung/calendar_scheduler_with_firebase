@@ -619,7 +619,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                     children: [
                                       Expanded(
                                         // 저장 및 수정 버튼 (로딩 중 중복 클릭 방지)
-                                        child: ElevatedButton(
+                                        child: ElevatedButton.icon(
                                           // 함수에 context 전달
                                           onPressed: _isLoading ? null : () => onSavePressed(context),
                                           style: ElevatedButton.styleFrom(
@@ -634,8 +634,12 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                               borderRadius: BorderRadius.circular(12.0),
                                             ),
                                           ),
+                                          icon: const Icon(
+                                            Icons.check_rounded,
+                                            size: 19.0,
+                                          ),
                                           // 버튼 텍스트 분기 ('Update' vs 'Save')
-                                          child: Text(
+                                          label: Text(
                                             widget.existingSchedule != null ? l10n.update : l10n.save,
                                             style: const TextStyle(
                                               fontSize: 16.0,
@@ -653,7 +657,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                             borderRadius: BorderRadius.circular(12.0),
                                             child: Container(
                                               height: 48.0,
-                                              padding: const EdgeInsets.symmetric(horizontal: 18.0),
+                                              padding: const EdgeInsets.symmetric(horizontal: 16.0),
                                               alignment: Alignment.center,
                                               decoration: BoxDecoration(
                                                 color: isDark ? darkFieldFillColor : surfaceColor,
@@ -662,13 +666,24 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                                   color: isDark ? const Color(0xFF3A3A46) : Colors.grey.shade300,
                                                 ),
                                               ),
-                                              child: Text(
-                                                l10n.duplicateSchedule,
-                                                style: TextStyle(
-                                                  color: accentColor,
-                                                  fontSize: 15.0,
-                                                  fontWeight: FontWeight.w700,
-                                                ),
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Icon(
+                                                    Icons.event_repeat_rounded,
+                                                    color: accentColor,
+                                                    size: 18.0,
+                                                  ),
+                                                  const SizedBox(width: 5.0),
+                                                  Text(
+                                                    l10n.duplicateSchedule,
+                                                    style: TextStyle(
+                                                      color: accentColor,
+                                                      fontSize: 15.0,
+                                                      fontWeight: FontWeight.w700,
+                                                    ),
+                                                  ),
+                                                ],
                                               ),
                                             ),
                                           ),

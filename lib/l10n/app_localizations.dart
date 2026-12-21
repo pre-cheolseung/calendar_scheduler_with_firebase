@@ -794,6 +794,18 @@ abstract class AppLocalizations {
   /// **'Duplicate to another date'**
   String get duplicateScheduleTooltip;
 
+  /// No description provided for @copyDaySchedulesTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy all schedules to another date'**
+  String get copyDaySchedulesTooltip;
+
+  /// No description provided for @daySchedulesCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied {count} schedules!'**
+  String daySchedulesCopied(int count);
+
   /// No description provided for @scheduleDuplicated.
   ///
   /// In en, this message translates to:

@@ -6,6 +6,7 @@ import 'package:calendar_scheduler/providers/schedule_provider.dart';
 import 'package:calendar_scheduler/providers/theme_provider.dart';
 import 'package:calendar_scheduler/services/holiday_service.dart';
 import 'package:calendar_scheduler/utils/repeat_date_helper.dart';
+import 'package:calendar_scheduler/widgets/app_snack_bar.dart';
 import 'package:calendar_scheduler/widgets/category_filter_bar.dart';
 import 'package:calendar_scheduler/widgets/schedule_item_tile.dart';
 
@@ -181,6 +182,50 @@ class _WeeklyScheduleListState extends State<WeeklyScheduleList> {
                         color: isDark ? Colors.white38 : Colors.grey.shade500,
                         fontSize: 12.0,
                         fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const Spacer(),
+                    Tooltip(
+                      message: l10n.copyDaySchedulesTooltip,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () async {
+                          final picked = await showDatePicker(
+                            context: context,
+                            initialDate: DateTime(day.year, day.month, day.day),
+                            firstDate: DateTime(2000),
+                            lastDate: DateTime(2100),
+                          );
+                          if (picked == null || !context.mounted) return;
+
+                          try {
+                            final copiedCount = await context
+                                .read<ScheduleProvider>()
+                                .duplicateDaySchedules(
+                                  sourceDate: day,
+                                  targetDate: picked,
+                                );
+                            if (!context.mounted) return;
+                            AppSnackBar.showSuccess(
+                              context,
+                              l10n.daySchedulesCopied(copiedCount),
+                            );
+                          } catch (e) {
+                            if (!context.mounted) return;
+                            AppSnackBar.showError(context, '$e');
+                          }
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6.0,
+                            vertical: 2.0,
+                          ),
+                          child: Icon(
+                            Icons.content_copy_rounded,
+                            color: mutedTextColor,
+                            size: 15.0,
+                          ),
+                        ),
                       ),
                     ),
                   ],

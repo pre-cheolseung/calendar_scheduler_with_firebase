@@ -111,7 +111,8 @@ An app for saving and viewing schedules by date and time.
   - Summary mini badge for this month's schedule completion rate
 - Schedule can be modified
 - Schedule information can be copied to the clipboard
-- Recreate to a different date (Long-press the button or schedule card in the bottom sheet)
+- Schedule can be duplicated to another date (Long-press the button or schedule card in the bottom sheet)
+- Entire day's schedule can be duplicated to another date
 - Swipe the schedule from right to left to delete
   - Single schedule
   - Batch repeat schedule
@@ -177,6 +178,7 @@ An app for saving and viewing schedules by date and time.
 - 일정 수정 가능
 - 일정 정보 클립보드로 복사 가능
 - 일정 다른 날로 복제 가능 (바텀 시트 내 버튼 및 스케줄 카드 길게 누르기)
+- 하루 일정 전체를 다른 날짜로 복제 가능
 - 일정을 오른쪽에서 왼쪽으로 밀어서 삭제
   - 단일 일정
   - 반복 일정 일괄

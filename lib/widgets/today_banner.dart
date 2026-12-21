@@ -6,6 +6,7 @@ import 'package:calendar_scheduler/providers/schedule_provider.dart';
 import 'package:calendar_scheduler/providers/theme_provider.dart';
 import 'package:calendar_scheduler/services/holiday_service.dart';
 import 'package:calendar_scheduler/utils/date_formatter.dart';
+import 'package:calendar_scheduler/widgets/app_snack_bar.dart';
 import 'package:calendar_scheduler/widgets/monthly_report_sheet.dart';
 
 import 'package:provider/provider.dart';
@@ -14,6 +15,7 @@ import 'package:provider/provider.dart';
 class TodayBanner extends StatelessWidget {
   final DateTime selectedDate;   // 선택된 날짜
   final int count;   // 일정 개수
+  final bool showCopyButton;   // 하루 일정 전체 복사 버튼 표시 여부 (주간 모드에서는 false)
   final VoidCallback? onPrevPressed;   // 이전 날짜(또는 주) 이동 콜백
   final VoidCallback? onNextPressed;   // 다음 날짜(또는 주) 이동 콜백
 
@@ -21,6 +23,7 @@ class TodayBanner extends StatelessWidget {
     super.key,
     required this.selectedDate,
     required this.count,
+    this.showCopyButton = true,
     this.onPrevPressed,
     this.onNextPressed,
   });
@@ -216,6 +219,24 @@ class TodayBanner extends StatelessWidget {
                     AppLocalizations.of(context)!.scheduleCount(count),   // 일정 개수 표시
                     style: textStyle,
                   ),
+                  if (showCopyButton && count > 0) ...[
+                    const SizedBox(width: 8.0),
+                    Tooltip(
+                      message: AppLocalizations.of(context)!.copyDaySchedulesTooltip,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => _onCopyDayPressed(context),
+                        child: Padding(
+                          padding: const EdgeInsets.all(4.0),
+                          child: Icon(
+                            Icons.event_repeat_rounded,
+                            color: arrowColor.withValues(alpha: 0.9),
+                            size: 16.0,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ],
@@ -223,5 +244,34 @@ class TodayBanner extends StatelessWidget {
         );
       },
     );
+  }
+
+    Future<void> _onCopyDayPressed(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: DateTime(
+        selectedDate.year,
+        selectedDate.month,
+        selectedDate.day,
+      ),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (picked == null || !context.mounted) return;
+
+    try {
+      final copiedCount = await context
+          .read<ScheduleProvider>()
+          .duplicateDaySchedules(
+            sourceDate: selectedDate,
+            targetDate: picked,
+          );
+      if (!context.mounted) return;
+      AppSnackBar.showSuccess(context, l10n.daySchedulesCopied(copiedCount));
+    } catch (e) {
+      if (!context.mounted) return;
+      AppSnackBar.showError(context, '$e');
+    }
   }
 }

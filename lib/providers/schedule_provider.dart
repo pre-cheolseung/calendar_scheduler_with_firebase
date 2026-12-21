@@ -440,6 +440,71 @@ class ScheduleProvider extends ChangeNotifier {
     }
   }
 
+  // 특정 날짜의 로컬 일정 전체를 목표 날짜로 일괄 복제 (복제된 개수 반환)
+  Future<int> duplicateDaySchedules({
+    required DateTime sourceDate,
+    required DateTime targetDate,
+  }) async {
+    final normalizedSource = RepeatDateHelper.normalizeDate(sourceDate);
+    final normalizedTarget = DateTime.utc(
+      targetDate.year,
+      targetDate.month,
+      targetDate.day,
+    );
+
+    final sourceSchedules = List<ScheduleModel>.from(
+      cache[normalizedSource] ?? [],
+    );
+    if (sourceSchedules.isEmpty) return 0;
+
+    // 대상 날짜의 기존 일정 조회 (같은 날짜에 두 번 실수로 복제했을 때 중복 생성 방지)
+    if (!cache.containsKey(normalizedTarget)) {
+      await getSchedules(date: normalizedTarget);
+    }
+    final existingTarget = cache[normalizedTarget] ?? [];
+
+    int copiedCount = 0;
+    bool hasGoogleEvent = false;
+    bool hasLocalEvent = false;
+
+    for (final item in sourceSchedules) {
+      final isDuplicate = existingTarget.any((e) =>
+          e.startTime == item.startTime &&
+          e.startMinute == item.startMinute &&
+          e.endTime == item.endTime &&
+          e.endMinute == item.endMinute &&
+          e.content == item.content);
+      if (isDuplicate) continue;
+
+      final isGoogle = item.id.startsWith('google_');
+      if (isGoogle) {
+        hasGoogleEvent = true;
+      } else {
+        hasLocalEvent = true;
+      }
+
+      final copied = item.copyWith(
+        id: isGoogle ? 'google_new' : 'new_model',
+        date: normalizedTarget,
+        repeatType: RepeatType.none,
+        repeatEndDate: null,
+        isDone: false,
+      );
+
+      await createSchedule(schedule: copied);
+      copiedCount++;
+    }
+
+    changeSelectedDate(date: normalizedTarget);
+    if (hasLocalEvent) {
+      await getSchedules(date: normalizedTarget);
+    }
+    if (hasGoogleEvent) {
+      await getSchedulesForMonth(normalizedTarget);
+    }
+    return copiedCount;
+  }
+
   // 기존 일정을 수정
   Future<void> updateSchedule({
     required ScheduleModel oldSchedule,
@@ -867,8 +932,10 @@ class ScheduleProvider extends ChangeNotifier {
     ScheduleSearchHelper.search(cache, query);
 
   // 시간과 내용이 동일한 다른 일정이 2개 이상 있는지 확인 (반복 일정 여부 판별)
-  bool hasMatchingSchedules(ScheduleModel target) =>
-    ScheduleSearchHelper.hasMatchingSchedules(cache, target);
+  bool hasMatchingSchedules(ScheduleModel target) {
+    if (target.repeatType == RepeatType.none) return false;   // 복제된 일정 삭제 시 반복 일정 다이얼로그 방지
+    return ScheduleSearchHelper.hasMatchingSchedules(cache, target);
+  }
 
   // 로그아웃 시 일정 캐시 및 선택 날짜 초기화
   void clearCache() {

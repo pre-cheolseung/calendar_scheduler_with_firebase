@@ -381,6 +381,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get duplicateScheduleTooltip => 'Duplicate to another date';
 
   @override
+  String get copyDaySchedulesTooltip => 'Copy all schedules to another date';
+
+  @override
+  String daySchedulesCopied(int count) {
+    return 'Copied $count schedules!';
+  }
+
+  @override
   String get scheduleDuplicated => 'Schedule duplicated!';
 
   @override

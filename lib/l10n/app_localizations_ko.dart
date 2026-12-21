@@ -378,6 +378,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String get duplicateScheduleTooltip => '다른 날짜로 일정 복제';
 
   @override
+  String get copyDaySchedulesTooltip => '이 날의 일정 전체를 다른 날짜로 복사';
+
+  @override
+  String daySchedulesCopied(int count) {
+    return '$count개의 일정을 복제했습니다!';
+  }
+
+  @override
   String get scheduleDuplicated => '일정이 복제되었습니다!';
 
   @override

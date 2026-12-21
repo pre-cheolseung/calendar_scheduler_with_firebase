@@ -127,6 +127,8 @@
   "savingSchedules": "일정을 저장하는 중...",
   "duplicateSchedule": "일정 복제",
   "duplicateScheduleTooltip": "다른 날짜로 일정 복제",
+  "copyDaySchedulesTooltip": "이 날의 일정 전체를 다른 날짜로 복사",
+  "daySchedulesCopied": "{count}개의 일정을 복제했습니다!",
   "scheduleDuplicated": "일정이 복제되었습니다!",
   "copyScheduleTooltip": "일정 정보 복사",
   "scheduleCopied": "일정 정보가 클립보드에 복사되었습니다!",
