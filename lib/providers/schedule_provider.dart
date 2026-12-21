@@ -391,6 +391,55 @@ class ScheduleProvider extends ChangeNotifier {
     }
   }
 
+  // 일정을 특정 대상 날짜로 복제 (단일 일정 및 반복 일정 기간 유지 처리 통합)
+  Future<void> duplicateSchedule({
+    required ScheduleModel source,
+    required DateTime originalDate,
+    required DateTime targetDate,
+  }) async {
+    final isGoogleEvent = source.id.startsWith('google_');
+    final normalizedTarget = DateTime.utc(
+      targetDate.year,
+      targetDate.month,
+      targetDate.day,
+    );
+
+    DateTime? targetEndDate;
+    if (source.repeatType != RepeatType.none) {
+      final durationDays = source.repeatEndDate != null
+          ? source.repeatEndDate!.difference(originalDate).inDays
+          : 7;
+      targetEndDate = DateTime.utc(
+        normalizedTarget.year,
+        normalizedTarget.month,
+        normalizedTarget.day + (durationDays > 0 ? durationDays : 7),
+      );
+    }
+
+    final base = source.copyWith(
+      id: isGoogleEvent ? 'google_new' : 'new_model',   // 임시 ID (어떤 값을 넣어도 서버에서 자동으로 생성된 값으로 대체)
+      date: normalizedTarget,
+      repeatEndDate: targetEndDate,
+      isDone: false,
+    );
+
+    if (source.repeatType == RepeatType.none) {
+      await createSchedule(schedule: base);
+    } else {
+      await createRepeatedSchedules(
+        baseSchedule: base,
+        repeatType: source.repeatType,
+        endDate: targetEndDate!,
+      );
+    }
+
+    // 복제된 날짜로 달력 자동 이동
+    changeSelectedDate(date: normalizedTarget);
+    if (!isGoogleEvent) {
+      await getSchedules(date: normalizedTarget);
+    }
+  }
+
   // 기존 일정을 수정
   Future<void> updateSchedule({
     required ScheduleModel oldSchedule,

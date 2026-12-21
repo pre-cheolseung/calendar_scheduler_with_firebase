@@ -109,8 +109,9 @@ An app for saving and viewing schedules by date and time.
 - It is possible to postpone the unfinished schedule to tomorrow
 - Schedule completion can be marked with checkboxes (schedules are divided with a translucent card and horizontal lines)
   - Summary mini badge for this month's schedule completion rate
-- Edit and duplicate schedules
-  - Schedule information can be copied to the clipboard
+- Schedule can be modified
+- Schedule information can be copied to the clipboard
+- Recreate to a different date (Long-press the button or schedule card in the bottom sheet)
 - Swipe the schedule from right to left to delete
   - Single schedule
   - Batch repeat schedule
@@ -173,8 +174,9 @@ An app for saving and viewing schedules by date and time.
 - 미완료 일정을 내일로 미루는 것 가능
 - 체크박스로 일정 완료 표시 가능 (일정 카드 반투명 및 가로선으로 구분)
   - 이번 달 일정 완료율(달성률) 요약 미니 배지
-- 일정 수정 및 복제 가능
-  - 일정 정보 클립보드로 복사 가능
+- 일정 수정 가능
+- 일정 정보 클립보드로 복사 가능
+- 일정 다른 날로 복제 가능 (바텀 시트 내 버튼 및 스케줄 카드 길게 누르기)
 - 일정을 오른쪽에서 왼쪽으로 밀어서 삭제
   - 단일 일정
   - 반복 일정 일괄

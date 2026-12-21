@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'package:calendar_scheduler/consts/colors.dart';
 import 'package:calendar_scheduler/l10n/app_localizations.dart';
@@ -107,6 +108,7 @@ class ScheduleItemTile extends StatelessWidget {
               ),
             );
           },
+          onLongPress: () => _onDuplicateSchedule(context, provider),
           child: ScheduleCard(
             startTime: schedule.startTime,
             endTime: schedule.endTime,
@@ -178,5 +180,35 @@ class ScheduleItemTile extends StatelessWidget {
         );
       },
     );
+  }
+
+  // 일정 카드를 길게 눌렀을 때 날짜를 선택해 동일 일정 복제 (바텀 시트 복제 로직과 동일)
+  Future<void> _onDuplicateSchedule(
+    BuildContext context,
+    ScheduleProvider provider,
+  ) async {
+    HapticFeedback.vibrate();   // 안드로이드 및 iOS 표준 진동 피드백
+    final l10n = AppLocalizations.of(context)!;
+
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: DateTime(targetDate.year, targetDate.month, targetDate.day),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (picked == null || !context.mounted) return;
+
+    try {
+      await provider.duplicateSchedule(
+        source: schedule,
+        originalDate: targetDate,
+        targetDate: picked,
+      );
+      if (!context.mounted) return;
+      AppSnackBar.showSuccess(context, l10n.scheduleDuplicated);
+    } catch (e) {
+      if (!context.mounted) return;
+      AppSnackBar.showError(context, '$e');
+    }
   }
 }

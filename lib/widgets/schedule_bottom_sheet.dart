@@ -886,13 +886,13 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
     formKey.currentState!.save();
 
     final l10n = AppLocalizations.of(context)!;
-    final isGoogleEvent =
-        widget.existingSchedule?.id.startsWith('google_') ?? false;
-    if (endTime * 60 + endMinute <= startTime * 60 + startMinute) {
+    // 종일 일정이 아닐 때만 시간 역전 검사
+    if (!_isAllDay && endTime * 60 + endMinute <= startTime * 60 + startMinute) {
       AppSnackBar.showError(context, l10n.endTimeAfterStartError);
       return;
     }
 
+    // 복제할 대상 날짜 선택
     final localInitial = DateTime(
       _selectedDate.year,
       _selectedDate.month,
@@ -906,66 +906,48 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
     );
     if (picked == null || !context.mounted) return;
 
-    // 입력된 장소와 메모 정리 (비어 있으면 null 처리)
-    final targetDate = DateTime.utc(picked.year, picked.month, picked.day);
+    // 현재 바텀 시트에 입력된 최신 값으로 원본 모델 조립
     final rawLocation = _locationController.text.trim();
     final rawMemo = _memoController.text.trim();
-    final locationValue = rawLocation.isEmpty ? null : rawLocation;
-    final memoValue = rawMemo.isEmpty ? null : rawMemo;
+    final isGoogleEvent =
+        widget.existingSchedule?.id.startsWith('google_') ?? false;
+    // final locationValue = rawLocation.isEmpty ? null : rawLocation;
+    // final memoValue = rawMemo.isEmpty ? null : rawMemo;
 
-    // 원래 설정된 반복 기간(일수)만큼 새 시작일 기준으로 종료일 자동 계산
-    final durationDays = _repeatEndDate.difference(_selectedDate).inDays;
-    final targetEndDate = DateTime.utc(
-      targetDate.year,
-      targetDate.month,
-      targetDate.day + (durationDays > 0 ? durationDays : 7),
+    final editedSource = ScheduleModel(
+      id: isGoogleEvent ? 'google_new' : 'new_model',   // 임시 ID (어떤 값을 넣어도 서버에서 자동으로 생성된 값으로 대체)
+      date: _selectedDate,
+      startTime: startTime,
+      endTime: endTime,
+      startMinute: startMinute,
+      endMinute: endMinute,
+      repeatType: _repeatType,
+      repeatEndDate: _repeatType == RepeatType.none ? null : _repeatEndDate,
+      content: content!,
+      location: rawLocation.isEmpty ? null : rawLocation,   // 비어 있으면 null 처리
+      memo: rawMemo.isEmpty ? null : rawMemo,   // 비어 있으면 null 처리
+      colorHex: colorToHex(_selectedColor),
+      reminderMinutes: _reminderMinutes,
+      isAllDay: widget.existingSchedule?.isAllDay ?? false,
+      isDone: false,
     );
 
-    // 로딩 시작 (터치 차단 및 프로그레스 바 표시)
-    setState(() => _isLoading = true);
+    // Provider 공통 복제 메서드 호출
+    setState(() => _isLoading = true);   // 로딩 시작 (터치 차단 및 프로그레스 바 표시)
     try {
-      final provider = context.read<ScheduleProvider>();
-      final base = ScheduleModel(
-        id: isGoogleEvent ? 'google_new' : 'new_model',   // 임시 ID (어떤 값을 넣어도 서버에서 자동으로 생성된 값으로 대체)
-        date: targetDate,
-        startTime: startTime,
-        endTime: endTime,
-        startMinute: startMinute,
-        endMinute: endMinute,
-        repeatType: _repeatType,
-        repeatEndDate: _repeatType == RepeatType.none ? null : targetEndDate,
-        content: content!,
-        location: locationValue,
-        memo: memoValue,
-        colorHex: colorToHex(_selectedColor),
-        reminderMinutes: _reminderMinutes,
-      );
+      await context.read<ScheduleProvider>().duplicateSchedule(
+            source: editedSource,
+            originalDate: _selectedDate,
+            targetDate: picked,
+          );
 
-      if (_repeatType == RepeatType.none) {
-        await provider.createSchedule(schedule: base);
-      } else {
-        await provider.createRepeatedSchedules(
-          baseSchedule: base,
-          repeatType: _repeatType,
-          endDate: targetEndDate,
-        );
-      }
-
-      // 복제된 날짜로 달력 자동 이동 + 성공 스낵바 표시
-      provider.changeSelectedDate(date: targetDate);
-      if (!isGoogleEvent) {
-        await provider.getSchedules(date: targetDate);
-      }
-      // await provider.getSchedulesForMonth(targetDate);   // 다른 달로 복제한 경우 해당 월 일정도 로딩 후 날짜 이동
       if (!context.mounted) return;
       AppSnackBar.showSuccess(context, l10n.scheduleDuplicated);
       Navigator.of(context).pop();
     } catch (e) {
-      // debugPrint('Create Error: $e');
       if (!context.mounted) return;
       AppSnackBar.showError(context, '$e');
     } finally {
-      // 에러가 발생해 화면이 안 닫혔을 때도 로딩 상태를 안전하게 해제
       if (mounted) {
         setState(() => _isLoading = false);
       }
