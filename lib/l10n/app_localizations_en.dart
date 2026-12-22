@@ -330,6 +330,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tagAmber => 'Amber';
 
   @override
+  String daySchedulesCopied(int count) {
+    return 'Copied $count schedules!';
+  }
+
+  @override
+  String get quickAddTitle => 'Quick Add Schedule';
+
+  @override
+  String get quickAddHint => 'e.g., Tomorrow 3pm Dentist, Fri 19:30 Dinner';
+
+  @override
+  String get quickAddButton => 'Add';
+
+  @override
+  String get quickAddSuccess => 'Schedule added!';
+
+  @override
   String get startTimeLabel => 'Start time';
 
   @override
@@ -382,11 +399,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get copyDaySchedulesTooltip => 'Copy all schedules to another date';
-
-  @override
-  String daySchedulesCopied(int count) {
-    return 'Copied $count schedules!';
-  }
 
   @override
   String get scheduleDuplicated => 'Schedule duplicated!';

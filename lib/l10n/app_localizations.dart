@@ -692,6 +692,36 @@ abstract class AppLocalizations {
   /// **'Amber'**
   String get tagAmber;
 
+  /// No description provided for @daySchedulesCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied {count} schedules!'**
+  String daySchedulesCopied(int count);
+
+  /// No description provided for @quickAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Add Schedule'**
+  String get quickAddTitle;
+
+  /// No description provided for @quickAddHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., Tomorrow 3pm Dentist, Fri 19:30 Dinner'**
+  String get quickAddHint;
+
+  /// No description provided for @quickAddButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get quickAddButton;
+
+  /// No description provided for @quickAddSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule added!'**
+  String get quickAddSuccess;
+
   /// No description provided for @startTimeLabel.
   ///
   /// In en, this message translates to:
@@ -799,12 +829,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Copy all schedules to another date'**
   String get copyDaySchedulesTooltip;
-
-  /// No description provided for @daySchedulesCopied.
-  ///
-  /// In en, this message translates to:
-  /// **'Copied {count} schedules!'**
-  String daySchedulesCopied(int count);
 
   /// No description provided for @scheduleDuplicated.
   ///

@@ -110,6 +110,12 @@
   "tagCoral": "코랄",
   "tagAmber": "앰버",
 
+  "daySchedulesCopied": "{count}개의 일정을 복제했습니다!",
+  "quickAddTitle": "빠른 일정 입력",
+  "quickAddHint": "예: 내일 오후 3시 치과, 금요일 19시 30분 저녁 약속",
+  "quickAddButton": "바로 추가",
+  "quickAddSuccess": "일정이 빠르게 등록되었습니다!",
+
   "startTimeLabel": "시작 시간",
   "endTimeLabel": "종료 시간",
   "oclockSuffix": "시",

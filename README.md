@@ -71,6 +71,7 @@ An app for saving and viewing schedules by date and time.
   - Email-only keyboard applied
   - Email saving available
   - Automatically log in if you do not log out
+- Press and hold the Add Date button to enter a natural language date (Quick Add)
 - Click the Add Schedule button to open a new schedule form
   - Press and hold a calendar date to quickly add an event
 - Create a new event by entering event information in the new form
@@ -137,6 +138,7 @@ An app for saving and viewing schedules by date and time.
   - 이메일 전용 키보드 적용
   - 이메일 저장 가능
   - 로그아웃을 하지 않으면 자동 로그인
+- 일정 추가 버튼을 길게 누르면 자연어 일정 입력 가능 (Quick Add)
 - 일정 추가 버튼을 누르면 새로운 일정 폼 실행
   - 달력 날짜 길게 눌러 빠른 일정 추가 가능
 - 새로운 일정 폼에 일정 정보를 입력해서 새로운 일정 생성

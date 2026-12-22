@@ -19,6 +19,7 @@ import 'package:calendar_scheduler/widgets/dday_list_sheet.dart';
 import 'package:calendar_scheduler/widgets/home_top_bar.dart';
 import 'package:calendar_scheduler/widgets/loading_overlay.dart';
 import 'package:calendar_scheduler/widgets/main_calendar.dart';
+import 'package:calendar_scheduler/widgets/quick_add_sheet.dart';
 import 'package:calendar_scheduler/widgets/schedule_bottom_sheet.dart';
 import 'package:calendar_scheduler/widgets/schedule_item_tile.dart';
 import 'package:calendar_scheduler/widgets/schedule_search_sheet.dart';
@@ -107,13 +108,24 @@ class _HomeScreenState extends State<HomeScreen> {
           },
           child: Scaffold(
             resizeToAvoidBottomInset: false,   // 바텀 시트에서 키보드가 올라올 때 오버플로우 나는 현상 원천 차단
-            // 새 일정 버튼 (새 일정 등록 바텀 시트 호출)
-            floatingActionButton: FloatingActionButton(
-              backgroundColor: accentColor,
-              onPressed: () => _openScheduleSheet(selectedDate),
-              child: Icon(
-                Icons.add,
-                color: isDark ? const Color(0xFF121216) : Colors.white,
+            // 새 일정 버튼 (탭: 전체 입력 바텀 시트 / 길게 누르기: 빠른 자연어 입력 시트)
+            floatingActionButton: GestureDetector(
+              onLongPress: () {
+                HapticFeedback.mediumImpact();
+                showModalBottomSheet(
+                  context: context,
+                  backgroundColor: Colors.transparent,
+                  isScrollControlled: true,
+                  builder: (_) => QuickAddSheet(baseDate: selectedDate),
+                );
+              },
+              child: FloatingActionButton(
+                backgroundColor: accentColor,
+                onPressed: () => _openScheduleSheet(selectedDate),
+                child: Icon(
+                  Icons.add,
+                  color: isDark ? const Color(0xFF121216) : Colors.white,
+                ),
               ),
             ),
             // 시스템 UI 피해서 UI 구현

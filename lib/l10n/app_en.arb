@@ -155,6 +155,17 @@
   "tagCoral": "Coral",
   "tagAmber": "Amber",
 
+  "daySchedulesCopied": "Copied {count} schedules!",
+  "@daySchedulesCopied": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "quickAddTitle": "Quick Add Schedule",
+  "quickAddHint": "e.g., Tomorrow 3pm Dentist, Fri 19:30 Dinner",
+  "quickAddButton": "Add",
+  "quickAddSuccess": "Schedule added!",
+
   "startTimeLabel": "Start time",
   "endTimeLabel": "End time",
   "oclockSuffix": "o'clock",

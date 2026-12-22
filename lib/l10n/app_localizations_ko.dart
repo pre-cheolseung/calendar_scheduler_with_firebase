@@ -327,6 +327,23 @@ class AppLocalizationsKo extends AppLocalizations {
   String get tagAmber => '앰버';
 
   @override
+  String daySchedulesCopied(int count) {
+    return '$count개의 일정을 복제했습니다!';
+  }
+
+  @override
+  String get quickAddTitle => '빠른 일정 입력';
+
+  @override
+  String get quickAddHint => '예: 내일 오후 3시 치과, 금요일 19시 30분 저녁 약속';
+
+  @override
+  String get quickAddButton => '바로 추가';
+
+  @override
+  String get quickAddSuccess => '일정이 빠르게 등록되었습니다!';
+
+  @override
   String get startTimeLabel => '시작 시간';
 
   @override
@@ -379,11 +396,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get copyDaySchedulesTooltip => '이 날의 일정 전체를 다른 날짜로 복사';
-
-  @override
-  String daySchedulesCopied(int count) {
-    return '$count개의 일정을 복제했습니다!';
-  }
 
   @override
   String get scheduleDuplicated => '일정이 복제되었습니다!';
