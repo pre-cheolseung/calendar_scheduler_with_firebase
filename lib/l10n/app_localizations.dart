@@ -722,6 +722,18 @@ abstract class AppLocalizations {
   /// **'Schedule added!'**
   String get quickAddSuccess;
 
+  /// No description provided for @startDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Date'**
+  String get startDateLabel;
+
+  /// No description provided for @endDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'End Date'**
+  String get endDateLabel;
+
   /// No description provided for @startTimeLabel.
   ///
   /// In en, this message translates to:
@@ -733,6 +745,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'End time'**
   String get endTimeLabel;
+
+  /// No description provided for @scheduleConflictSingle.
+  ///
+  /// In en, this message translates to:
+  /// **'Overlaps with \"{title}\" ({timeRange})!'**
+  String scheduleConflictSingle(String title, String timeRange);
+
+  /// No description provided for @scheduleConflictMultiple.
+  ///
+  /// In en, this message translates to:
+  /// **'Overlaps with \"{title}\" and {count} more!'**
+  String scheduleConflictMultiple(String title, int count);
 
   /// No description provided for @oclockSuffix.
   ///
@@ -764,6 +788,30 @@ abstract class AppLocalizations {
   /// **'All-day event'**
   String get allDayToggle;
 
+  /// No description provided for @multiDayNextDayTime.
+  ///
+  /// In en, this message translates to:
+  /// **'+{days}d {time}'**
+  String multiDayNextDayTime(int days, String time);
+
+  /// No description provided for @multiDayPrevDayTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Prev {time}'**
+  String multiDayPrevDayTime(String time);
+
+  /// No description provided for @multiDayPrevShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Prev'**
+  String get multiDayPrevShort;
+
+  /// No description provided for @multiDayOngoingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Multi'**
+  String get multiDayOngoingLabel;
+
   /// No description provided for @contentLabel.
   ///
   /// In en, this message translates to:
@@ -793,6 +841,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add memo (Optional)'**
   String get addMemoHint;
+
+  /// No description provided for @checklistLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Checklist'**
+  String get checklistLabel;
+
+  /// No description provided for @checklistHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a sub-task (Optional)'**
+  String get checklistHint;
+
+  /// No description provided for @checklistAddButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get checklistAddButton;
 
   /// No description provided for @ddayLabel.
   ///

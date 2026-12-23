@@ -16,6 +16,8 @@ class ScheduleCard extends StatelessWidget {
   final int startMinute;
   final int endMinute;
   final String content;
+  final int checklistTotal;
+  final int checklistDone;
   final String? location;   // 장소 필드
   final String? memo;   // 메모 필드
   final Color tagColor;   // 일정 색상 태그
@@ -37,6 +39,8 @@ class ScheduleCard extends StatelessWidget {
     required this.startMinute,
     required this.endMinute,
     required this.content,
+    this.checklistTotal = 0,
+    this.checklistDone = 0,
     this.location,
     this.memo,
     this.tagColor = primaryColor,   // Default: 기본 색상
@@ -99,6 +103,8 @@ class ScheduleCard extends StatelessWidget {
                   startDate: startDate,
                   endDate: endDate,
                   content: content,
+                  checklistTotal: checklistTotal,
+                  checklistDone: checklistDone,
                   location: location,
                   memo: memo,
                   color: tagColor,
@@ -222,7 +228,6 @@ class _Time extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isKo = l10n.localeName == 'ko';
     final textStyle = TextStyle(
       color: color,   // 전달받은 tagColor 사용
       fontSize: 16.0,
@@ -265,17 +270,17 @@ class _Time extends StatelessWidget {
       if (dayDiff > 0) {
         if (current == sDay) {
           // 시작일: 23:00 / +1일 02:00
-          bottomText = isKo ? '+$dayDiff일 $endStr' : '+${dayDiff}d $endStr';
+          bottomText = l10n.multiDayNextDayTime(dayDiff, endStr);
         } else if (current == eDay) {
           // 종료일: 전일 23:00 / ~ 02:00
-          topText = isKo
-              ? (dayDiff == 1 ? '전일 $startStr' : '${sDay.month}/${sDay.day}')
-              : (dayDiff == 1 ? 'Prev' : '${sDay.month}/${sDay.day}');
+          topText = dayDiff == 1
+              ? l10n.multiDayPrevDayTime(startStr)
+              : '${sDay.month}/${sDay.day}';
           topFontSize = 12.5;
           bottomText = '~ $endStr';
         } else {
           // 2박 3일 이상의 중간 날짜
-          topText = isKo ? '연속' : 'Multi';
+          topText = l10n.multiDayOngoingLabel;
           topFontSize = 13.0;
           bottomText = '${sDay.month}/${sDay.day}~${eDay.month}/${eDay.day}';
         }
@@ -311,6 +316,8 @@ class _Content extends StatelessWidget {
   final DateTime? startDate;   // 일정 시작일
   final DateTime? endDate;   // 일정 종료일 (null이거나 startDate와 같으면 당일 일정)
   final String content;   // 내용
+  final int checklistTotal;   // 전체 체크리스트
+  final int checklistDone;   // 완료 체크리스트
   final String? location;   // 장소 (선택)
   final String? memo;   // 메모 (선택)
   final Color color;   // 알림 여부 색
@@ -323,6 +330,8 @@ class _Content extends StatelessWidget {
     this.startDate,
     this.endDate,
     required this.content,
+    this.checklistTotal = 0,
+    this.checklistDone = 0,
     this.location,
     this.memo,
     this.color = primaryColor,
@@ -342,7 +351,7 @@ class _Content extends StatelessWidget {
     final isMultiDay = startDate != null && endDate != null &&
         DateTime.utc(endDate!.year, endDate!.month, endDate!.day)
         .isAfter(DateTime.utc(startDate!.year, startDate!.month, startDate!.day));
-    final hasMetaRow = isMultiDay || ddayText != null || hasReminder || hasLocation;
+    final hasMetaRow = isMultiDay || checklistTotal > 0 || ddayText != null || hasReminder || hasLocation;
     
     // 최대한 넓게 확장
     return Expanded(
@@ -405,6 +414,27 @@ class _Content extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
+                  ),
+                // 체크리스트 배지 표시
+                if (checklistTotal > 0)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.checklist_rounded,
+                        color: color,
+                        size: 13.5,
+                      ),
+                      const SizedBox(width: 2.0),
+                      Text(
+                        '$checklistDone/$checklistTotal',
+                        style: TextStyle(
+                          color: mutedColor,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
                   ),
                 // D-Day 배지 표시 (isDday == true인 일정만 표시)
                 if (ddayText != null)

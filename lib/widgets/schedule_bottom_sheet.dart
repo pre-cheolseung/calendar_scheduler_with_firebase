@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 
 import 'package:calendar_scheduler/consts/colors.dart';
 import 'package:calendar_scheduler/l10n/app_localizations.dart';
+import 'package:calendar_scheduler/models/checklist_item.dart';
 import 'package:calendar_scheduler/models/repeat_type.dart';
 import 'package:calendar_scheduler/models/schedule_model.dart';
 import 'package:calendar_scheduler/providers/schedule_provider.dart';
 import 'package:calendar_scheduler/services/notification_service.dart';
 import 'package:calendar_scheduler/utils/repeat_date_helper.dart';
+import 'package:calendar_scheduler/utils/schedule_conflict_helper.dart';
 import 'package:calendar_scheduler/utils/schedule_share_helper.dart';
 import 'package:calendar_scheduler/widgets/app_dialog.dart';
 import 'package:calendar_scheduler/widgets/app_snack_bar.dart';
@@ -17,6 +19,7 @@ import 'package:calendar_scheduler/widgets/date_picker_card.dart';
 import 'package:calendar_scheduler/widgets/loading_overlay.dart';
 import 'package:calendar_scheduler/widgets/reminder_selector.dart';
 import 'package:calendar_scheduler/widgets/repeat_selector.dart';
+import 'package:calendar_scheduler/widgets/schedule_checklist_field.dart';
 import 'package:calendar_scheduler/widgets/schedule_extra_fields.dart';
 import 'package:calendar_scheduler/widgets/schedule_sheet_header.dart';
 import 'package:calendar_scheduler/widgets/schedule_template_bar.dart';
@@ -47,6 +50,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
   int startMinute = 0;   // 시작 분 저장 변수
   int endMinute = 0;   // 종료 시간 저장 변수
   String? content;   // 일정 내용 저장 변수
+  List<ScheduleChecklistItem> _checklist = [];   // 체크리스트 내용 저장 변수
   int _templateApplyCount = 0;   // 템플릿이 적용될 때만 1씩 증가
   int? _reminderMinutes;   // 알림 상태 변수 (Default: null = 알림 없음)
   RepeatType _repeatType = RepeatType.none;   // 선택된 일정 반복 주기
@@ -59,6 +63,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
   bool _isAllDay = false;   // 종일 일정 상태 변수
   bool _isDday = false;   // D-Day 배지 표시 상태 변수
   bool _isLoading = false;   // 저장 중 로딩 상태 변수
+  bool _isSavedAndClosing = false;   // 저장 완료 후 닫히는 중에는 모든 경고 배너 숨김
   String? _inlineErrorMessage;   // 모달 시트 뒤로 가려지지 않는 인라인 에러 메시지 변수
 
   @override
@@ -90,6 +95,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
       endMinute = existing.endMinute;
       _repeatType = existing.repeatType;
       content = existing.content;
+      _checklist = List.of(existing.checklist);
       // 수정 모드일 경우 기존 장소 및 메모를 불러오고, 새 일정이면 빈 칸('')으로 시작
       _locationController.text = existing.location ?? '';
       _memoController.text = existing.memo ?? '';
@@ -175,11 +181,25 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final accentColor = isDark ? darkPrimaryColor : primaryColor;
     final activeTagColor = hexToColor(colorToHex(_selectedColor), isDark: isDark);
+    final warningColor = isDark ? darkScheduleTagColors[4] : scheduleTagColors[4];
+    final warningTextColor = isDark ? darkScheduleTagColors[4] : const Color(0xFFB45309);
     final l10n = AppLocalizations.of(context)!;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;   // 키보드 높이
     // 구글 캘린더에서 불러온 일정은 현재 앱의 5가지 색상 태그나 반복 저장 구조가 없기 때문에,
     // 구글 일정을 수정할 때는 두 위젯만 화면에서 숨기고 제목·날짜·시간·장소·메모·알림만 수정
     final isGoogleEvent = widget.existingSchedule?.id.startsWith('google_') ?? false;
+    final overlappingSchedules = (_isAllDay || _isLoading || _isSavedAndClosing)
+        ? <ScheduleModel>[]
+        : ScheduleConflictHelper.findOverlappingSchedules(
+            cache: context.read<ScheduleProvider>().cache,
+            startDate: _selectedDate,
+            endDate: _endDate,
+            startTime: startTime,
+            startMinute: startMinute,
+            endTime: endTime,
+            endMinute: endMinute,
+            excludeId: widget.existingSchedule?.id,
+          );
 
     // PopScope로 로딩 중 안드로이드 뒤로가기 버튼 차단
     return PopScope(
@@ -270,7 +290,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                           onClosePressed: () => Navigator.of(context).pop(),
                         ),
                         // 모달 시트 위에 선명하게 보이는 인라인 에러 배너
-                        if (_inlineErrorMessage != null) ...[
+                        if (_inlineErrorMessage != null && !_isSavedAndClosing) ...[
                           Container(
                             width: double.infinity,
                             margin: const EdgeInsets.only(bottom: 10.0),
@@ -400,7 +420,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                     // 일정 시작일
                                     Expanded(
                                       child: DatePickerCard(
-                                        label: l10n.localeName == 'ko' ? '시작일' : 'Start Date',
+                                        label: l10n.startDateLabel,
                                         compact: true,
                                         selectedDate: _selectedDate,
                                         onDateChanged: (newDate) {
@@ -429,7 +449,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                     // 일정 종료일
                                     Expanded(
                                       child: DatePickerCard(
-                                        label: l10n.localeName == 'ko' ? '종료일' : 'End Date',
+                                        label: l10n.endDateLabel,
                                         compact: true,
                                         selectedDate: _endDate,
                                         firstDate: _selectedDate,
@@ -443,6 +463,51 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                     ),
                                   ],
                                 ),
+                                // 시간 겹침 자동 감지 안내 박스 (겹치는 일정이 있을 때만 표시)
+                                if (overlappingSchedules.isNotEmpty) ...[
+                                  const SizedBox(height: 8.0),
+                                  Builder(
+                                    builder: (context) {
+                                      return Container(
+                                        width: double.infinity,
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 12.0,
+                                          vertical: 8.0,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: warningColor.withValues(alpha: 0.14),
+                                          borderRadius: BorderRadius.circular(10.0),
+                                          border: Border.all(
+                                            color: warningColor.withValues(alpha: 0.45),
+                                          ),
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            Icon(
+                                              Icons.warning_amber_rounded,
+                                              color: warningTextColor,
+                                              size: 18.0,
+                                            ),
+                                            const SizedBox(width: 8.0),
+                                            Expanded(
+                                              child: Text(
+                                                _buildConflictMessage(
+                                                  l10n,
+                                                  overlappingSchedules,
+                                                ),
+                                                style: TextStyle(
+                                                  color: warningTextColor,
+                                                  fontSize: 12.5,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ],
                                 // 종일 일정이 아닐 때만 시작 시간 및 종료 시간 선택 표시
                                 if (!_isAllDay) ...[
                                   const SizedBox(height: 10.0),
@@ -563,6 +628,14 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                   locationController: _locationController,
                                   memoController: _memoController,
                                 ),
+                                // 체크리스트 선택 입력 위젯
+                                if (!isGoogleEvent) ...[
+                                  const SizedBox(height: 10.0),
+                                  ScheduleChecklistField(
+                                    items: _checklist,
+                                    onChanged: (updated) => setState(() => _checklist = updated),
+                                  ),
+                                ],
                                 const SizedBox(height: 10.0),
                                 // D-Day 토글 스위치 카드
                                 ScheduleSwitchTile(
@@ -736,6 +809,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
             startMinute: finalStartMinute,
             endMinute: finalEndMinute,
             content: content!,
+            checklist: _checklist,
             location: locationValue,
             memo: memoValue,
             colorHex: colorToHex(_selectedColor),
@@ -803,6 +877,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
               startMinute: finalStartMinute,
               endMinute: finalEndMinute,
               content: content!,
+              checklist: _checklist,
               location: locationValue,
               memo: memoValue,
               colorHex: colorToHex(_selectedColor),
@@ -828,6 +903,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
             startMinute: finalStartMinute,
             endMinute: finalEndMinute,
             content: content!,
+            checklist: _checklist,
             location: locationValue,
             memo: memoValue,
             colorHex: colorToHex(_selectedColor),
@@ -852,6 +928,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
 
       // 비동기 작업 완료 후 위젯이 여전히 화면에 있을 때만 홈 화면으로 복귀
       if (context.mounted) {
+        _isSavedAndClosing = true;
         Navigator.of(context).pop();
       }
     } on Exception catch (e) {
@@ -862,7 +939,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
       AppSnackBar.showError(context, message);
     } finally {
       // 에러가 발생해 화면이 안 닫혔을 때도 로딩 상태를 안전하게 해제
-      if (mounted) {
+      if (mounted && !_isSavedAndClosing) {
         setState(() => _isLoading = false);
       }
     }
@@ -913,6 +990,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
       repeatType: _repeatType,
       repeatEndDate: _repeatType == RepeatType.none ? null : _repeatEndDate,
       content: content!,
+      checklist: _checklist,
       location: rawLocation.isEmpty ? null : rawLocation,   // 비어 있으면 null 처리
       memo: rawMemo.isEmpty ? null : rawMemo,   // 비어 있으면 null 처리
       colorHex: colorToHex(_selectedColor),
@@ -937,12 +1015,13 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
 
       if (!context.mounted) return;
       AppSnackBar.showSuccess(context, l10n.scheduleDuplicated);
+      _isSavedAndClosing = true;
       Navigator.of(context).pop();
     } catch (e) {
       if (!context.mounted) return;
       AppSnackBar.showError(context, '$e');
     } finally {
-      if (mounted) {
+      if (mounted && !_isSavedAndClosing) {
         setState(() => _isLoading = false);
       }
     }
@@ -973,5 +1052,19 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
       return AppLocalizations.of(context)!.enterContentError;
     }
     return null;
+  }
+
+  // 시간 겹침 자동 감지 배너 문구
+  String _buildConflictMessage(AppLocalizations l10n, List<ScheduleModel> conflicts) {
+    final first = conflicts.first;
+    final startStr =
+        '${first.startTime.toString().padLeft(2, '0')}:${first.startMinute.toString().padLeft(2, '0')}';
+    final endStr =
+        '${first.endTime.toString().padLeft(2, '0')}:${first.endMinute.toString().padLeft(2, '0')}';
+
+    if (conflicts.length == 1) {
+      return l10n.scheduleConflictSingle('$startStr~$endStr', first.content);
+    }
+    return l10n.scheduleConflictMultiple(first.content, conflicts.length - 1);
   }
 }

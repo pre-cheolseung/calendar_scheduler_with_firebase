@@ -118,6 +118,8 @@ class ScheduleItemTile extends StatelessWidget {
             startMinute: schedule.startMinute,
             endMinute: schedule.endMinute,
             content: schedule.content,
+            checklistTotal: schedule.checklist.length,
+            checklistDone: schedule.checklist.where((e) => e.isDone).length,
             location: schedule.location,
             memo: schedule.memo,
             tagColor: isGoogleEvent

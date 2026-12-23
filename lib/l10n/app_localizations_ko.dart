@@ -344,10 +344,26 @@ class AppLocalizationsKo extends AppLocalizations {
   String get quickAddSuccess => '일정이 빠르게 등록되었습니다!';
 
   @override
+  String get startDateLabel => '시작일';
+
+  @override
+  String get endDateLabel => '종료일';
+
+  @override
   String get startTimeLabel => '시작 시간';
 
   @override
   String get endTimeLabel => '종료 시간';
+
+  @override
+  String scheduleConflictSingle(String title, String timeRange) {
+    return '$timeRange \"$title\" 일정과 시간이 겹칩니다!';
+  }
+
+  @override
+  String scheduleConflictMultiple(String title, int count) {
+    return '\"$title\" 외 $count건의 일정과 시간이 겹칩니다!';
+  }
 
   @override
   String get oclockSuffix => '시';
@@ -365,6 +381,22 @@ class AppLocalizationsKo extends AppLocalizations {
   String get allDayToggle => '종일 일정';
 
   @override
+  String multiDayNextDayTime(int days, String time) {
+    return '+$days일 $time';
+  }
+
+  @override
+  String multiDayPrevDayTime(String time) {
+    return '전일 $time';
+  }
+
+  @override
+  String get multiDayPrevShort => '전일';
+
+  @override
+  String get multiDayOngoingLabel => '연속';
+
+  @override
   String get contentLabel => '일정 내용';
 
   @override
@@ -378,6 +410,15 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get addMemoHint => '메모 추가 (선택)';
+
+  @override
+  String get checklistLabel => '체크리스트';
+
+  @override
+  String get checklistHint => '할 일 항목 추가 (선택)';
+
+  @override
+  String get checklistAddButton => '추가';
 
   @override
   String get ddayLabel => 'D-Day 배지';

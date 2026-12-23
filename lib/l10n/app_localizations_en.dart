@@ -347,10 +347,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quickAddSuccess => 'Schedule added!';
 
   @override
+  String get startDateLabel => 'Start Date';
+
+  @override
+  String get endDateLabel => 'End Date';
+
+  @override
   String get startTimeLabel => 'Start time';
 
   @override
   String get endTimeLabel => 'End time';
+
+  @override
+  String scheduleConflictSingle(String title, String timeRange) {
+    return 'Overlaps with \"$title\" ($timeRange)!';
+  }
+
+  @override
+  String scheduleConflictMultiple(String title, int count) {
+    return 'Overlaps with \"$title\" and $count more!';
+  }
 
   @override
   String get oclockSuffix => 'o\'clock';
@@ -368,6 +384,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allDayToggle => 'All-day event';
 
   @override
+  String multiDayNextDayTime(int days, String time) {
+    return '+${days}d $time';
+  }
+
+  @override
+  String multiDayPrevDayTime(String time) {
+    return 'Prev $time';
+  }
+
+  @override
+  String get multiDayPrevShort => 'Prev';
+
+  @override
+  String get multiDayOngoingLabel => 'Multi';
+
+  @override
   String get contentLabel => 'Content';
 
   @override
@@ -381,6 +413,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addMemoHint => 'Add memo (Optional)';
+
+  @override
+  String get checklistLabel => 'Checklist';
+
+  @override
+  String get checklistHint => 'Add a sub-task (Optional)';
+
+  @override
+  String get checklistAddButton => 'Add';
 
   @override
   String get ddayLabel => 'D-Day Badge';

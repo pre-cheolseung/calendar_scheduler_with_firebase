@@ -1,3 +1,4 @@
+import 'package:calendar_scheduler/models/checklist_item.dart';
 import 'package:calendar_scheduler/models/repeat_type.dart';
 
 const Object _sentinel = Object();
@@ -13,6 +14,7 @@ class ScheduleModel {
   final RepeatType repeatType;   // 반복 주기 (Default: RepeatType.none)
   final DateTime? repeatEndDate;   // 반복 종료일 (선택 사항)
   final String content;
+  final List<ScheduleChecklistItem> checklist;
   final String? location;   // 장소 (선택 사항)
   final String? memo;   // 상세 메모 (선택 사항)
   final String? colorHex;   // 일정 색상 태그 16진수 문자열
@@ -32,6 +34,7 @@ class ScheduleModel {
     this.repeatType = RepeatType.none,
     this.repeatEndDate,
     required this.content,
+    this.checklist = const [],
     this.location,
     this.memo,
     this.colorHex,
@@ -61,6 +64,11 @@ class ScheduleModel {
           ? DateTime.tryParse(json['repeatEndDate'])
           : null,
       content = json['content'],
+      checklist = (json['checklist'] as List<dynamic>?)
+          ?.whereType<Map<String, dynamic>>()
+          .map(ScheduleChecklistItem.fromMap)
+          .toList() ??
+      const [],
       location = json['location'],
       memo = json['memo'],
       colorHex = json['colorHex'],
@@ -86,6 +94,8 @@ class ScheduleModel {
         'repeatEndDate':
             '${repeatEndDate!.year}${repeatEndDate!.month.toString().padLeft(2, '0')}${repeatEndDate!.day.toString().padLeft(2, '0')}',
       'content': content,
+      if (checklist.isNotEmpty)
+        'checklist': checklist.map((e) => e.toMap()).toList(),
       if (location != null && location!.isNotEmpty) 'location': location,
       if (memo != null && memo!.isNotEmpty) 'memo': memo,
       if (colorHex != null && colorHex!.isNotEmpty) 'colorHex': colorHex,
@@ -109,6 +119,7 @@ class ScheduleModel {
     RepeatType? repeatType,
     Object? repeatEndDate = _sentinel,
     String? content,
+    List<ScheduleChecklistItem>? checklist,
     Object? location = _sentinel,
     Object? memo = _sentinel,
     Object? colorHex = _sentinel,
@@ -130,6 +141,7 @@ class ScheduleModel {
           ? this.repeatEndDate
           : repeatEndDate as DateTime?,
       content: content ?? this.content,
+      checklist: checklist ?? this.checklist,
       location: identical(location, _sentinel) ? this.location : location as String?,
       memo: identical(memo, _sentinel) ? this.memo : memo as String?,
       colorHex: identical(colorHex, _sentinel) ? this.colorHex : colorHex as String?,

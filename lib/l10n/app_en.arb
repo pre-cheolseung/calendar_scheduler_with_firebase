@@ -166,18 +166,52 @@
   "quickAddButton": "Add",
   "quickAddSuccess": "Schedule added!",
 
+  "startDateLabel": "Start Date",
+  "endDateLabel": "End Date",
   "startTimeLabel": "Start time",
   "endTimeLabel": "End time",
+  "scheduleConflictSingle": "Overlaps with \"{title}\" ({timeRange})!",
+  "@scheduleConflictSingle": {
+    "placeholders": {
+      "title": { "type": "String" },
+      "timeRange": { "type": "String" }
+    }
+  },
+  "scheduleConflictMultiple": "Overlaps with \"{title}\" and {count} more!",
+  "@scheduleConflictMultiple": {
+    "placeholders": {
+      "title": { "type": "String" },
+      "count": { "type": "int" }
+    }
+  },
   "oclockSuffix": "o'clock",
   "hourUnit": "h",
   "minuteUnit": "m",
   "allDayLabel": "All-day",
   "allDayToggle": "All-day event",
+  "multiDayNextDayTime": "+{days}d {time}",
+  "@multiDayNextDayTime": {
+    "placeholders": {
+      "days": { "type": "int" },
+      "time": { "type": "String" }
+    }
+  },
+  "multiDayPrevDayTime": "Prev {time}",
+  "@multiDayPrevDayTime": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "multiDayPrevShort": "Prev",
+  "multiDayOngoingLabel": "Multi",
   "contentLabel": "Content",
   "enterContentError": "Please enter the content!",
   "endTimeAfterStartError": "End time must be after start time!",
   "addLocationHint": "Add location (Optional)",
   "addMemoHint": "Add memo (Optional)",
+  "checklistLabel": "Checklist",
+  "checklistHint": "Add a sub-task (Optional)",
+  "checklistAddButton": "Add",
   "ddayLabel": "D-Day Badge",
   "ddaySubtitle": "Show countdown badge on schedule card",
   "savingSchedules": "Saving schedules...",
