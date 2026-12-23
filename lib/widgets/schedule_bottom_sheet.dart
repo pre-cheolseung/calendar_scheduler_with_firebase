@@ -41,13 +41,14 @@ class ScheduleBottomSheet extends StatefulWidget {
 class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
   final GlobalKey<FormState> formKey = GlobalKey();   // 폼 상태를 관리하는 키
   Color _selectedColor = primaryColor;   // 일정 색상 태그
-  int? _reminderMinutes;   // 알림 상태 변수 (Default: null = 알림 없음)
-
+  
   int startTime = 9;   // 시작 시간 저장 변수
   int endTime = 10;   // 종료 시간 저장 변수
   int startMinute = 0;   // 시작 분 저장 변수
   int endMinute = 0;   // 종료 시간 저장 변수
   String? content;   // 일정 내용 저장 변수
+  int _templateApplyCount = 0;   // 템플릿이 적용될 때만 1씩 증가
+  int? _reminderMinutes;   // 알림 상태 변수 (Default: null = 알림 없음)
   RepeatType _repeatType = RepeatType.none;   // 선택된 일정 반복 주기
   late DateTime _selectedDate;   // 선택된 일정 날짜 (수정 시 날짜 변경 가능)
   late DateTime _endDate;   // 일정 종료일 (Default: _selectedDate와 동일)
@@ -315,10 +316,89 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                               mainAxisSize: MainAxisSize.min,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
+                                // 일정 내용 입력창
+                                CustomTextField(
+                                  key: ValueKey('content_$_templateApplyCount'),   // 새 일정일 때만 자동 포커스
+                                  autofocus: widget.existingSchedule == null,
+                                  label: l10n.contentLabel,
+                                  isTime: false,
+                                  // 기존 내용을 미리 입력
+                                  initialValue: content,
+                                  // 저장이 실행되면 content 변수에 텍스트 필드 값 저장
+                                  onSaved: (String? val) => content = val,
+                                  validator: contentValidator,   // 검증 함수
+                                ),
+                                // 자주 쓰는 일정 템플릿 및 종일 일정 스위치 카드 (구글 일정 제외)
+                                if (!isGoogleEvent) ...[
+                                  const SizedBox(height: 10.0),
+                                  // 자주 쓰는 일정 템플릿
+                                  ScheduleTemplateBar(
+                                    onBuildCurrentTemplate: () {
+                                      formKey.currentState?.save();
+                                      return ScheduleTemplate(
+                                        id: DateTime.now().millisecondsSinceEpoch.toString(),
+                                        content: (content ?? '').trim(),
+                                        startTime: startTime,
+                                        startMinute: startMinute,
+                                        endTime: endTime,
+                                        endMinute: endMinute,
+                                        colorHex: colorToHex(_selectedColor),
+                                        location: _locationController.text.trim().isEmpty
+                                            ? null
+                                            : _locationController.text.trim(),
+                                        memo: _memoController.text.trim().isEmpty
+                                            ? null
+                                            : _memoController.text.trim(),
+                                        reminderMinutes: _reminderMinutes,
+                                      );
+                                    },
+                                    onApplyTemplate: (template) {
+                                      setState(() {
+                                        _inlineErrorMessage = null;
+                                        _isAllDay = false;   // 템플릿 적용 시 시간 일정으로 전환
+                                        content = template.content;
+                                        _templateApplyCount++;   // 템플릿을 눌렀을 때만 키 값을 변경
+                                        startTime = template.startTime;
+                                        startMinute = template.startMinute;
+                                        endTime = template.endTime;
+                                        endMinute = template.endMinute;
+                                        _selectedColor = hexToColor(template.colorHex);
+                                        _locationController.text = template.location ?? '';
+                                        _memoController.text = template.memo ?? '';
+                                        _reminderMinutes = template.reminderMinutes;
+                                      });
+                                    },
+                                  ),
+                                  const SizedBox(height: 10.0),
+                                  // 종일 일정 스위치 카드
+                                  ScheduleSwitchTile(
+                                    icon: Icons.wb_sunny_outlined,
+                                    iconColor: _selectedColor,
+                                    title: l10n.allDayToggle,
+                                    value: _isAllDay,
+                                    activeTrackColor: activeTagColor,
+                                    onChanged: (val) {
+                                      setState(() {
+                                        _inlineErrorMessage = null;
+                                        _isAllDay = val;
+                                        if (_isAllDay) {
+                                          startTime = 0;
+                                          startMinute = 0;
+                                          endTime = 24;
+                                          endMinute = 0;
+                                        } else if (startTime == 0 && endTime == 24) {
+                                          startTime = 9;
+                                          endTime = 10;
+                                        }
+                                      });
+                                    },
+                                  ),
+                                ],
+                                const SizedBox(height: 10.0),
                                 Row(
                                   children: [
+                                    // 일정 시작일
                                     Expanded(
-                                      // 일정 날짜 선택
                                       child: DatePickerCard(
                                         label: l10n.localeName == 'ko' ? '시작일' : 'Start Date',
                                         compact: true,
@@ -346,6 +426,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                       ),
                                     ),
                                     const SizedBox(width: 12.0),
+                                    // 일정 종료일
                                     Expanded(
                                       child: DatePickerCard(
                                         label: l10n.localeName == 'ko' ? '종료일' : 'End Date',
@@ -362,76 +443,13 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                     ),
                                   ],
                                 ),
-                                // 자주 쓰는 일정 템플릿
-                                if (!isGoogleEvent) ...[
-                                  const SizedBox(height: 12.0),
-                                  ScheduleTemplateBar(
-                                    onBuildCurrentTemplate: () {
-                                      formKey.currentState?.save();
-                                      return ScheduleTemplate(
-                                        id: DateTime.now().millisecondsSinceEpoch.toString(),
-                                        content: (content ?? '').trim(),
-                                        startTime: startTime,
-                                        startMinute: startMinute,
-                                        endTime: endTime,
-                                        endMinute: endMinute,
-                                        colorHex: colorToHex(_selectedColor),
-                                        location: _locationController.text.trim().isEmpty
-                                            ? null
-                                            : _locationController.text.trim(),
-                                        memo: _memoController.text.trim().isEmpty
-                                            ? null
-                                            : _memoController.text.trim(),
-                                        reminderMinutes: _reminderMinutes,
-                                      );
-                                    },
-                                    onApplyTemplate: (template) {
-                                      setState(() {
-                                        _inlineErrorMessage = null;
-                                        _isAllDay = false;   // 템플릿 적용 시 시간 일정으로 전환
-                                        content = template.content;
-                                        startTime = template.startTime;
-                                        startMinute = template.startMinute;
-                                        endTime = template.endTime;
-                                        endMinute = template.endMinute;
-                                        _selectedColor = hexToColor(template.colorHex);
-                                        _locationController.text = template.location ?? '';
-                                        _memoController.text = template.memo ?? '';
-                                        _reminderMinutes = template.reminderMinutes;
-                                      });
-                                    },
-                                  ),
-                                  const SizedBox(height: 12.0),
-                                  // 종일 일정 스위치 카드
-                                  ScheduleSwitchTile(
-                                    icon: Icons.wb_sunny_outlined,
-                                    iconColor: _selectedColor,
-                                    title: l10n.allDayToggle,
-                                    value: _isAllDay,
-                                    activeTrackColor: activeTagColor,
-                                    onChanged: (val) {
-                                      setState(() {
-                                        _inlineErrorMessage = null;
-                                        _isAllDay = val;
-                                        if (_isAllDay) {
-                                          startTime = 0;
-                                          startMinute = 0;
-                                          endTime = 24;
-                                          endMinute = 0;
-                                        } else if (startTime == 0 && endTime == 24) {
-                                          startTime = 9;
-                                          endTime = 10;
-                                        }
-                                      });
-                                    },
-                                  ),
-                                ],
                                 // 종일 일정이 아닐 때만 시작 시간 및 종료 시간 선택 표시
                                 if (!_isAllDay) ...[
                                   const SizedBox(height: 10.0),
                                   // 시작 시간 및 종료 시간 선택
                                   Row(
                                     children: [
+                                      // 시작 시간
                                       Expanded(
                                         child: CustomTimePicker(
                                           label: l10n.startTimeLabel,
@@ -457,6 +475,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                         ),
                                       ),
                                       const SizedBox(width: 16.0),
+                                      // 종료 시간
                                       Expanded(
                                         child: CustomTimePicker(
                                           label: l10n.endTimeLabel,
@@ -481,9 +500,9 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                   ),
                                 ],
                                 const SizedBox(height: 10.0),
-                                // 일정 반복 주기 선택 영역
-                                // 구글 캘린더에서 불러온 일정은 현재 앱의 반복 저장 구조가 없음
+                                // 구글 캘린더에서 불러온 일정은 현재 앱의 반복 저장 구조가 없음 (구글 일정 제외)
                                 if (!isGoogleEvent) ...[
+                                  // 일정 반복 주기 선택
                                   RepeatSelector(
                                     selectedDate: _selectedDate,
                                     repeatType: _repeatType,
@@ -498,24 +517,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                   ),
                                 ],
                                 const SizedBox(height: 10.0),
-                                // 일정 내용 입력창
-                                CustomTextField(
-                                  key: ValueKey('content_${content ?? ''}'),
-                                  label: l10n.contentLabel,
-                                  isTime: false,
-                                  // 기존 내용을 미리 입력
-                                  initialValue: content,
-                                  // 저장이 실행되면 content 변수에 텍스트 필드 값 저장
-                                  onSaved: (String? val) => content = val,
-                                  validator: contentValidator,   // 검증 함수
-                                ),
-                                const SizedBox(height: 10.0),
-                                // 장소 및 메모 선택 입력 위젯
-                                ScheduleExtraFields(
-                                  locationController: _locationController,
-                                  memoController: _memoController,
-                                ),
-                                const SizedBox(height: 10.0),
+                                // 색상 태그
                                 if (!isGoogleEvent) ...[
                                   ColorTagSelector(
                                     selectedColor: _selectedColor,
@@ -556,6 +558,12 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                   },
                                 ),
                                 const SizedBox(height: 10.0),
+                                // 장소 및 메모 선택 입력 위젯
+                                ScheduleExtraFields(
+                                  locationController: _locationController,
+                                  memoController: _memoController,
+                                ),
+                                const SizedBox(height: 10.0),
                                 // D-Day 토글 스위치 카드
                                 ScheduleSwitchTile(
                                   icon: Icons.flag_outlined,
@@ -566,88 +574,94 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                   activeTrackColor: activeTagColor,
                                   onChanged: (val) => setState(() => _isDday = val),
                                 ),
-                                const SizedBox(height: 16.0),
-                                // 새 일정일 때는 Save 버튼이 꽉 차게,
-                                // 수정 모드일 때는 [Update 버튼 (넓게)] + [복제 아이콘 버튼 (정사각형)] 형태
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      // 저장 및 수정 버튼 (로딩 중 중복 클릭 방지)
-                                      child: ElevatedButton.icon(
-                                        // 함수에 context 전달
-                                        onPressed: _isLoading ? null : () => onSavePressed(context),
-                                        style: ElevatedButton.styleFrom(
-                                          // 버튼 배경색
-                                          backgroundColor: accentColor,
-                                          // 버튼 글자색
-                                          foregroundColor: isDark ? const Color(0xFF121216) : Colors.white,
-                                          elevation: 0,   // 그림자를 빼서 플랫하고 모던한 느낌
-                                          padding: const EdgeInsets.symmetric(vertical: 14.0),
-                                          // 입력창과 동일한 12.0 둥근 모서리
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(12.0),
-                                          ),
-                                        ),
-                                        icon: const Icon(
-                                          Icons.check_rounded,
-                                          size: 19.0,
-                                        ),
-                                        // 버튼 텍스트 분기 ('Update' vs 'Save')
-                                        label: Text(
-                                          widget.existingSchedule != null ? l10n.update : l10n.save,
-                                          style: const TextStyle(
-                                            fontSize: 16.0,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    if (widget.existingSchedule != null) ...[
-                                      const SizedBox(width: 10.0),
-                                      Tooltip(
-                                        message: l10n.duplicateScheduleTooltip,
-                                        child: InkWell(
-                                          onTap: _isLoading ? null : () => _onDuplicatePressed(context),
-                                          borderRadius: BorderRadius.circular(12.0),
-                                          child: Container(
-                                            height: 48.0,
-                                            padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                                            alignment: Alignment.center,
-                                            decoration: BoxDecoration(
-                                              color: isDark ? darkFieldFillColor : surfaceColor,
-                                              borderRadius: BorderRadius.circular(12.0),
-                                              border: Border.all(
-                                                color: isDark ? const Color(0xFF3A3A46) : Colors.grey.shade300,
-                                              ),
-                                            ),
-                                            child: Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                Icon(
-                                                  Icons.event_repeat_rounded,
-                                                  color: accentColor,
-                                                  size: 18.0,
-                                                ),
-                                                const SizedBox(width: 5.0),
-                                                Text(
-                                                  l10n.duplicateSchedule,
-                                                  style: TextStyle(
-                                                    color: accentColor,
-                                                    fontSize: 15.0,
-                                                    fontWeight: FontWeight.w700,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ],
-                                ),
+                                const SizedBox(height: 8.0),   // 스크롤 끝과 하단 고정 버튼 사이 여백
                               ],
                             ),
                           ),
+                        ),
+                        // 키보드가 올라오면 bottomInset만큼 위로 같이 뜨고, 닫히면 최하단에 고정
+                        Divider(
+                          color: isDark ? const Color(0xFF2E2E38) : Colors.grey.shade200,
+                          height: 1,
+                        ),
+                        const SizedBox(height: 10.0),
+                        // 새 일정: [저장] 버튼
+                        // 수정 모드: 넓은 [수정] 버튼 + 정사각형 [복제] 버튼
+                        Row(
+                          children: [
+                            Expanded(
+                              // 저장 및 수정 버튼 (로딩 중 중복 클릭 방지)
+                              child: ElevatedButton.icon(
+                                // 함수에 context 전달
+                                onPressed: _isLoading ? null : () => onSavePressed(context),
+                                style: ElevatedButton.styleFrom(
+                                  // 버튼 배경색
+                                  backgroundColor: accentColor,
+                                  // 버튼 글자색
+                                  foregroundColor: isDark ? const Color(0xFF121216) : Colors.white,
+                                  elevation: 0,   // 그림자를 빼서 플랫하고 모던한 느낌
+                                  padding: const EdgeInsets.symmetric(vertical: 14.0),
+                                  // 입력창과 동일한 12.0 둥근 모서리
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12.0),
+                                  ),
+                                ),
+                                icon: const Icon(
+                                  Icons.check_rounded,
+                                  size: 19.0,
+                                ),
+                                // 버튼 텍스트 분기 ('Update' vs 'Save')
+                                label: Text(
+                                  widget.existingSchedule != null ? l10n.update : l10n.save,
+                                  style: const TextStyle(
+                                    fontSize: 16.0,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            if (widget.existingSchedule != null) ...[
+                              const SizedBox(width: 10.0),
+                              Tooltip(
+                                message: l10n.duplicateScheduleTooltip,
+                                child: InkWell(
+                                  onTap: _isLoading ? null : () => _onDuplicatePressed(context),
+                                  borderRadius: BorderRadius.circular(12.0),
+                                  child: Container(
+                                    height: 48.0,
+                                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      color: isDark ? darkFieldFillColor : surfaceColor,
+                                      borderRadius: BorderRadius.circular(12.0),
+                                      border: Border.all(
+                                        color: isDark ? const Color(0xFF3A3A46) : Colors.grey.shade300,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          Icons.event_repeat_rounded,
+                                          color: accentColor,
+                                          size: 18.0,
+                                        ),
+                                        const SizedBox(width: 5.0),
+                                        Text(
+                                          l10n.duplicateSchedule,
+                                          style: TextStyle(
+                                            color: accentColor,
+                                            fontSize: 15.0,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
                       ],
                     ),

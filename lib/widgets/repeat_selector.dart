@@ -153,18 +153,18 @@ class RepeatSelector extends StatelessWidget {
   // 번역 라벨 변환 헬퍼
   String _getRepeatLabel(AppLocalizations l10n, RepeatType type) {
     switch (type) {
-    case RepeatType.none:
-      return l10n.repeatNone;
-    case RepeatType.daily:
-      return l10n.repeatDaily;
-    case RepeatType.weekdays:
-      return l10n.repeatWeekdays;
-    case RepeatType.weekly:
-      return l10n.repeatWeekly;
-    case RepeatType.monthly:
-      return l10n.repeatMonthly;
-    case RepeatType.yearly:
-      return l10n.repeatYearly;
-  }
+      case RepeatType.none:
+        return l10n.repeatNone;
+      case RepeatType.daily:
+        return l10n.repeatDaily;
+      case RepeatType.weekdays:
+        return l10n.repeatWeekdays;
+      case RepeatType.weekly:
+        return l10n.repeatWeekly;
+      case RepeatType.monthly:
+        return l10n.repeatMonthly;
+      case RepeatType.yearly:
+        return l10n.repeatYearly;
+    }
   }
 }

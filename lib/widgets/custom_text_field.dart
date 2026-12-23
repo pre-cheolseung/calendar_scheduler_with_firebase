@@ -5,6 +5,7 @@ import 'package:calendar_scheduler/consts/colors.dart';
 import 'package:calendar_scheduler/l10n/app_localizations.dart';
 
 class CustomTextField extends StatelessWidget {
+  final bool autofocus;   // 바텀 시트가 열릴 때 키보드가 바로 올라오게 만드는 속성
   final String label;   // 텍스트 필드 제목
   final bool isTime;   // 시간을 선택하는 텍스트 필드인지 여부
   final FormFieldSetter<String> onSaved;   // 폼 저장 시 실행할 함수
@@ -13,6 +14,7 @@ class CustomTextField extends StatelessWidget {
 
   const CustomTextField({
     super.key,
+    this.autofocus = false,
     required this.label,
     required this.isTime,
     required this.onSaved,
@@ -45,6 +47,7 @@ class CustomTextField extends StatelessWidget {
         ),
         const SizedBox(height: 6.0),   // 라벨과 입력창 사이 여백
         TextFormField(
+          autofocus: autofocus,   // 바텀 시트가 열릴 때 키보드가 바로 올라오게 만드는 속성
           onSaved: onSaved,   // 폼 저장 시 실행할 함수
           validator: validator,   // 폼 검증 시 실행할 함수
           initialValue: initialValue,
