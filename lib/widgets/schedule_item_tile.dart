@@ -13,7 +13,7 @@ import 'package:calendar_scheduler/widgets/schedule_card.dart';
 
 import 'package:provider/provider.dart';
 
-// 월간·주간 일정 목록에서 공통으로 사용하는 단일 일정 타일 위젯
+// 월간 및 주간 일정 목록에서 공통으로 사용하는 단일 일정 타일 위젯
 // (스와이프 삭제, 반복 일정 삭제 확인, 구글 일정 읽기 전용 안내, 탭 수정, 완료 체크 포함)
 class ScheduleItemTile extends StatelessWidget {
   final ScheduleModel schedule;
@@ -110,6 +110,9 @@ class ScheduleItemTile extends StatelessWidget {
           },
           onLongPress: () => _onDuplicateSchedule(context, provider),
           child: ScheduleCard(
+            displayDate: targetDate,
+            startDate: schedule.date,
+            endDate: schedule.endDate,
             startTime: schedule.startTime,
             endTime: schedule.endTime,
             startMinute: schedule.startMinute,
@@ -146,8 +149,16 @@ class ScheduleItemTile extends StatelessWidget {
       targetDate.month,
       targetDate.day + 1,
     );
+    final shiftedEndDate = schedule.endDate != null
+        ? DateTime.utc(
+            schedule.endDate!.year,
+            schedule.endDate!.month,
+            schedule.endDate!.day + 1,
+          )
+        : null;
     final movedSchedule = schedule.copyWith(
       date: nextDate,
+      endDate: shiftedEndDate,
       repeatType: RepeatType.none,
       repeatEndDate: null,
     );

@@ -50,6 +50,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
   String? content;   // 일정 내용 저장 변수
   RepeatType _repeatType = RepeatType.none;   // 선택된 일정 반복 주기
   late DateTime _selectedDate;   // 선택된 일정 날짜 (수정 시 날짜 변경 가능)
+  late DateTime _endDate;   // 일정 종료일 (Default: _selectedDate와 동일)
   late DateTime _repeatEndDate;   // 일정 반복 종료 날짜
   final TextEditingController _locationController = TextEditingController();   // 장소 (선택 사항)
   final TextEditingController _memoController = TextEditingController();   // 상세 메모 (선택 사항)
@@ -69,6 +70,14 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
       widget.selectedDate.month,
       widget.selectedDate.day,
     );
+
+    // 수정 모드일 경우 전달받은 일정 종료일을 UTC 자정 기준으로 초기화
+    if (widget.existingSchedule?.endDate != null) {
+      final savedEnd = widget.existingSchedule!.endDate!;
+      _endDate = DateTime.utc(savedEnd.year, savedEnd.month, savedEnd.day);
+    } else {
+      _endDate = _selectedDate;
+    }
 
     // 수정 모드일 경우 기존 일정 값 복원
     if (widget.existingSchedule != null) {
@@ -125,11 +134,45 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
     super.dispose();
   }
 
+  // 시작 시간 및 분을 바꾸기 직전의 일정 길이(분)를 유지한 채 자동으로 +1시간 보정하며 종료 시간 및 종료일을 함께 이동
+  void _shiftEndTimeWithDuration(int prevDurationMinutes) {
+    final safeDuration = prevDurationMinutes > 0 ? prevDurationMinutes : 60;
+    final startTotalMinutes = startTime * 60 + startMinute;
+    final newEndTotalMinutes = startTotalMinutes + safeDuration;
+
+    // 종료 시각이 시작 시각보다 이르거나 같으면 +1시간 보정
+    final extraDays = newEndTotalMinutes ~/ (24 * 60);
+    final remainderMinutes = newEndTotalMinutes % (24 * 60);
+
+    // 딱 자정(24:00)으로 떨어지는 경우: 당일 24:00으로 표시
+    if (extraDays == 1 && remainderMinutes == 0) {
+      _endDate = _selectedDate;
+      endTime = 24;
+      endMinute = 0;
+    // 23:15 ~ 23:45 시작이면 자동으로 다음 날 00:15 ~ 00:45로 보정
+    } else {
+      _endDate = DateTime.utc(
+        _selectedDate.year,
+        _selectedDate.month,
+        _selectedDate.day + extraDays,
+      );
+      endTime = remainderMinutes ~/ 60;
+      endMinute = remainderMinutes % 60;
+    }
+  }
+
+  // 현재 설정된 총 일정 길이(분) 계산 헬퍼
+  int _currentDurationMinutes() {
+    final dayDiff = _endDate.difference(_selectedDate).inDays;
+    final startTotal = startTime * 60 + startMinute;
+    final endTotal = dayDiff * 24 * 60 + endTime * 60 + endMinute;
+    return endTotal - startTotal;
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final accentColor = isDark ? darkPrimaryColor : primaryColor;
-    final mutedTextColor = isDark ? darkSubTextColor : subTextColor;
     final activeTagColor = hexToColor(colorToHex(_selectedColor), isDark: isDark);
     final l10n = AppLocalizations.of(context)!;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;   // 키보드 높이
@@ -272,22 +315,52 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                               mainAxisSize: MainAxisSize.min,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                // 일정 날짜 선택
-                                DatePickerCard(
-                                  selectedDate: _selectedDate,
-                                  onDateChanged: (newDate) {
-                                    setState(() {
-                                      _selectedDate = newDate;
-                                      // 반복 종료일이 새 시작일보다 이전이면 +7일로 보정
-                                      if (_repeatEndDate.isBefore(_selectedDate)) {
-                                        _repeatEndDate = DateTime.utc(
-                                          _selectedDate.year,
-                                          _selectedDate.month,
-                                          _selectedDate.day + 7,
-                                        );
-                                      }
-                                    });
-                                  },
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      // 일정 날짜 선택
+                                      child: DatePickerCard(
+                                        label: l10n.localeName == 'ko' ? '시작일' : 'Start Date',
+                                        compact: true,
+                                        selectedDate: _selectedDate,
+                                        onDateChanged: (newDate) {
+                                          setState(() {
+                                            _inlineErrorMessage = null;
+                                            final prevDiff = _endDate.difference(_selectedDate).inDays;
+                                            _selectedDate = newDate;
+                                            _endDate = DateTime.utc(
+                                              newDate.year,
+                                              newDate.month,
+                                              newDate.day + (prevDiff > 0 ? prevDiff : 0),
+                                            );
+                                            // 반복 종료일이 새 시작일보다 이전이면 +7일로 보정
+                                            if (_repeatEndDate.isBefore(_selectedDate)) {
+                                              _repeatEndDate = DateTime.utc(
+                                                _selectedDate.year,
+                                                _selectedDate.month,
+                                                _selectedDate.day + 7,
+                                              );
+                                            }
+                                          });
+                                        },
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12.0),
+                                    Expanded(
+                                      child: DatePickerCard(
+                                        label: l10n.localeName == 'ko' ? '종료일' : 'End Date',
+                                        compact: true,
+                                        selectedDate: _endDate,
+                                        firstDate: _selectedDate,
+                                        onDateChanged: (newEndDate) {
+                                          setState(() {
+                                            _inlineErrorMessage = null;
+                                            _endDate = newEndDate;
+                                          });
+                                        },
+                                      ),
+                                    ),
+                                  ],
                                 ),
                                 // 자주 쓰는 일정 템플릿
                                 if (!isGoogleEvent) ...[
@@ -364,30 +437,21 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                           label: l10n.startTimeLabel,
                                           selectedHour: startTime,
                                           selectedMinute: startMinute,
+                                          maxHour: 23,   // 시작 시간은 00시 ~ 23시까지만 표시
                                           onChanged: (pickedHour) {
                                             setState(() {
                                               _inlineErrorMessage = null;
+                                              final prevDuration = _currentDurationMinutes();
                                               startTime = pickedHour;
-                                              // 종료 시각이 시작 시각보다 이르거나 같으면 +1시간 보정
-                                              if (endTime * 60 + endMinute <=
-                                                      startTime * 60 + startMinute &&
-                                                  startTime < 24) {
-                                                endTime = startTime + 1;
-                                                endMinute = startMinute;
-                                              }
+                                              _shiftEndTimeWithDuration(prevDuration);
                                             });
                                           },
                                           onMinuteChanged: (pickedMinute) {
                                             setState(() {
                                               _inlineErrorMessage = null;
+                                              final prevDuration = _currentDurationMinutes();
                                               startMinute = pickedMinute;
-                                              // 분을 바꿨을 때 종료 시각이 시작 시각보다 이르거나 같아지면 보정
-                                              if (endTime * 60 + endMinute <=
-                                                      startTime * 60 + startMinute &&
-                                                  startTime < 24) {
-                                                endTime = startTime + 1;
-                                                endMinute = startMinute;
-                                              }
+                                              _shiftEndTimeWithDuration(prevDuration);
                                             });
                                           },
                                         ),
@@ -611,9 +675,9 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final accentColor = isDark ? darkPrimaryColor : primaryColor;
     final l10n = AppLocalizations.of(context)!;
-    
-    // 종일 일정이 아닐 때만 시작 및 종료 시간 역전 검사 (인라인 에러 배너로 표시)
-    if (!_isAllDay && endTime * 60 + endMinute <= startTime * 60 + startMinute) {
+    final isSameDay = _endDate == _selectedDate;
+    // 같은 날이고 종일 일정이 아닐 때만 시작 및 종료 시간 역전 검사 (인라인 에러 배너로 표시)
+    if (!_isAllDay && isSameDay && endTime * 60 + endMinute <= startTime * 60 + startMinute) {
       setState(() => _inlineErrorMessage = l10n.endTimeAfterStartError);
       return;
     }
@@ -652,6 +716,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
         if (isSameRepeatRule) {
           final updatedModel = oldSchedule.copyWith(
             date: _selectedDate,
+            endDate: _endDate.isAfter(_selectedDate) ? _endDate : null,
             startTime: finalStartTime,
             endTime: finalEndTime,
             startMinute: finalStartMinute,
@@ -718,6 +783,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
             baseSchedule: ScheduleModel(
               id: 'new_model',   // 임시 ID (어떤 값을 넣어도 서버에서 자동으로 생성된 값으로 대체)
               date: _selectedDate,
+              endDate: _endDate.isAfter(_selectedDate) ? _endDate : null,
               startTime: finalStartTime,
               endTime: finalEndTime,
               startMinute: finalStartMinute,
@@ -742,6 +808,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
           baseSchedule: ScheduleModel(
             id: 'new_model',   // 임시 ID (어떤 값을 넣어도 서버에서 자동으로 생성된 값으로 대체)
             date: _selectedDate,
+            endDate: _endDate.isAfter(_selectedDate) ? _endDate : null,
             startTime: finalStartTime,
             endTime: finalEndTime,
             startMinute: finalStartMinute,
@@ -794,9 +861,10 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
     formKey.currentState!.save();
 
     final l10n = AppLocalizations.of(context)!;
-    // 종일 일정이 아닐 때만 시간 역전 검사
-    if (!_isAllDay && endTime * 60 + endMinute <= startTime * 60 + startMinute) {
-      AppSnackBar.showError(context, l10n.endTimeAfterStartError);
+    final isSameDay = _endDate == _selectedDate;
+    // 같은 날이고 종일 일정이 아닐 때만 시작 및 종료 시간 역전 검사 (인라인 에러 배너로 표시)
+    if (!_isAllDay && isSameDay && endTime * 60 + endMinute <= startTime * 60 + startMinute) {
+      setState(() => _inlineErrorMessage = l10n.endTimeAfterStartError);
       return;
     }
 
@@ -823,6 +891,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
     final editedSource = ScheduleModel(
       id: isGoogleEvent ? 'google_new' : 'new_model',   // 임시 ID (어떤 값을 넣어도 서버에서 자동으로 생성된 값으로 대체)
       date: _selectedDate,
+      endDate: _endDate.isAfter(_selectedDate) ? _endDate : null,
       startTime: startTime,
       endTime: endTime,
       startMinute: startMinute,

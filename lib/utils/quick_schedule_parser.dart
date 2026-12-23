@@ -3,6 +3,7 @@ import 'package:calendar_scheduler/models/schedule_model.dart';
 
 class QuickParsedSchedule {
   final DateTime date;
+  final DateTime? endDate;
   final int startTime;
   final int startMinute;
   final int endTime;
@@ -12,6 +13,7 @@ class QuickParsedSchedule {
 
   const QuickParsedSchedule({
     required this.date,
+    this.endDate,
     required this.startTime,
     required this.startMinute,
     required this.endTime,
@@ -24,6 +26,7 @@ class QuickParsedSchedule {
     return ScheduleModel(
       id: 'new_model',
       date: date,
+      endDate: endDate,
       startTime: startTime,
       endTime: endTime,
       startMinute: startMinute,
@@ -183,6 +186,7 @@ class QuickScheduleParser {
     }
 
     // 시간 파싱 (범위 '10시~12시', '14:00-15:30' 또는 단일 '오후 3시 30분', '3pm', '19:30')
+    DateTime? parsedEndDate;
     int startHour = 9;
     int startMinute = 0;
     int endHour = 10;
@@ -221,9 +225,15 @@ class QuickScheduleParser {
         startMinute = _snapMinute(min1);
         endHour = _applyMeridiem(h2, m2);
         endMinute = _snapMinute(min2);
-        // '11시부터 2시까지'처럼 오전/오후 없이 종료 시각이 더 작으면 오후(+12시간)로 보정
-        if (m2 == null && endHour < startHour && endHour + 12 <= 23) {
-          endHour += 12;
+
+        // 종료 시각이 시작 시각보다 빠르면 다음 날(익일)로 넘어가는 야간 일정으로 자동 인식
+        if (endHour * 60 + endMinute <= startHour * 60 + startMinute) {
+          parsedEndDate = DateTime.utc(
+            parsedDate.year,
+            parsedDate.month,
+            parsedDate.day + 1
+          );
+          endHour = 0; endMinute = startMinute;
         }
         text = text.replaceFirst(rangeMatch.group(0)!, ' ');
       } else {
@@ -273,6 +283,7 @@ class QuickScheduleParser {
 
     return QuickParsedSchedule(
       date: parsedDate,
+      endDate: parsedEndDate,
       startTime: startHour.clamp(0, 23),
       startMinute: startMinute,
       endTime: endHour.clamp(0, 23),

@@ -8,6 +8,9 @@ import 'package:url_launcher/url_launcher.dart';
 
 // 일정 위젯
 class ScheduleCard extends StatelessWidget {
+  final DateTime? displayDate;   // 현재 달력에서 선택된 기준 날짜
+  final DateTime? startDate;   // 일정 시작일
+  final DateTime? endDate;   // 일정 종료일 (null이거나 startDate와 같으면 당일 일정)
   final int startTime;
   final int endTime;
   final int startMinute;
@@ -26,6 +29,9 @@ class ScheduleCard extends StatelessWidget {
 
   const ScheduleCard({
     super.key,
+    this.displayDate,
+    this.startDate,
+    this.endDate,
     required this.startTime,
     required this.endTime,
     required this.startMinute,
@@ -76,6 +82,9 @@ class ScheduleCard extends StatelessWidget {
                 const SizedBox(width: 12.0),
                 // 시작과 종료 시간을 보여주는 위젯
                 _Time(
+                  displayDate: displayDate,
+                  startDate: startDate,
+                  endDate: endDate,
                   startTime: startTime,
                   endTime: endTime,
                   startMinute: startMinute,
@@ -87,6 +96,8 @@ class ScheduleCard extends StatelessWidget {
                 const SizedBox(width: 16.0),
                 // 일정 내용, 메타 배지(D-Day·알림), 장소, 메모를 보여주는 위젯
                 _Content(
+                  startDate: startDate,
+                  endDate: endDate,
                   content: content,
                   location: location,
                   memo: memo,
@@ -184,6 +195,9 @@ class ScheduleCard extends StatelessWidget {
 
 // 시작과 종료 시간을 보여주는 위젯
 class _Time extends StatelessWidget {
+  final DateTime? displayDate;   // 현재 달력에서 선택된 기준 날짜
+  final DateTime? startDate;   // 일정 시작일
+  final DateTime? endDate;   // 일정 종료일 (null이거나 startDate와 같으면 당일 일정)
   final int startTime;   // 시작 시간
   final int endTime;   // 종료 시간
   final int startMinute;   // 종료 분
@@ -193,6 +207,9 @@ class _Time extends StatelessWidget {
   final bool isDone;   // 일정 완료 여부
 
   const _Time({
+    this.displayDate,
+    this.startDate,
+    this.endDate,
     required this.startTime,
     required this.endTime,
     required this.startMinute,
@@ -205,6 +222,7 @@ class _Time extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final isKo = l10n.localeName == 'ko';
     final textStyle = TextStyle(
       color: color,   // 전달받은 tagColor 사용
       fontSize: 16.0,
@@ -215,7 +233,7 @@ class _Time extends StatelessWidget {
 
     if (isAllDay) {
       return SizedBox(
-        width: 44.0,   // 일반 시간(09:00)과 가로 너비를 동일하게 맞춰 제목 시작선 정렬 유지
+        width: 48.0,   // 일반 시간(09:00)과 가로 너비를 동일하게 맞춰 제목 시작선 정렬 유지
         child: Center(
           child: Text(
             l10n.allDayLabel,
@@ -228,27 +246,70 @@ class _Time extends StatelessWidget {
       );
     }
 
+    // 숫자가 두 자릿수가 안 되면 0을 삽입
+    final startStr =
+        '${startTime.toString().padLeft(2, '0')}:${startMinute.toString().padLeft(2, '0')}';
+    final endStr =
+        '${endTime.toString().padLeft(2, '0')}:${endMinute.toString().padLeft(2, '0')}';
+
+    String topText = startStr;
+    String bottomText = endStr;
+    double topFontSize = 16.0;
+
+    if (displayDate != null && startDate != null && endDate != null) {
+      final current = DateTime.utc(displayDate!.year, displayDate!.month, displayDate!.day);
+      final sDay = DateTime.utc(startDate!.year, startDate!.month, startDate!.day);
+      final eDay = DateTime.utc(endDate!.year, endDate!.month, endDate!.day);
+      final dayDiff = eDay.difference(sDay).inDays;
+
+      if (dayDiff > 0) {
+        if (current == sDay) {
+          // 시작일: 23:00 / +1일 02:00
+          bottomText = isKo ? '+$dayDiff일 $endStr' : '+${dayDiff}d $endStr';
+        } else if (current == eDay) {
+          // 종료일: 전일 23:00 / ~ 02:00
+          topText = isKo
+              ? (dayDiff == 1 ? '전일 $startStr' : '${sDay.month}/${sDay.day}')
+              : (dayDiff == 1 ? 'Prev' : '${sDay.month}/${sDay.day}');
+          topFontSize = 12.5;
+          bottomText = '~ $endStr';
+        } else {
+          // 2박 3일 이상의 중간 날짜
+          topText = isKo ? '연속' : 'Multi';
+          topFontSize = 13.0;
+          bottomText = '${sDay.month}/${sDay.day}~${eDay.month}/${eDay.day}';
+        }
+      }
+    }
+
     // 시간을 위에서 아래로 배치
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          // 숫자가 두 자릿수가 안 되면 0을 삽입
-          '${startTime.toString().padLeft(2, '0')}:${startMinute.toString().padLeft(2, '0')}',
-          style: textStyle,
-        ),
-        Text(
-          // 숫자가 두 자릿수가 안 되면 0을 삽입
-          '${endTime.toString().padLeft(2, '0')}:${endMinute.toString().padLeft(2, '0')}',
-          style: textStyle.copyWith(fontSize: 10.0),
-        ),
-      ],
+    return SizedBox(
+      width: 48.0,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            topText,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: textStyle.copyWith(fontSize: topFontSize),
+          ),
+          Text(
+            bottomText,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: textStyle.copyWith(fontSize: 10.0),
+          ),
+        ],
+      ),
     );
   }
 }
 
 // 일정 내용, 상태 배지(D-Day·알림), 장소, 메모를 깔끔하게 분리해 보여주는 위젯
 class _Content extends StatelessWidget {
+  final DateTime? startDate;   // 일정 시작일
+  final DateTime? endDate;   // 일정 종료일 (null이거나 startDate와 같으면 당일 일정)
   final String content;   // 내용
   final String? location;   // 장소 (선택)
   final String? memo;   // 메모 (선택)
@@ -259,6 +320,8 @@ class _Content extends StatelessWidget {
   final String? ddayText;   // D-Day 배지
 
   const _Content({
+    this.startDate,
+    this.endDate,
     required this.content,
     this.location,
     this.memo,
@@ -273,10 +336,13 @@ class _Content extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final mutedColor = isDark ? darkSubTextColor : subTextColor;
+    final decoration = isDone ? TextDecoration.lineThrough : null;
     final hasLocation = location != null && location!.isNotEmpty;
     final hasMemo = memo != null && memo!.isNotEmpty;
-    final hasMetaRow = ddayText != null || hasReminder || hasLocation;
-    final decoration = isDone ? TextDecoration.lineThrough : null;
+    final isMultiDay = startDate != null && endDate != null &&
+        DateTime.utc(endDate!.year, endDate!.month, endDate!.day)
+        .isAfter(DateTime.utc(startDate!.year, startDate!.month, startDate!.day));
+    final hasMetaRow = isMultiDay || ddayText != null || hasReminder || hasLocation;
     
     // 최대한 넓게 확장
     return Expanded(
@@ -323,6 +389,23 @@ class _Content extends StatelessWidget {
               runSpacing: 4.0,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
+                // 기간 배지 표시
+                if (isMultiDay)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 2.0),
+                    decoration: BoxDecoration(
+                      color: color.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(5.0),
+                    ),
+                    child: Text(
+                      '${startDate!.month}/${startDate!.day} ~ ${endDate!.month}/${endDate!.day}',
+                      style: TextStyle(
+                        color: color,
+                        fontSize: 11.0,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
                 // D-Day 배지 표시 (isDday == true인 일정만 표시)
                 if (ddayText != null)
                   DdayBadge(

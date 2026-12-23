@@ -8,6 +8,7 @@ class CustomTimePicker extends StatelessWidget {
   final String label;   // 라벨 ('Start time', 'End time')
   final int selectedHour;   // 현재 선택된 시간 (0 ~ 24)
   final int selectedMinute;   // 현재 선택된 분 (00, 15, 30, 45)
+  final int maxHour;   // 시작 시간은 23, 종료 시간은 24
   final ValueChanged<int> onChanged;   // 시간 선택 완료 시 실행할 콜백
   final ValueChanged<int> onMinuteChanged;   // 분 선택 완료 시 실행할 콜백
 
@@ -16,6 +17,7 @@ class CustomTimePicker extends StatelessWidget {
     required this.label,
     required this.selectedHour,
     this.selectedMinute = 0,
+    this.maxHour = 24,
     required this.onChanged,
     required this.onMinuteChanged,
   });
@@ -154,7 +156,7 @@ class CustomTimePicker extends StatelessWidget {
                           child: CupertinoPicker(
                             itemExtent: 36.0,
                             scrollController: FixedExtentScrollController(
-                              initialItem: tempHour.clamp(0, 24),
+                              initialItem: tempHour.clamp(0, maxHour),
                             ),
                             onSelectedItemChanged: (index) {
                               setModalState(() {
@@ -163,7 +165,7 @@ class CustomTimePicker extends StatelessWidget {
                               });
                             },
                             children: List.generate(
-                              25,
+                              maxHour + 1,
                               (i) => Center(
                                 child: Text(
                                   // 시(Hour) 휠 텍스트 (한국어는 공백 없이 '09시', 영어는 '09 h')

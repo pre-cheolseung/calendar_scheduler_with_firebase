@@ -5,6 +5,7 @@ const Object _sentinel = Object();
 class ScheduleModel {
   final String id;
   final DateTime date;
+  final DateTime? endDate;   // 종료일 (null이거나 date와 같으면 당일 일정)
   final int startTime;
   final int endTime;
   final int startMinute;   // 시작 분 (0, 15, 30, 45)
@@ -23,6 +24,7 @@ class ScheduleModel {
   ScheduleModel({
     required this.id,
     required this.date,
+    this.endDate,
     required this.startTime,
     required this.endTime,
     this.startMinute = 0,
@@ -44,6 +46,9 @@ class ScheduleModel {
     required Map<String, dynamic> json,
   }) : id = json['id'],
       date = DateTime.parse(json['date']),
+      endDate = json['endDate'] != null
+          ? DateTime.tryParse(json['endDate'])
+          : null,
       startTime = json['startTime'],
       endTime = json['endTime'],
       startMinute = json['startMinute'] ?? 0,
@@ -69,14 +74,17 @@ class ScheduleModel {
     return {
       'id': id,
       'date': '${date.year}${date.month.toString().padLeft(2, '0')}${date.day.toString().padLeft(2, '0')}',
+      if (endDate != null)
+        'endDate':
+            '${endDate!.year}${endDate!.month.toString().padLeft(2, '0')}${endDate!.day.toString().padLeft(2, '0')}',
       'startTime': startTime,
       'endTime': endTime,
       'startMinute': startMinute,
       'endMinute': endMinute,
       if (repeatType != RepeatType.none) 'repeatType': repeatType.name,
       if (repeatType != RepeatType.none && repeatEndDate != null)
-      'repeatEndDate':
-          '${repeatEndDate!.year}${repeatEndDate!.month.toString().padLeft(2, '0')}${repeatEndDate!.day.toString().padLeft(2, '0')}',
+        'repeatEndDate':
+            '${repeatEndDate!.year}${repeatEndDate!.month.toString().padLeft(2, '0')}${repeatEndDate!.day.toString().padLeft(2, '0')}',
       'content': content,
       if (location != null && location!.isNotEmpty) 'location': location,
       if (memo != null && memo!.isNotEmpty) 'memo': memo,
@@ -93,6 +101,7 @@ class ScheduleModel {
   ScheduleModel copyWith({
     String? id,
     DateTime? date,
+    Object? endDate = _sentinel,
     int? startTime,
     int? endTime,
     int? startMinute,
@@ -111,6 +120,7 @@ class ScheduleModel {
     return ScheduleModel(
       id: id ?? this.id,
       date: date ?? this.date,
+      endDate: identical(endDate, _sentinel) ? this.endDate : endDate as DateTime?,
       startTime: startTime ?? this.startTime,
       endTime: endTime ?? this.endTime,
       startMinute: startMinute ?? this.startMinute,
@@ -143,5 +153,16 @@ class ScheduleModel {
     if (diff == 0) return 'D-Day';
     if (diff > 0) return 'D-$diff';
     return 'D+${diff.abs()}';
+  }
+
+  // 종료일 정규화 (없으면 시작일 반환)
+  DateTime get effectiveEndDate => endDate != null
+      ? DateTime.utc(endDate!.year, endDate!.month, endDate!.day)
+      : DateTime.utc(date.year, date.month, date.day);
+
+  // 하루를 넘기는 다일·야간 일정 여부
+  bool get isMultiDay {
+    final start = DateTime.utc(date.year, date.month, date.day);
+    return effectiveEndDate.isAfter(start);
   }
 }
