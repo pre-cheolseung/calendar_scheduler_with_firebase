@@ -38,7 +38,7 @@ class ScheduleSheetHeader extends StatelessWidget {
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton(
-                onPressed: () => FocusScope.of(context).unfocus(),
+                onPressed: () => FocusScope.of(context).unfocus(),   // 터치하면 키보드와 커서 숨김
                 style: TextButton.styleFrom(
                   padding: const EdgeInsets.symmetric(horizontal: 4.0),
                   minimumSize: Size.zero,
@@ -202,7 +202,7 @@ class ScheduleSwitchTile extends StatelessWidget {
                 activeThumbColor: isDark ? const Color(0xFF1E1E24) : Colors.white,
                 activeTrackColor: activeTrackColor,
                 onChanged: (val) {
-                  FocusScope.of(context).unfocus();
+                  FocusScope.of(context).unfocus();   // 터치하면 키보드와 커서 숨김
                   onChanged(val);
                 },
               ),

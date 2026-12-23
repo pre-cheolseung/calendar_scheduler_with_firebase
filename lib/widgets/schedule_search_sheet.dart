@@ -72,7 +72,7 @@ class _ScheduleSearchSheetState extends State<ScheduleSearchSheet> {
                       alignment: Alignment.centerRight,
                       child: IconButton(
                         onPressed: () {
-                          FocusScope.of(context).unfocus();
+                          FocusScope.of(context).unfocus();   // 터치하면 키보드와 커서 숨김
                           Navigator.of(context).pop();
                         },
                         icon: Icon(
@@ -191,7 +191,7 @@ class _ScheduleSearchSheetState extends State<ScheduleSearchSheet> {
     );
   }
 
-  // 검색 결과 카드 위젯
+  // 검색 결과 카드 위젯 (상단 날짜 헤더 + 메인 화면과 동일한 ScheduleCard 재사용)
   Widget _buildResultTile(
     BuildContext context,
     ScheduleProvider provider,
@@ -203,140 +203,56 @@ class _ScheduleSearchSheetState extends State<ScheduleSearchSheet> {
         ? (isDark ? darkGoogleEventColor : googleEventColor)
         : hexToColor(item.colorHex, isDark: isDark);
     final isKo = Localizations.localeOf(context).languageCode == 'ko';
-    final ddayText = item.ddayTextFor(item.date);
     final formattedDate = DateFormat(
       'yyyy-MM-dd (E)',
       isKo ? 'ko_KR' : 'en_US',
     ).format(item.date);
-    final startStr =
-        '${item.startTime.toString().padLeft(2, '0')}:${item.startMinute.toString().padLeft(2, '0')}';
-    final endStr =
-        '${item.endTime.toString().padLeft(2, '0')}:${item.endMinute.toString().padLeft(2, '0')}';
-    final timeRange = '$startStr - $endStr';
 
-    final hasLocation =
-        item.location != null && item.location!.trim().isNotEmpty;
-    final hasMemo = item.memo != null && item.memo!.trim().isNotEmpty;
-    final mutedTextColor = isDark ? darkSubTextColor : subTextColor;
-
-    return AnimatedOpacity(
-      duration: const Duration(milliseconds: 200),
-      opacity: item.isDone ? 0.55 : 1.0,
-      child: InkWell(
-        onTap: () {
-          FocusScope.of(context).unfocus();   // 완료 버튼을 눌렀을 때 키보드부터 먼저 숨김
-          // 결과 탭 시 해당 날짜로 달력 이동 후 홈 화면으로 전환
-          provider.changeSelectedDate(date: item.date);
-          provider.getSchedules(date: item.date);
-          Navigator.of(context).pop();
-        },
-        borderRadius: BorderRadius.circular(12.0),
-        child: Container(
-          padding: const EdgeInsets.all(14.0),
-          decoration: BoxDecoration(
-            color: isDark ? darkFieldFillColor : const Color(0xFFF5F6F8),
-            borderRadius: BorderRadius.circular(12.0),
-            border: Border.all(
-              color: isDark ? const Color(0xFF3A3A46) : Colors.grey.shade200,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4.0, bottom: 4.0),
+          child: Text(
+            formattedDate,
+            style: TextStyle(
+              color: isDark ? darkSubTextColor : subTextColor,
+              fontSize: 12.0,
+              fontWeight: FontWeight.w700,
             ),
           ),
-          child: Row(
-            children: [
-              // 일정 색상 태그 세로 바
-              Container(
-                width: 4.0,
-                height: (hasLocation || hasMemo) ? 54.0 : 38.0,
-                decoration: BoxDecoration(
-                  color: tagColor,
-                  borderRadius: BorderRadius.circular(2.0),
-                ),
-              ),
-              const SizedBox(width: 12.0),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            '$formattedDate  ·  $timeRange',
-                            style: TextStyle(
-                              color: tagColor,
-                              fontSize: 12.0,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                        if (ddayText != null) ...[
-                          const SizedBox(width: 6.0),
-                          DdayBadge(
-                            text: ddayText,
-                            color: tagColor,
-                          ),
-                        ],
-                      ],
-                    ),
-                    const SizedBox(height: 4.0),
-                    Row(
-                      children: [
-                        if (isGoogleEvent) ...[
-                          Image.asset(
-                            'assets/img/google_logo.png',
-                            height: 15.0,
-                            width: 15.0,
-                          ),
-                          const SizedBox(width: 6.0),
-                        ],
-                        Expanded(
-                          child: Text(
-                            item.content,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: isDark ? Colors.white.withValues(alpha: 0.92) : Colors.black87,
-                              fontSize: 15.0,
-                              fontWeight: FontWeight.w600,
-                              decoration: item.isDone
-                                  ? TextDecoration.lineThrough
-                                  : null,
-                              decorationColor: mutedTextColor,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (hasLocation || hasMemo) ...[
-                      const SizedBox(height: 4.0),
-                      Text(
-                        [
-                          if (hasLocation) '📍 ${item.location!.trim()}',
-                          if (hasMemo) '📝 ${item.memo!.trim()}',
-                        ].join('  '),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: mutedTextColor,
-                          fontSize: 12.0,
-                          decoration: item.isDone
-                              ? TextDecoration.lineThrough
-                              : null,
-                          decorationColor: mutedTextColor,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(width: 6.0),
-              Icon(
-                Icons.chevron_right,
-                color: mutedTextColor,
-              ),
-            ],
+        ),
+        GestureDetector(
+          onTap: () {
+            FocusScope.of(context).unfocus();   // 터치하면 키보드와 커서 숨김
+            // 결과 탭 시 해당 날짜로 달력 이동 후 홈 화면으로 전환
+            provider.changeSelectedDate(date: item.date);
+            provider.getSchedules(date: item.date);
+            Navigator.of(context).pop();
+          },
+          child: ScheduleCard(
+            displayDate: item.date,
+            startDate: item.date,
+            endDate: item.endDate,
+            startTime: item.startTime,
+            endTime: item.endTime,
+            startMinute: item.startMinute,
+            endMinute: item.endMinute,
+            content: item.content,
+            checklistTotal: item.checklist.length,
+            checklistDone: item.checklist.where((e) => e.isDone).length,
+            location: item.location,
+            memo: item.memo,
+            tagColor: tagColor,
+            isGoogleEvent: isGoogleEvent,
+            hasReminder: item.reminderMinutes != null,
+            isAllDay: item.isAllDay,
+            isDone: item.isDone,
+            ddayText: item.ddayTextFor(item.date),
+            onToggleDone: () => provider.toggleScheduleDone(item),
           ),
         ),
-      ),
+      ],
     );
   }
 }

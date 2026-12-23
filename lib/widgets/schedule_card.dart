@@ -401,7 +401,10 @@ class _Content extends StatelessWidget {
                 // 기간 배지 표시
                 if (isMultiDay)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 2.0),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6.0,
+                      vertical: 2.0,
+                    ),
                     decoration: BoxDecoration(
                       color: color.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(5.0),
@@ -409,7 +412,7 @@ class _Content extends StatelessWidget {
                     child: Text(
                       '${startDate!.month}/${startDate!.day} ~ ${endDate!.month}/${endDate!.day}',
                       style: TextStyle(
-                        color: color,
+                        color: color,   // 전달받은 tagColor 사용
                         fontSize: 11.0,
                         fontWeight: FontWeight.w700,
                       ),
@@ -422,7 +425,7 @@ class _Content extends StatelessWidget {
                     children: [
                       Icon(
                         Icons.checklist_rounded,
-                        color: color,
+                        color: color,   // 전달받은 tagColor 사용
                         size: 13.5,
                       ),
                       const SizedBox(width: 2.0),
@@ -461,7 +464,7 @@ class _Content extends StatelessWidget {
                         children: [
                           Icon(
                             Icons.location_on_outlined,
-                            color: color,
+                            color: color,   // 전달받은 tagColor 사용
                             size: 13.0,
                           ),
                           const SizedBox(width: 2.0),
@@ -494,7 +497,7 @@ class _Content extends StatelessWidget {
               children: [
                 Icon(
                   Icons.notes_rounded,
-                  color: mutedColor.withValues(alpha: 0.85),
+                  color: color,   // 전달받은 tagColor 사용
                   size: 13.0,
                 ),
                 const SizedBox(width: 4.0),

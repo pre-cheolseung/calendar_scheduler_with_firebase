@@ -87,6 +87,7 @@ class CustomTimePicker extends StatelessWidget {
 
   // 스크롤 휠 시간 선택 팝업 (실시간 반영 + 빈 공간 탭 시 유지)
   void _showPickerModal(BuildContext context) {
+    FocusManager.instance.primaryFocus?.unfocus();   // 포커스 해제
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final accentColor = isDark ? darkPrimaryColor : primaryColor;
     final mutedTextColor = isDark ? darkSubTextColor : subTextColor;
@@ -103,7 +104,7 @@ class CustomTimePicker extends StatelessWidget {
       builder: (_) {
         return StatefulBuilder(
           builder: (context, setModalState) {
-            FocusScope.of(context).unfocus();   // 터치하면 키보드와 커서 숨김
+            FocusManager.instance.primaryFocus?.unfocus();   // 포커스 해제
             return SizedBox(
               height: 260.0,
               child: Column(

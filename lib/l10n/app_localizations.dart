@@ -545,7 +545,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchHint.
   ///
   /// In en, this message translates to:
-  /// **'Search content, location, or memo...'**
+  /// **'Search by content, location, notes, or tasks...'**
   String get searchHint;
 
   /// No description provided for @searchResultsFound.

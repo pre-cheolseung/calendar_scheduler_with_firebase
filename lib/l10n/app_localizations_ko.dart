@@ -244,7 +244,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get searchSchedulesTooltip => '일정 검색';
 
   @override
-  String get searchHint => '내용, 장소 또는 메모 검색...';
+  String get searchHint => '내용, 장소, 메모 또는 할 일 검색...';
 
   @override
   String searchResultsFound(int count) {

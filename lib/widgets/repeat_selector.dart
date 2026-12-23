@@ -131,6 +131,7 @@ class RepeatSelector extends StatelessWidget {
 
   // 일정 반복 종료 날짜 선택 달력 팝업
   Future<void> _pickRepeatEndDate(BuildContext context) async {
+    FocusManager.instance.primaryFocus?.unfocus();   // 포커스 해제
     final picked = await showDatePicker(
       context: context,
       initialDate: repeatEndDate.isBefore(selectedDate)

@@ -106,7 +106,7 @@
   "ddayPastSection": "Past",
   "googleCalendarSynced": "Google Calendar synced!",
   "searchSchedulesTooltip": "Search schedules",
-  "searchHint": "Search content, location, or memo...",
+  "searchHint": "Search by content, location, notes, or tasks...",
   "searchResultsFound": "{count} found",
   "@searchResultsFound": {
     "placeholders": {

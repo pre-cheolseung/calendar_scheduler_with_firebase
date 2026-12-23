@@ -64,7 +64,13 @@ class GoogleSyncService {
       );
 
       final completedIds = await _getCompletedIds();
-      await _syncGoogleReminders(googleEventsMap, completedIds);   // 구글 일정 로컬 푸시 알림 동기화
+      // 구글 일정 로컬 푸시 알림 동기화
+      await _syncGoogleReminders(
+        googleEvents: googleEventsMap,
+        completedIds: completedIds,
+        firstDay: firstDay,
+        lastDay: lastDay,
+      );
 
       if (googleEventsMap.isEmpty) return false;
 
@@ -114,7 +120,13 @@ class GoogleSyncService {
       );
 
       final completedIds = await _getCompletedIds();
-      await _syncGoogleReminders(googleEventsMap, completedIds);   // 구글 일정 로컬 푸시 알림 동기화
+      // 구글 일정 로컬 푸시 알림 동기화
+      await _syncGoogleReminders(
+        googleEvents: googleEventsMap,
+        completedIds: completedIds,
+        firstDay: firstDay,
+        lastDay: lastDay,
+      );
 
       for (int day = 1; day <= lastDay.day; day++) {
         final date = DateTime.utc(firstDay.year, firstDay.month, day);
@@ -160,19 +172,31 @@ class GoogleSyncService {
   // 이미 완료 체크(isDone)된 구글 일정은 알림이 울리지 않도록 예약 취소
   // scheduleReminder 내부에서 이미 지난 시간은 자동으로 건너뛰고
   // 기존 예약이 있으면 덮어쓰므로 중복 울림 걱정 없이 안전하게 호출
-  Future<void> _syncGoogleReminders(
-    Map<DateTime, List<ScheduleModel>> googleEvents,
-    Set<String> completedIds,
-  ) async {
+  Future<void> _syncGoogleReminders({
+    required Map<DateTime, List<ScheduleModel>> googleEvents,
+    required Set<String> completedIds,
+    required DateTime firstDay,
+    required DateTime lastDay,
+  }) async {
+    final Set<String> validActiveIds = {};
+
     for (final list in googleEvents.values) {
       for (final googleSchedule in list) {
         final isDone = completedIds.contains(googleSchedule.id);
         if (!isDone && googleSchedule.reminderMinutes != null) {
+          validActiveIds.add(googleSchedule.id);
           await NotificationService.instance.scheduleReminder(googleSchedule);
         } else {
           await NotificationService.instance.cancelReminder(googleSchedule.id);
         }
       }
     }
+
+    // 구글 캘린더 외부(웹/타 기기)에서 삭제되어 이번 조회 결과에 없는 구글 알림도 기기에서 제거
+    await NotificationService.instance.pruneStaleGoogleReminders(
+      validActiveGoogleIds: validActiveIds,
+      firstDay: firstDay,
+      lastDay: lastDay,
+    );
   }
 }

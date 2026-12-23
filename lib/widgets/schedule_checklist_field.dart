@@ -6,11 +6,13 @@ import 'package:calendar_scheduler/models/checklist_item.dart';
 
 // 체크리스트 (할 일 항목) 선택 입력 위젯
 class ScheduleChecklistField extends StatefulWidget {
+  final FocusNode? focusNode;   // FocusNode 관련 속성
   final List<ScheduleChecklistItem> items;
   final ValueChanged<List<ScheduleChecklistItem>> onChanged;
 
   const ScheduleChecklistField({
     super.key,
+    this.focusNode,
     required this.items,
     required this.onChanged,
   });

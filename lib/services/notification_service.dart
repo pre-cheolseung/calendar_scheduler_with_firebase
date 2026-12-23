@@ -145,6 +145,7 @@ class NotificationService {
       //     : timeInfo,
       body: parts.join(' · '),   // 둘째 줄(본문): 시간 범위 및 장소, 알림 출처
       scheduledDate: tz.TZDateTime.from(notifyTime, tz.local),
+      payload: '${schedule.id}|${schedule.date.toIso8601String().split('T').first}',   // 어떤 일정의 알림인지 식별
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           'schedule_reminders',
@@ -162,6 +163,47 @@ class NotificationService {
   // 일정 수정 및 삭제 시 기존 알림 취소
   Future<void> cancelReminder(String scheduleId) async {
     await _plugin.cancel(id: _toNotificationId(scheduleId));
+  }
+
+  // 지정된 조회 기간(firstDay ~ lastDay) 내의 예약된 구글 알림 중,
+  // 현재 유효한 구글 일정 ID 목록에 없는 삭제된 알림만 기기에서 제거
+  Future<void> pruneStaleGoogleReminders({
+    required Set<String> validActiveGoogleIds,
+    required DateTime firstDay,
+    required DateTime lastDay,
+  }) async {
+    final pending = await _plugin.pendingNotificationRequests();
+    final startBound = DateTime.utc(firstDay.year, firstDay.month, firstDay.day);
+    final endBound = DateTime.utc(lastDay.year, lastDay.month, lastDay.day);
+
+    for (final req in pending) {
+      final payload = req.payload;
+      // 구버전(payload == null) 예약 중 브리핑 알림(_dailyBriefingId)이 아니면서 구글 알림 표시가 있는 항목 정리
+      if (payload == null) {
+        if (req.id != _dailyBriefingId && (req.body?.contains('Google Calendar') ?? false)) {
+          await _plugin.cancel(id: req.id);
+        }
+        continue;
+      }
+
+      final parts = payload.split('|');
+      final scheduleId = parts[0];
+
+      // 날짜 정보가 함께 저장된 경우, 현재 조회 중인 월(firstDay ~ lastDay) 범위 밖의 알림은 건드리지 않음
+      if (parts.length >= 2) {
+        final eventDate = DateTime.tryParse(parts[1]);
+        if (eventDate != null) {
+          final normDate = DateTime.utc(eventDate.year, eventDate.month, eventDate.day);
+          if (normDate.isBefore(startBound) || normDate.isAfter(endBound)) {
+            continue;
+          }
+        }
+      }
+
+      if (!validActiveGoogleIds.contains(scheduleId)) {
+        await _plugin.cancel(id: req.id);
+      }
+    }
   }
 
   // 로그아웃 및 회원탈퇴 시 모든 예약 알림 일괄 취소

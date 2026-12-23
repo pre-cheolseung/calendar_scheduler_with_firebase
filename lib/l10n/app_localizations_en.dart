@@ -247,7 +247,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchSchedulesTooltip => 'Search schedules';
 
   @override
-  String get searchHint => 'Search content, location, or memo...';
+  String get searchHint => 'Search by content, location, notes, or tasks...';
 
   @override
   String searchResultsFound(int count) {

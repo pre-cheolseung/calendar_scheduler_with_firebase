@@ -679,13 +679,13 @@ class ScheduleProvider extends ChangeNotifier {
     notifyListeners();   // 화면 리빌드 (build 함수 재실행)
 
     try {
+      await NotificationService.instance.cancelReminder(id);   // API 호출 전 알림부터 즉시 취소
       if (id.startsWith('google_')) {
         await _googleSyncHelper.deleteEvent(id);
         await _googleSyncHelper.setGoogleEventDone(id, false);
       } else {
         await scheduleRepository.deleteSchedule(id: id);   // API 요청
       }
-      await NotificationService.instance.cancelReminder(id);   // 서버 삭제 후 알림 삭제
     } catch (e) {
       if (targetSchedule != null) {
         // 실패 시 원래 상태로 롤백

@@ -57,6 +57,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
   late DateTime _selectedDate;   // 선택된 일정 날짜 (수정 시 날짜 변경 가능)
   late DateTime _endDate;   // 일정 종료일 (Default: _selectedDate와 동일)
   late DateTime _repeatEndDate;   // 일정 반복 종료 날짜
+  final ScrollController _scrollController = ScrollController();   // 스크롤
   final TextEditingController _locationController = TextEditingController();   // 장소 (선택 사항)
   final TextEditingController _memoController = TextEditingController();   // 상세 메모 (선택 사항)
   final TextEditingController _contentController = TextEditingController();   // 자주 쓰는 일정 템플릿
@@ -64,6 +65,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
   bool _isDday = false;   // D-Day 배지 표시 상태 변수
   bool _isLoading = false;   // 저장 중 로딩 상태 변수
   bool _isSavedAndClosing = false;   // 저장 완료 후 닫히는 중에는 모든 경고 배너 숨김
+  final FocusNode _contentFocusNode = FocusNode();   // FocusNode 관련 속성
   String? _inlineErrorMessage;   // 모달 시트 뒤로 가려지지 않는 인라인 에러 메시지 변수
 
   @override
@@ -76,6 +78,13 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
       widget.selectedDate.month,
       widget.selectedDate.day,
     );
+
+    // 새 일정을 등록할 경우 TextField autofocus 활성화
+    if (widget.existingSchedule == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _contentFocusNode.requestFocus();
+      });
+    }
 
     // 수정 모드일 경우 전달받은 일정 종료일을 UTC 자정 기준으로 초기화
     if (widget.existingSchedule?.endDate != null) {
@@ -138,6 +147,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
     _locationController.dispose();
     _memoController.dispose();
     _contentController.dispose();
+    _contentFocusNode.dispose();
     super.dispose();
   }
 
@@ -221,7 +231,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                 alignment: Alignment.bottomCenter,
                 child: GestureDetector(
                   behavior: HitTestBehavior.translucent,
-                  onTap: () => FocusScope.of(context).unfocus(),
+                  onTap: () => FocusScope.of(context).unfocus(),   // 터치하면 키보드와 커서 숨김
                   child: Container(
                     // 화면 상단 10% 여백 확보 (최대 90% 높이)
                     constraints: BoxConstraints(
@@ -255,7 +265,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                           showDoneButton: bottomInset > 0,   // 좌측: 키보드가 올라왔을 때만 [완료] 버튼 표시
                           isLoading: _isLoading,
                           onCopyPressed: () {
-                            FocusScope.of(context).unfocus();
+                            FocusScope.of(context).unfocus();   // 터치하면 키보드와 커서 숨김
                             formKey.currentState?.save();
                             ScheduleShareHelper.copyToClipboard(
                               context,
@@ -272,7 +282,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                             );
                           },
                           onSharePressed: () {
-                            FocusScope.of(context).unfocus();
+                            FocusScope.of(context).unfocus();   // 터치하면 키보드와 커서 숨김
                             formKey.currentState?.save();
                             ScheduleShareHelper.share(
                               date: _selectedDate,
@@ -332,6 +342,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                           child: SingleChildScrollView(
                             // 맨 위에서 아래로 당길 때 바텀 시트 닫힘 전달
                             physics: const ClampingScrollPhysics(),
+                            controller: _scrollController,
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -339,7 +350,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                 // 일정 내용 입력창
                                 CustomTextField(
                                   key: ValueKey('content_$_templateApplyCount'),   // 새 일정일 때만 자동 포커스
-                                  autofocus: widget.existingSchedule == null,
+                                  focusNode: _contentFocusNode,   // FocusNode 관련 속성
                                   label: l10n.contentLabel,
                                   isTime: false,
                                   // 기존 내용을 미리 입력
@@ -374,6 +385,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                     },
                                     onApplyTemplate: (template) {
                                       setState(() {
+                                        _contentFocusNode.unfocus();   // content Focus 해제
                                         _inlineErrorMessage = null;
                                         _isAllDay = false;   // 템플릿 적용 시 시간 일정으로 전환
                                         content = template.content;
@@ -399,6 +411,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                     activeTrackColor: activeTagColor,
                                     onChanged: (val) {
                                       setState(() {
+                                        _contentFocusNode.unfocus();   // content Focus 해제
                                         _inlineErrorMessage = null;
                                         _isAllDay = val;
                                         if (_isAllDay) {
@@ -425,6 +438,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                         selectedDate: _selectedDate,
                                         onDateChanged: (newDate) {
                                           setState(() {
+                                            _contentFocusNode.unfocus();   // content Focus 해제
                                             _inlineErrorMessage = null;
                                             final prevDiff = _endDate.difference(_selectedDate).inDays;
                                             _selectedDate = newDate;
@@ -455,6 +469,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                         firstDate: _selectedDate,
                                         onDateChanged: (newEndDate) {
                                           setState(() {
+                                            _contentFocusNode.unfocus();   // content Focus 해제
                                             _inlineErrorMessage = null;
                                             _endDate = newEndDate;
                                           });
@@ -523,6 +538,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                           maxHour: 23,   // 시작 시간은 00시 ~ 23시까지만 표시
                                           onChanged: (pickedHour) {
                                             setState(() {
+                                              _contentFocusNode.unfocus();   // content Focus 해제
                                               _inlineErrorMessage = null;
                                               final prevDuration = _currentDurationMinutes();
                                               startTime = pickedHour;
@@ -531,6 +547,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                           },
                                           onMinuteChanged: (pickedMinute) {
                                             setState(() {
+                                              _contentFocusNode.unfocus();   // content Focus 해제
                                               _inlineErrorMessage = null;
                                               final prevDuration = _currentDurationMinutes();
                                               startMinute = pickedMinute;
@@ -548,6 +565,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                           selectedMinute: endMinute,
                                           onChanged: (pickedHour) {
                                             setState(() {
+                                              _contentFocusNode.unfocus();   // content Focus 해제
                                               _inlineErrorMessage = null;
                                               endTime = pickedHour;
                                               if (endTime == 24) endMinute = 0;
@@ -555,6 +573,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                           },
                                           onMinuteChanged: (pickedMinute) {
                                             setState(() {
+                                              _contentFocusNode.unfocus();   // content Focus 해제
                                               _inlineErrorMessage = null;
                                               endMinute = endTime == 24 ? 0 : pickedMinute;
                                             });
@@ -577,7 +596,10 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                       setState(() => _repeatType = type);
                                     },
                                     onEndDateChanged: (date) {
-                                      setState(() => _repeatEndDate = date);
+                                      setState(() {
+                                        _contentFocusNode.unfocus();   // content Focus 해제
+                                        _repeatEndDate = date;
+                                      });
                                     },
                                   ),
                                 ],
@@ -622,12 +644,6 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                     }
                                   },
                                 ),
-                                const SizedBox(height: 10.0),
-                                // 장소 및 메모 선택 입력 위젯
-                                ScheduleExtraFields(
-                                  locationController: _locationController,
-                                  memoController: _memoController,
-                                ),
                                 // 체크리스트 선택 입력 위젯
                                 if (!isGoogleEvent) ...[
                                   const SizedBox(height: 10.0),
@@ -636,6 +652,12 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                     onChanged: (updated) => setState(() => _checklist = updated),
                                   ),
                                 ],
+                                const SizedBox(height: 10.0),
+                                // 장소 및 메모 선택 입력 위젯
+                                ScheduleExtraFields(
+                                  locationController: _locationController,
+                                  memoController: _memoController,
+                                ),
                                 const SizedBox(height: 10.0),
                                 // D-Day 토글 스위치 카드
                                 ScheduleSwitchTile(
@@ -752,7 +774,16 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
 
   void onSavePressed(BuildContext context) async {
     FocusScope.of(context).unfocus();   // 저장 버튼을 눌렀을 때 키보드부터 먼저 숨김
-    if (!formKey.currentState!.validate()) return;
+    if (!formKey.currentState!.validate()) {
+      if (_scrollController.hasClients) {
+        _scrollController.animateTo(
+          0.0,
+          duration: const Duration(milliseconds: 500),
+          curve: Curves.easeOut,
+        );
+      }
+      return;
+    }
     formKey.currentState!.save();
 
     // debugPrint('startTime: $startTime');   // 시작 시간 출력
@@ -948,7 +979,16 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
   // 현재 일정을 다른 날짜로 복제하여 새 일정으로 생성
   Future<void> _onDuplicatePressed(BuildContext context) async {
     FocusScope.of(context).unfocus();   // 저장 버튼을 눌렀을 때 키보드부터 먼저 숨김
-    if (!formKey.currentState!.validate()) return;
+    if (!formKey.currentState!.validate()) {
+      if (_scrollController.hasClients) {
+        _scrollController.animateTo(
+          0.0,
+          duration: const Duration(milliseconds: 500),
+          curve: Curves.easeOut,
+        );
+      }
+      return;
+    }
     formKey.currentState!.save();
 
     final l10n = AppLocalizations.of(context)!;

@@ -81,7 +81,7 @@
   "noDdaySchedules": "등록된 D-Day 일정이 없습니다!\n일정 등록 시 'D-Day 배지 표시'를 켜보세요!",
   "ddayPastSection": "지난 D-Day",
   "searchSchedulesTooltip": "일정 검색",
-  "searchHint": "내용, 장소 또는 메모 검색...",
+  "searchHint": "내용, 장소, 메모 또는 할 일 검색...",
   "searchResultsFound": "검색 결과 {count}건",
   "searchEnterKeyword": "검색어를 입력해 주세요!",
   "searchNoMatching": "일치하는 일정이 없습니다!",

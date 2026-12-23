@@ -81,6 +81,7 @@ An app for saving and viewing schedules by date and time.
     - Set default notification time automatically
   - Location and notes can be included
     - View the location tab directly in the map app
+  - To-Do items can be listed
   - Schedule tag color can be specified
   - Push notifications available before the schedule starts
 - Store the schedule in an SQLite database or on a server
@@ -148,6 +149,7 @@ An app for saving and viewing schedules by date and time.
     - 기본 알림 시간 자동 설정
   - 장소 및 메모 기재 가능
     - 일정의 장소 탭 시 지도 앱에서 바로 확인 가능
+  - 할 일 기재 가능
   - 일정 태그 색상 지정 가능
   - 일정 시작 전 푸시 알림 가능
 - 일정을 SQLite 데이터베이스에 저장하거나 서버에 저장

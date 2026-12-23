@@ -5,7 +5,7 @@ import 'package:calendar_scheduler/models/schedule_model.dart';
 class ScheduleSearchHelper {
   ScheduleSearchHelper._();
 
-  // 키워드가 포함된 일정 검색 (날짜순 -> 시작 시간순 정렬)
+  // 키워드가 포함된 일정 검색 (날짜순 -> 시작 시간순 정렬, 연속 일정 중복 제거)
   static List<ScheduleModel> search(
     Map<DateTime, List<ScheduleModel>> cache,
     String query,
@@ -14,12 +14,24 @@ class ScheduleSearchHelper {
     if (trimmed.isEmpty) return [];
 
     final List<ScheduleModel> results = [];
+    final Set<String> seenIds = {};
 
     for (final schedules in cache.values) {
       for (final item in schedules) {
-        if (item.content.toLowerCase().contains(trimmed) ||
-            (item.location?.toLowerCase().contains(trimmed) ?? false) ||
-            (item.memo?.toLowerCase().contains(trimmed) ?? false)) {
+        if (!seenIds.add(item.id)) continue;   // 연속 일정 중복 노출 차단
+
+        final matchesContent = item.content.toLowerCase().contains(trimmed);
+        final matchesLocation =
+            item.location?.toLowerCase().contains(trimmed) ?? false;
+        final matchesMemo =
+            item.memo?.toLowerCase().contains(trimmed) ?? false;
+        final matchesChecklist = item.checklist
+            .any((c) => c.title.toLowerCase().contains(trimmed));
+
+        if (matchesContent ||
+            matchesLocation ||
+            matchesMemo ||
+            matchesChecklist) {
           results.add(item);
         }
       }
@@ -29,9 +41,8 @@ class ScheduleSearchHelper {
     results.sort((a, b) {
       final dateCompare = a.date.compareTo(b.date);
       if (dateCompare != 0) return dateCompare;
-      final startCompare = (a.startTime * 60 + a.startMinute)
+      return (a.startTime * 60 + a.startMinute)
           .compareTo(b.startTime * 60 + b.startMinute);
-      return startCompare;
     });
 
     return results;
@@ -46,9 +57,12 @@ class ScheduleSearchHelper {
     if (target.repeatType != RepeatType.none) return true;
 
     // 구버전 데이터 호환: repeatType 필드가 없더라도 시간 및 내용이 같은 일정이 2개 이상이면 반복 일정
+    final Set<String> seenIds = {};
     int matchCount = 0;
+    
     for (final schedules in cache.values) {
       for (final item in schedules) {
+        if (!seenIds.add(item.id)) continue;   // 연속 일정이 자기 자신과 중복 카운트되는 현상 방지
         if (item.startTime == target.startTime &&
             item.endTime == target.endTime &&
             item.startMinute == target.startMinute &&

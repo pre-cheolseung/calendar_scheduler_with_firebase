@@ -155,7 +155,7 @@ class _ScheduleTemplateBarState extends State<ScheduleTemplateBar> {
               padding: const EdgeInsets.only(left: 8.0),
               child: GestureDetector(
                 onTap: () {
-                  FocusScope.of(context).unfocus();
+                  FocusScope.of(context).unfocus();   // 터치하면 키보드와 커서 숨김
                   setState(() => _selectedTemplateId = item.id);
                   widget.onApplyTemplate(item);
                   AppSnackBar.showSuccess(context, l10n.templateApplied);
@@ -228,7 +228,7 @@ class _ScheduleTemplateBarState extends State<ScheduleTemplateBar> {
   }
 
   Future<void> _saveCurrentAsTemplate() async {
-    FocusScope.of(context).unfocus();
+    FocusScope.of(context).unfocus();   // 터치하면 키보드와 커서 숨김
     final l10n = AppLocalizations.of(context)!;
     final candidate = widget.onBuildCurrentTemplate();
 
