@@ -225,6 +225,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get weekView => 'Week';
 
   @override
+  String get timelineView => 'Timeline';
+
+  @override
+  String get listView => 'List';
+
+  @override
+  String get timelineAllDaySection => 'All-day';
+
+  @override
   String get syncGoogleCalendarTooltip => 'Sync Google Calendar';
 
   @override

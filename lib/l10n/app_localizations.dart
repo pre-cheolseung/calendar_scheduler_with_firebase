@@ -500,6 +500,24 @@ abstract class AppLocalizations {
   /// **'Week'**
   String get weekView;
 
+  /// No description provided for @timelineView.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline'**
+  String get timelineView;
+
+  /// No description provided for @listView.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get listView;
+
+  /// No description provided for @timelineAllDaySection.
+  ///
+  /// In en, this message translates to:
+  /// **'All-day'**
+  String get timelineAllDaySection;
+
   /// No description provided for @syncGoogleCalendarTooltip.
   ///
   /// In en, this message translates to:

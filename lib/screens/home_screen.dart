@@ -8,13 +8,13 @@ import 'package:calendar_scheduler/l10n/app_localizations.dart';
 import 'package:calendar_scheduler/models/schedule_model.dart';
 import 'package:calendar_scheduler/providers/auth_provider.dart';
 import 'package:calendar_scheduler/providers/schedule_provider.dart';
-import 'package:calendar_scheduler/providers/theme_provider.dart';
 import 'package:calendar_scheduler/utils/repeat_date_helper.dart';
 import 'package:calendar_scheduler/widgets/account_dialog_helper.dart';
 import 'package:calendar_scheduler/widgets/app_dialog.dart';
 import 'package:calendar_scheduler/widgets/app_lifecycle_observer.dart';
 import 'package:calendar_scheduler/widgets/app_snack_bar.dart';
 import 'package:calendar_scheduler/widgets/category_filter_bar.dart';
+import 'package:calendar_scheduler/widgets/daily_timeline_view.dart';
 import 'package:calendar_scheduler/widgets/dday_list_sheet.dart';
 import 'package:calendar_scheduler/widgets/home_top_bar.dart';
 import 'package:calendar_scheduler/widgets/loading_overlay.dart';
@@ -39,7 +39,8 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final Map<String, GlobalKey> _scheduleItemKeys = {};   // 스케줄 카드 키
-  CalendarFormat _calendarFormat = CalendarFormat.month;   // 기본값은 월간 달력(month), 전환 시 주간 달력(week)
+  CalendarFormat _calendarFormat = CalendarFormat.month;   // Default: 월간 달력(month), 전환 시 주간 달력(week)
+  bool _isTimelineView = false;   // 현재 일간 타임라인 뷰 여부
   bool _isLoading = false;   // 탈퇴 처리 중 로딩 상태 변수
   String? _selectedFilter;   // 카테고리 필터 상태 변수
   Timer? _syncTimer;   // 3분 주기 구글 캘린더 자동 동기화 타이머
@@ -74,20 +75,11 @@ class _HomeScreenState extends State<HomeScreen> {
     final isGoogleUser = context.watch<AuthProvider>().isGoogleUser;   // Provider 변경이 있을 때마다 build 함수 재실행
     final selectedDate = provider.selectedDate;   // 선택된 날짜
     final schedules = provider.cache[selectedDate] ?? [];   // 선택된 날짜에 해당되는 일정들
-    final isWeekMode = _calendarFormat == CalendarFormat.week;
-    // 주간 모드일 때는 이번 주 7일 중 현재 필터에 맞는 일정 개수를 합산
-    final startWeekOnMonday = context.watch<ThemeProvider>().startWeekOnMonday;
-    final weekTotalCount = RepeatDateHelper.getWeekDays(
-      selectedDate,
-      startOnMonday: startWeekOnMonday,
-    ).fold<int>(
-      0,
-      (sum, day) =>
-          sum +
-          (provider.cache[day] ?? [])
-              .where((s) => CategoryFilterBar.matchesFilter(s, _selectedFilter))
-              .length,
-    );
+    // 달력 모드
+    final currentViewMode = _isTimelineView
+        ? 'timeline'
+        : (_calendarFormat == CalendarFormat.week ? 'week' : 'month');
+    final isWeekMode = !_isTimelineView && _calendarFormat == CalendarFormat.week;
     // 선택된 필터에 따라 일정 목록 필터링 (월간 및 주간 공용)
     final filteredSchedules = schedules
         .where((s) => CategoryFilterBar.matchesFilter(s, _selectedFilter))
@@ -136,16 +128,24 @@ class _HomeScreenState extends State<HomeScreen> {
                   // 상단 유틸리티 바 (Today 이동 + Month 및 Week 전환 + 일정 검색)
                   HomeTopBar(
                     selectedDate: selectedDate,
-                    calendarFormat: _calendarFormat,
                     onTodayPressed: () {
                       final today = RepeatDateHelper.normalizeDate(DateTime.now());
                       onDaySelected(today, today, context);
                     },
-                    onFormatToggled: () {
+                    viewMode: currentViewMode,
+                    onViewModeChanged: (mode) {
                       setState(() {
-                        _calendarFormat = _calendarFormat == CalendarFormat.month
-                            ? CalendarFormat.week
-                            : CalendarFormat.month;
+                        if (mode == 'month') {
+                          _isTimelineView = false;
+                          _calendarFormat = CalendarFormat.month;
+                        } else if (mode == 'week') {
+                          _isTimelineView = false;
+                          _calendarFormat = CalendarFormat.week;
+                        // 시간표 공간을 넓게 확보하기 위해 주간 1줄로 자동 전환
+                        } else if (mode == 'timeline') {
+                          _isTimelineView = true;
+                          _calendarFormat = CalendarFormat.week;
+                        }
                       });
                     },
                     onRefreshPressed: isGoogleUser ? _onRefreshGoogle : null,
@@ -193,6 +193,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     onFormatChanged: (format) {
                       setState(() {
                         _calendarFormat = format;
+                        if (format == CalendarFormat.month) {
+                          _isTimelineView = false;   // 달력 스와이프로 월간을 펼치면 리스트 보기로 자연스럽게 복귀
+                        }
                       });
                     },
                     // 날짜가 선택될 때마다 실행할 함수
@@ -223,7 +226,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         onDaySelected(targetDay, targetDay, context);
                       }
                     },
-                    // 달력 상단 연·월 타이틀 탭 시 빠른 연·월 점프
+                    // 달력 상단 연, 월 타이틀 탭 시 빠른 연, 월 점프
                     onMonthJump: (pickedMonth) {
                       final now = DateTime.now();
                       final targetDay = (pickedMonth.year == now.year &&
@@ -244,7 +247,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   // 선택 날짜와 해당되는 일정을 보여주는 위젯
                   TodayBanner(
                     selectedDate: selectedDate,
-                    count: isWeekMode ? weekTotalCount : filteredSchedules.length,   // 일정 개수 입력
+                    count: filteredSchedules.length,   // 일정 개수 입력
                     showCopyButton: !isWeekMode,
                     onPrevPressed: () {
                       final step = isWeekMode ? 7 : 1;
@@ -323,6 +326,15 @@ class _HomeScreenState extends State<HomeScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final accentColor = isDark ? darkPrimaryColor : primaryColor;
 
+    // 타임라인 모드일 경우 월간 및 주간 구분 없이 선택 날짜의 24시간 시간표 표시 (상단 카테고리 필터까지 자동 반영)
+    if (_isTimelineView) {
+      return DailyTimelineView(
+        selectedDate: selectedDate,
+        schedules: schedules,
+      );
+    }
+
+    // 타임라인이 아니면서 주간 모드일 때 이번 주 7일 그룹 리스트 표시
     if (_calendarFormat == CalendarFormat.week) {
       return WeeklyScheduleList(
         selectedDate: selectedDate,

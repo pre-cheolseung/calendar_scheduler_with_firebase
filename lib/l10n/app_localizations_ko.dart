@@ -222,6 +222,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get weekView => '주간';
 
   @override
+  String get timelineView => '타임라인';
+
+  @override
+  String get listView => '리스트';
+
+  @override
+  String get timelineAllDaySection => '종일 일정';
+
+  @override
   String get syncGoogleCalendarTooltip => 'Google 캘린더 동기화';
 
   @override

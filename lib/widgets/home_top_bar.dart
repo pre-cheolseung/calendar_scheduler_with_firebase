@@ -11,31 +11,30 @@ import 'package:calendar_scheduler/widgets/app_dialog.dart';
 import 'package:calendar_scheduler/widgets/app_snack_bar.dart';
 
 import 'package:provider/provider.dart';
-import 'package:table_calendar/table_calendar.dart';
 
 // 홈 상단 Today 이동 버튼, 일정 검색 바
 class HomeTopBar extends StatelessWidget {
   final DateTime selectedDate;
-  final CalendarFormat calendarFormat;   // 현재 달력 보기 모드 (월간 및 주간)
   final VoidCallback onTodayPressed;   // 'Today' 버튼 콜백
-  final VoidCallback onFormatToggled;   // 모드 전환 버튼 콜백
+  final ValueChanged<String> onViewModeChanged;   // 모드 전환 버튼 콜백
+  final VoidCallback? onRefreshPressed;   // 구글 새로고침 콜백
   final VoidCallback onDdayPressed;   // D-Day 모아보기 버튼 콜백
   final VoidCallback onSearchPressed;   // 일정 검색 버튼 콜백
   final VoidCallback onLogoutPressed;   // 로그아웃 콜백
   final VoidCallback onDeleteAccountPressed;   // 계정 삭제 콜백
-  final VoidCallback? onRefreshPressed;   // 구글 새로고침 콜백
+  final String viewMode;   // 'month', 'week', 'timeline'
 
   const HomeTopBar({
     super.key,
     required this.selectedDate,
-    required this.calendarFormat,
     required this.onTodayPressed,
+    required this.onViewModeChanged,
+    this.onRefreshPressed,
     required this.onDdayPressed,
-    required this.onFormatToggled,
     required this.onSearchPressed,
     required this.onLogoutPressed,
     required this.onDeleteAccountPressed,
-    this.onRefreshPressed,
+    required this.viewMode,
   });
 
   @override
@@ -44,7 +43,6 @@ class HomeTopBar extends StatelessWidget {
     final accentColor = isDark ? darkPrimaryColor : primaryColor;
     final mutedTextColor = isDark ? darkSubTextColor : subTextColor;
     final l10n = AppLocalizations.of(context)!;
-    final isWeekMode = calendarFormat == CalendarFormat.week;
 
     // 상단 유틸리티 바 (Today 이동 버튼 + 일정 검색 버튼)
     return Padding(
@@ -94,17 +92,66 @@ class HomeTopBar extends StatelessWidget {
             ),
             const SizedBox(width: 6.0),
           ],
-          // 좌측: 월간 및 주간 전환 버튼 (Today 바로 옆에 나란히 배치)
-          InkWell(
-            onTap: onFormatToggled,
-            borderRadius: BorderRadius.circular(20.0),
+          // 좌측: 보기 모드 전환 드롭다운 알약 버튼 (월간, 주간, 타임라인)
+          PopupMenuButton<String>(
+            onSelected: onViewModeChanged,
+            color: Theme.of(context).cardColor,
+            menuPadding: EdgeInsets.zero,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12.0),
+              side: BorderSide(
+                color: isDark ? const Color(0xFF3A3A46) : Colors.grey.shade200,
+              ),
+            ),
+            itemBuilder: (context) {
+              final items = <({String value, IconData icon, String label})>[
+                (value: 'month', icon: Icons.calendar_view_month, label: l10n.monthView),
+                (value: 'week', icon: Icons.calendar_view_week, label: l10n.weekView),
+                (value: 'timeline', icon: Icons.schedule_rounded, label: l10n.timelineView),
+              ];
+              final entries = <PopupMenuEntry<String>>[];
+              for (int i = 0; i < items.length; i++) {
+                final item = items[i];
+                final selected = viewMode == item.value;
+                entries.add(
+                  PopupMenuItem<String>(
+                    value: item.value,
+                    height: 44.0,
+                    padding: const EdgeInsets.symmetric(horizontal: 14.0),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          item.icon,
+                          size: 18.0,
+                          color: selected ? accentColor : mutedTextColor,
+                        ),
+                        const SizedBox(width: 8.0),
+                        Text(
+                          item.label,
+                          style: TextStyle(
+                            color: selected ? accentColor : null,
+                            fontSize: 13.0,
+                            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                            letterSpacing: -0.2,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+                if (i < items.length - 1) {
+                  entries.add(const PopupMenuDivider(height: 1));
+                }
+              }
+              return entries;
+            },
             child: Container(
               padding: const EdgeInsets.symmetric(
-                horizontal: 12.0,
+                horizontal: 11.0,
                 vertical: 6.0,
               ),
               decoration: BoxDecoration(
-                // 라이트 -> 연보라그레이, 다크 -> 다크차콜
                 color: isDark ? const Color(0xFF26262E) : surfaceColor,
                 borderRadius: BorderRadius.circular(20.0),
                 border: Border.all(
@@ -115,18 +162,32 @@ class HomeTopBar extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
-                    isWeekMode ? Icons.calendar_view_month : Icons.calendar_view_week,
-                    color: isDark ? Colors.white70 : subTextColor,   // 라이트 -> 짙은 회색, 다크 -> 밝은 흰색
+                    switch (viewMode) {
+                      'week' => Icons.calendar_view_week,
+                      'timeline' => Icons.schedule_rounded,
+                      _ => Icons.calendar_view_month,
+                    },
+                    color: isDark ? Colors.white70 : subTextColor,
                     size: 15.0,
                   ),
                   const SizedBox(width: 4.0),
                   Text(
-                    isWeekMode ? l10n.monthView : l10n.weekView,
+                    switch (viewMode) {
+                      'week' => l10n.weekView,
+                      'timeline' => l10n.timelineView,
+                      _ => l10n.monthView,
+                    },
                     style: TextStyle(
-                      color: isDark ? Colors.white70 : subTextColor,   // 라이트 -> 짙은 회색, 다크 -> 밝은 흰색
+                      color: isDark ? Colors.white70 : subTextColor,
                       fontSize: 13.0,
                       fontWeight: FontWeight.w600,
                     ),
+                  ),
+                  const SizedBox(width: 2.0),
+                  Icon(
+                    Icons.arrow_drop_down_rounded,
+                    color: isDark ? Colors.white70 : subTextColor,
+                    size: 18.0,
                   ),
                 ],
               ),
