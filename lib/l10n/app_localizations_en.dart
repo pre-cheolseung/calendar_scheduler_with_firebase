@@ -557,6 +557,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get completedCleared => 'Completed schedules cleared!';
 
   @override
+  String get statusAll => 'All Status';
+
+  @override
+  String get statusIncomplete => 'Incomplete';
+
+  @override
+  String get statusCompleted => 'Completed';
+
+  @override
   String get reminderLabel => 'Reminder';
 
   @override

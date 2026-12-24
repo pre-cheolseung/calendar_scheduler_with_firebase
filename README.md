@@ -94,6 +94,7 @@ An app for saving and viewing schedules by date and time.
   - Mark dates with a dot
     - Multicolor markers for calendar date cells (up to 4 category color dots per schedule)
   - Week-level views available (clicking a date scrolls to the top for that date)
+  - Timeline view available
   - Check how many events are scheduled for the given date
   - Filter by category (color tags and Google Calendar)
   - Important schedule D-Day countdown badge
@@ -162,6 +163,7 @@ An app for saving and viewing schedules by date and time.
   - 일정이 있는 날짜에 점 표시
     - 달력 날짜 셀에 다중 컬러 마커 (일정별 카테고리 색상 점 최대 4개)
   - 주 단위 조회 가능 (날짜를 누르면 해당 날짜가 가장 위로 스크롤)
+  - 타임라인 조회 가능
   - 해당 날짜에 몇 개의 일정이 있는지 확인
   - 카테고리 필터링 (색상 태그 및 구글 일정)
   - 중요 일정 D-Day 카운트다운 배지

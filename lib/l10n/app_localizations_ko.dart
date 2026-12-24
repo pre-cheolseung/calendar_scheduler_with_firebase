@@ -550,6 +550,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get completedCleared => '완료된 일정을 정리했습니다!';
 
   @override
+  String get statusAll => '전체 상태';
+
+  @override
+  String get statusIncomplete => '미완료';
+
+  @override
+  String get statusCompleted => '완료';
+
+  @override
   String get reminderLabel => '알림';
 
   @override

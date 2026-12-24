@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:calendar_scheduler/consts/colors.dart';
 import 'package:calendar_scheduler/l10n/app_localizations.dart';
 import 'package:calendar_scheduler/models/schedule_model.dart';
+import 'package:calendar_scheduler/providers/auth_provider.dart';
 import 'package:calendar_scheduler/providers/schedule_provider.dart';
+import 'package:calendar_scheduler/widgets/category_filter_bar.dart';
 import 'package:calendar_scheduler/widgets/schedule_card.dart';
 
 import 'package:intl/intl.dart';
@@ -19,6 +21,8 @@ class ScheduleSearchSheet extends StatefulWidget {
 class _ScheduleSearchSheetState extends State<ScheduleSearchSheet> {
   final TextEditingController _controller = TextEditingController();
   String _query = '';
+  String? _selectedCategoryFilter;   // null = 전체, 'google' = 구글, '8B5CF6' 등
+  String _statusFilter = 'all';   // 'all' = 전체, 'incomplete' = 미완료, 'completed' = 완료
 
   @override
   void dispose() {
@@ -35,7 +39,42 @@ class _ScheduleSearchSheetState extends State<ScheduleSearchSheet> {
     final l10n = AppLocalizations.of(context)!;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     final provider = context.watch<ScheduleProvider>();
-    final results = provider.searchSchedules(_query);
+    final isGoogleUser = context.watch<AuthProvider>().isGoogleUser;
+    final hasActiveFilter = _selectedCategoryFilter != null || _statusFilter != 'all';
+    final hasSearchCondition = _query.trim().isNotEmpty || hasActiveFilter;
+
+    // 검색어가 있으면 키워드 검색, 없으면(필터만 선택된 경우) 전체 캐시에서 중복 없이 수집
+    final List<ScheduleModel> baseResults;
+    if (_query.trim().isNotEmpty) {
+      baseResults = provider.searchSchedules(_query);
+    } else if (hasActiveFilter) {
+      final seenIds = <String>{};
+      final all = <ScheduleModel>[];
+      for (final list in provider.cache.values) {
+        for (final item in list) {
+          if (seenIds.add(item.id)) all.add(item);
+        }
+      }
+      all.sort((a, b) {
+        final d = a.date.compareTo(b.date);
+        if (d != 0) return d;
+        return (a.startTime * 60 + a.startMinute)
+            .compareTo(b.startTime * 60 + b.startMinute);
+      });
+      baseResults = all;
+    } else {
+      baseResults = [];
+    }
+
+    // 카테고리 태그 필터 + 완료 상태 필터 동시 적용
+    final results = baseResults.where((item) {
+      if (!CategoryFilterBar.matchesFilter(item, _selectedCategoryFilter)) {
+        return false;
+      }
+      if (_statusFilter == 'incomplete' && item.isDone) return false;
+      if (_statusFilter == 'completed' && !item.isDone) return false;
+      return true;
+    }).toList();
 
     return SafeArea(
       bottom: false,
@@ -132,14 +171,77 @@ class _ScheduleSearchSheetState extends State<ScheduleSearchSheet> {
                   ),
                 ),
               ),
-              const SizedBox(height: 12.0),
-              // 검색어가 있을 때만 검색 결과 개수 표시
-              if (_query.trim().isNotEmpty && results.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8.0),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
+              const SizedBox(height: 10.0),
+              // 기존 홈 화면과 동일한 카테고리(색상 태그 & Google) 필터 바
+              Transform.translate(
+                offset: const Offset(-16.0, 0),
+                child: SizedBox(
+                  width: MediaQuery.of(context).size.width,
+                  child: CategoryFilterBar(
+                    selectedFilter: _selectedCategoryFilter,
+                    showGoogleFilter: isGoogleUser,
+                    onFilterChanged: (filter) {
+                      setState(() => _selectedCategoryFilter = filter);
+                    },
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8.0),
+              // 완료 상태 필터 칩 + 검색 결과 개수 표시 줄
+              Row(
+                children: [
+                  ...<({String value, String label})>[
+                    (value: 'all', label: l10n.statusAll),
+                    (value: 'incomplete', label: l10n.statusIncomplete),
+                    (value: 'completed', label: l10n.statusCompleted),
+                  ].map((opt) {
+                    final selected = _statusFilter == opt.value;
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 8.0),
+                      child: GestureDetector(
+                        onTap: () => setState(() => _statusFilter = opt.value),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12.0,
+                            vertical: 6.0,
+                          ),
+                          decoration: BoxDecoration(
+                            color: selected
+                                ? accentColor
+                                : (isDark
+                                    ? const Color(0xFF26262E)
+                                    : const Color(0xFFF5F6F8)),
+                            borderRadius: BorderRadius.circular(20.0),
+                            border: Border.all(
+                              color: selected
+                                  ? accentColor
+                                  : (isDark
+                                      ? const Color(0xFF3A3A46)
+                                      : Colors.grey.shade200),
+                            ),
+                          ),
+                          child: Text(
+                            opt.label,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight:
+                                  selected ? FontWeight.w600 : FontWeight.w500,
+                              color: selected
+                                  ? (isDark
+                                      ? const Color(0xFF121216)
+                                      : Colors.white)
+                                  : (isDark ? Colors.white70 : Colors.black87),
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+                  const Spacer(),
+                  // 검색어가 있을 때만 검색 결과 개수 표시
+                  if (hasSearchCondition && results.isNotEmpty)
+                    Text(
                       l10n.searchResultsFound(results.length),
                       style: TextStyle(
                         fontSize: 12.0,
@@ -147,11 +249,12 @@ class _ScheduleSearchSheetState extends State<ScheduleSearchSheet> {
                         color: mutedTextColor,
                       ),
                     ),
-                  ),
-                ),
+                ],
+              ),
+              const SizedBox(height: 10.0),
               // 검색 결과 리스트
               Expanded(
-                child: _query.trim().isEmpty
+                child: !hasSearchCondition
                     ? Center(
                         child: Text(
                           l10n.searchEnterKeyword,

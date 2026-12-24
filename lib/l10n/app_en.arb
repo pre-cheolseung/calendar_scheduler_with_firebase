@@ -277,6 +277,9 @@
     }
   },
   "completedCleared": "Completed schedules cleared!",
+  "statusAll": "All Status",
+  "statusIncomplete": "Incomplete",
+  "statusCompleted": "Completed",
 
   "reminderLabel": "Reminder",
   "reminderNone": "None",

@@ -226,7 +226,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         onDaySelected(targetDay, targetDay, context);
                       }
                     },
-                    // 달력 상단 연, 월 타이틀 탭 시 빠른 연, 월 점프
+                    // 달력 상단 연/월 타이틀 탭 시 빠른 연/월 점프
                     onMonthJump: (pickedMonth) {
                       final now = DateTime.now();
                       final targetDay = (pickedMonth.year == now.year &&

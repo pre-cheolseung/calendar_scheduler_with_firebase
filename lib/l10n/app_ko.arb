@@ -184,6 +184,9 @@
   "clearCompletedMessage": "이 날짜의 완료된 일정 {count}개를 삭제할까요?",
   "includeGoogleEvents": "구글 캘린더 일정({count}개)도 함께 삭제",
   "completedCleared": "완료된 일정을 정리했습니다!",
+  "statusAll": "전체 상태",
+  "statusIncomplete": "미완료",
+  "statusCompleted": "완료",
 
   "reminderLabel": "알림",
   "reminderNone": "없음",

@@ -1106,6 +1106,24 @@ abstract class AppLocalizations {
   /// **'Completed schedules cleared!'**
   String get completedCleared;
 
+  /// No description provided for @statusAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All Status'**
+  String get statusAll;
+
+  /// No description provided for @statusIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Incomplete'**
+  String get statusIncomplete;
+
+  /// No description provided for @statusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get statusCompleted;
+
   /// No description provided for @reminderLabel.
   ///
   /// In en, this message translates to:
