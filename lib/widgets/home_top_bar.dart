@@ -5,6 +5,7 @@ import 'package:calendar_scheduler/l10n/app_localizations.dart';
 import 'package:calendar_scheduler/providers/locale_provider.dart';
 import 'package:calendar_scheduler/providers/schedule_provider.dart';
 import 'package:calendar_scheduler/providers/theme_provider.dart';
+import 'package:calendar_scheduler/services/app_lock_service.dart';
 import 'package:calendar_scheduler/services/notification_service.dart';
 import 'package:calendar_scheduler/utils/repeat_date_helper.dart';
 import 'package:calendar_scheduler/widgets/app_dialog.dart';
@@ -279,6 +280,8 @@ class HomeTopBar extends StatelessWidget {
                   await _onBackupMenuPressed(context);
                 case 'restore':
                   await _onRestoreMenuPressed(context);
+                case 'app_lock':
+                  await _onAppLockMenuPressed(context);
                 case 'privacy':
                   _showPrivacyAndInfoDialog(context);
                 case 'logout':
@@ -393,6 +396,24 @@ class HomeTopBar extends StatelessWidget {
                   icon: Icons.download_outlined,
                   iconColor: accentColor,
                   label: l10n.restoreSchedules,
+                ),
+                const PopupMenuDivider(height: 1),
+                // 앱 잠금 (생체인증 및 기기 잠금)
+                PopupMenuItem<String>(
+                  value: 'app_lock',
+                  height: 44.0,
+                  padding: const EdgeInsets.symmetric(horizontal: 14.0),
+                  child: FutureBuilder<bool>(
+                    future: AppLockService.instance.isLockEnabled(),
+                    builder: (context, snapshot) {
+                      final enabled = snapshot.data ?? false;
+                      return _buildMenuRow(
+                        icon: enabled ? Icons.lock_rounded : Icons.lock_open_rounded,
+                        iconColor: accentColor,
+                        label: enabled ? l10n.appLockMenuOn : l10n.appLockMenuOff,
+                      );
+                    },
+                  ),
                 ),
                 const PopupMenuDivider(height: 1),
                 // 앱 정보 및 개인정보
@@ -686,7 +707,7 @@ class HomeTopBar extends StatelessWidget {
     );
   }
 
-  // 일정 JSON 백업 실행
+  // 일정 JSON 백업 실행 함수
   Future<void> _onBackupMenuPressed(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
     try {
@@ -700,7 +721,7 @@ class HomeTopBar extends StatelessWidget {
     }
   }
 
-  // 일정 JSON 복원 실행
+  // 일정 JSON 복원 실행 함수
   Future<void> _onRestoreMenuPressed(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
     try {
@@ -717,7 +738,56 @@ class HomeTopBar extends StatelessWidget {
     }
   }
 
-  // 개인정보처리방침 및 오픈소스 라이선스 화면
+  // 앱 잠금 (생체인증 및 기기 잠금) 설정 함수
+  Future<void> _onAppLockMenuPressed(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
+    final current = await AppLockService.instance.isLockEnabled();
+    if (!context.mounted) return;
+
+    // 끌 때도 본인 인증 후 해제 (보안 강화)
+    if (current) {
+      final result = await AppLockService.instance.authenticate(
+        l10n.appLockDisableReason,
+        signInTitle: l10n.appLockUnlockButton,
+        cancelButton: l10n.cancel,
+      );
+      if (!context.mounted) return;
+      // 인증에 성공했거나, 중간에 기기 잠금이 해제된 경우에도 앱 잠금을 끌 수 있도록 허용
+      if (result == AppLockAuthResult.success ||
+          result == AppLockAuthResult.notAvailable) {
+        await AppLockService.instance.setLockEnabled(false);
+        if (!context.mounted) return;
+        AppSnackBar.showInfo(context, l10n.appLockDisabledInfo);
+      }
+      return;
+    }
+
+    // 켤 때 즉시 인증 시도 -> 미등록 상태면 안내 다이얼로그 표시
+    final result = await AppLockService.instance.authenticate(
+      l10n.appLockEnableReason,
+      signInTitle: l10n.appLockUnlockButton,
+      cancelButton: l10n.cancel,
+    );
+    if (!context.mounted) return;
+
+    if (result == AppLockAuthResult.notAvailable) {
+      await AppDialog.showConfirm(
+        context,
+        title: l10n.appLockNotAvailableTitle,
+        content: l10n.appLockNotAvailableContent,
+        confirmText: l10n.confirm,
+      );
+      return;
+    }
+
+    if (result == AppLockAuthResult.success) {
+      await AppLockService.instance.setLockEnabled(true);
+      if (!context.mounted) return;
+      AppSnackBar.showSuccess(context, l10n.appLockEnabledInfo);
+    }
+  }
+
+  // 개인정보처리방침 및 오픈소스 라이선스 화면 함수
   void _showPrivacyAndInfoDialog(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final accentColor = isDark ? darkPrimaryColor : primaryColor;

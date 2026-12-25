@@ -64,6 +64,18 @@
   "resetPasswordSent": "Password reset email sent!\nCheck your inbox!",
   "resetPasswordFailed": "Failed to send reset email!\nPlease check your email address!",
 
+  "appLockMenuOn": "App Lock: On",
+  "appLockMenuOff": "App Lock: Off",
+  "appLockEnableReason": "Authenticate to enable app lock!",
+  "appLockDisableReason": "Authenticate to disable app lock!",
+  "appLockAuthReason": "Authenticate to access your schedules!",
+  "appLockEnabledInfo": "App lock has been enabled!",
+  "appLockDisabledInfo": "App lock has been disabled!",
+  "appLockNotAvailableTitle": "Device Lock Not Set",
+  "appLockNotAvailableContent": "No biometrics or device passcode is set on this device!\nPlease set up a screen lock in device settings first!",
+  "appLockScreenTitle": "App is Locked!",
+  "appLockUnlockButton": "Unlock",
+
   "accountTooltip": "Account",
   "languageLabel": "Language: English",
   "themeSystem": "Theme: System",
@@ -108,6 +120,9 @@
   "noDdaySchedules": "No D-Day schedules yet!\nTurn on 'D-Day Badge' when adding a schedule!",
   "ddayPastSection": "Past",
   "googleCalendarSynced": "Google Calendar synced!",
+  "statusAll": "All Status",
+  "statusIncomplete": "Incomplete",
+  "statusCompleted": "Completed",
   "searchSchedulesTooltip": "Search schedules",
   "searchHint": "Search by content, location, notes, or tasks...",
   "searchResultsFound": "{count} found",
@@ -116,7 +131,7 @@
       "count": { "type": "int" }
     }
   },
-  "searchEnterKeyword": "Enter a keyword to search!",
+  "searchEnterKeyword": "Enter a keyword or select a filter chip above!",
   "searchNoMatching": "No matching schedules found!",
   "scheduleCount": "Schedules: {count}",
   "@scheduleCount": {
@@ -277,9 +292,6 @@
     }
   },
   "completedCleared": "Completed schedules cleared!",
-  "statusAll": "All Status",
-  "statusIncomplete": "Incomplete",
-  "statusCompleted": "Completed",
 
   "reminderLabel": "Reminder",
   "reminderNone": "None",

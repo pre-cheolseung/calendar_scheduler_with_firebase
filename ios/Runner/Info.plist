@@ -64,8 +64,8 @@
 			<string>UIInterfaceOrientationPortrait</string>
 			<string>UIInterfaceOrientationPortraitUpsideDown</string>
 			<!-- 세로 방향(Portrait)으로 화면 고정 -->
-			<!--		<string>UIInterfaceOrientationLandscapeLeft</string>-->
-			<!--		<string>UIInterfaceOrientationLandscapeRight</string>-->
+			<!-- <string>UIInterfaceOrientationLandscapeLeft</string> -->
+			<!-- <string>UIInterfaceOrientationLandscapeRight</string> -->
 		</array>
 		<!-- Google Sign-In 클라이언트 ID 등록 -->
 		<key>GIDClientID</key>
@@ -82,8 +82,12 @@
 				</array>
 			</dict>
 		</array>
+        <!-- iOS 알림 권한 설정 -->
 		<key>NSUserNotificationsUsageDescription</key>
 		<string>Notification permission is required to send alerts before the schedule starts!</string>
+        <!-- iOS 생체 인식 권한 설정 -->
+        <key>NSFaceIDUsageDescription</key>
+        <string>Face ID authentication is used to protect your schedule!</string>
 		<key>UIStatusBarHidden</key>
 		<false/>
 	</dict>

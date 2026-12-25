@@ -36,6 +36,8 @@ An app for saving and viewing schedules by date and time.
 ## Plugin
 
 - app_settings: ^9.1.0
+- local_auth: ^3.0.4
+- local_auth_android: ^2.4.0
 - cloud_firestore: ^7.2.0
 - cupertino_icons: ^1.0.8
 - file_picker: ^13.6.3
@@ -71,6 +73,7 @@ An app for saving and viewing schedules by date and time.
   - Email-only keyboard applied
   - Email saving available
   - Automatically log in if you do not log out
+- Biometric authentication and device lock screen enable app locking
 - Press and hold the Add Date button to enter a natural language date (Quick Add)
 - Click the Add Schedule button to open a new schedule form
   - Press and hold a calendar date to quickly add an event
@@ -140,6 +143,7 @@ An app for saving and viewing schedules by date and time.
   - 이메일 전용 키보드 적용
   - 이메일 저장 가능
   - 로그아웃을 하지 않으면 자동 로그인
+- 생체인증 및 기기 잠금화면 앱 잠금 가능
 - 일정 추가 버튼을 길게 누르면 자연어 일정 입력 가능 (Quick Add)
 - 일정 추가 버튼을 누르면 새로운 일정 폼 실행
   - 달력 날짜 길게 눌러 빠른 일정 추가 가능

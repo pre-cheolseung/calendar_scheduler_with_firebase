@@ -12,6 +12,7 @@ import 'package:calendar_scheduler/utils/repeat_date_helper.dart';
 import 'package:calendar_scheduler/widgets/account_dialog_helper.dart';
 import 'package:calendar_scheduler/widgets/app_dialog.dart';
 import 'package:calendar_scheduler/widgets/app_lifecycle_observer.dart';
+import 'package:calendar_scheduler/widgets/app_lock_gate.dart';
 import 'package:calendar_scheduler/widgets/app_snack_bar.dart';
 import 'package:calendar_scheduler/widgets/category_filter_bar.dart';
 import 'package:calendar_scheduler/widgets/daily_timeline_view.dart';
@@ -98,214 +99,216 @@ class _HomeScreenState extends State<HomeScreen> {
               isAuto: true,
             );
           },
-          child: Scaffold(
-            resizeToAvoidBottomInset: false,   // 바텀 시트에서 키보드가 올라올 때 오버플로우 나는 현상 원천 차단
-            // 새 일정 버튼 (탭: 전체 입력 바텀 시트 / 길게 누르기: 빠른 자연어 입력 시트)
-            floatingActionButton: GestureDetector(
-              onLongPress: () {
-                HapticFeedback.mediumImpact();
-                showModalBottomSheet(
-                  context: context,
-                  backgroundColor: Colors.transparent,
-                  isScrollControlled: true,
-                  builder: (_) => QuickAddSheet(baseDate: selectedDate),
-                );
-              },
-              child: FloatingActionButton(
-                backgroundColor: accentColor,
-                onPressed: () => _openScheduleSheet(selectedDate),
-                child: Icon(
-                  Icons.add,
-                  color: isDark ? const Color(0xFF121216) : Colors.white,
+          child: AppLockGate(
+            child: Scaffold(
+              resizeToAvoidBottomInset: false,   // 바텀 시트에서 키보드가 올라올 때 오버플로우 나는 현상 원천 차단
+              // 새 일정 버튼 (탭: 전체 입력 바텀 시트 / 길게 누르기: 빠른 자연어 입력 시트)
+              floatingActionButton: GestureDetector(
+                onLongPress: () {
+                  HapticFeedback.mediumImpact();
+                  showModalBottomSheet(
+                    context: context,
+                    backgroundColor: Colors.transparent,
+                    isScrollControlled: true,
+                    builder: (_) => QuickAddSheet(baseDate: selectedDate),
+                  );
+                },
+                child: FloatingActionButton(
+                  backgroundColor: accentColor,
+                  onPressed: () => _openScheduleSheet(selectedDate),
+                  child: Icon(
+                    Icons.add,
+                    color: isDark ? const Color(0xFF121216) : Colors.white,
+                  ),
                 ),
               ),
-            ),
-            // 시스템 UI 피해서 UI 구현
-            body: SafeArea(
-              // 달력과 리스트를 세로로 배치
-              child: Column(
-                children: [
-                  // 상단 유틸리티 바 (Today 이동 + Month 및 Week 전환 + 일정 검색)
-                  HomeTopBar(
-                    selectedDate: selectedDate,
-                    onTodayPressed: () {
-                      final today = RepeatDateHelper.normalizeDate(DateTime.now());
-                      onDaySelected(today, today, context);
-                    },
-                    viewMode: currentViewMode,
-                    onViewModeChanged: (mode) {
-                      setState(() {
-                        if (mode == 'month') {
-                          _isTimelineView = false;
-                          _calendarFormat = CalendarFormat.month;
-                        } else if (mode == 'week') {
-                          _isTimelineView = false;
-                          _calendarFormat = CalendarFormat.week;
-                        // 시간표 공간을 넓게 확보하기 위해 주간 1줄로 자동 전환
-                        } else if (mode == 'timeline') {
-                          _isTimelineView = true;
-                          _calendarFormat = CalendarFormat.week;
+              // 시스템 UI 피해서 UI 구현
+              body: SafeArea(
+                // 달력과 리스트를 세로로 배치
+                child: Column(
+                  children: [
+                    // 상단 유틸리티 바 (Today 이동 + Month 및 Week 전환 + 일정 검색)
+                    HomeTopBar(
+                      selectedDate: selectedDate,
+                      onTodayPressed: () {
+                        final today = RepeatDateHelper.normalizeDate(DateTime.now());
+                        onDaySelected(today, today, context);
+                      },
+                      viewMode: currentViewMode,
+                      onViewModeChanged: (mode) {
+                        setState(() {
+                          if (mode == 'month') {
+                            _isTimelineView = false;
+                            _calendarFormat = CalendarFormat.month;
+                          } else if (mode == 'week') {
+                            _isTimelineView = false;
+                            _calendarFormat = CalendarFormat.week;
+                          // 시간표 공간을 넓게 확보하기 위해 주간 1줄로 자동 전환
+                          } else if (mode == 'timeline') {
+                            _isTimelineView = true;
+                            _calendarFormat = CalendarFormat.week;
+                          }
+                        });
+                      },
+                      onRefreshPressed: isGoogleUser ? _onRefreshGoogle : null,
+                      onDdayPressed: () {
+                        showModalBottomSheet(
+                          context: context,
+                          backgroundColor: Colors.transparent,
+                          isScrollControlled: true,
+                          builder: (_) => DdayListSheet(
+                            onSelectSchedule: (targetSchedule) async {
+                              final targetDate = RepeatDateHelper.normalizeDate(targetSchedule.date);
+                              if (targetDate.month != selectedDate.month ||
+                                  targetDate.year != selectedDate.year) {
+                                await provider.getSchedulesForMonth(targetDate);
+                              }
+                              if (!mounted) return;
+                              onDaySelected(targetDate, targetDate, context);
+                              _scrollToSchedule(targetSchedule.id);
+                            },
+                          ),
+                        );
+                      },
+                      onSearchPressed: () {
+                        showModalBottomSheet(
+                          context: context,
+                          backgroundColor: Colors.transparent,
+                          isScrollControlled: true,
+                          builder: (_) => const ScheduleSearchSheet(),
+                        );
+                      },
+                      // 로그아웃 실행 후 안내 스낵바 표시 및 로그인 화면(AuthScreen)으로 복귀
+                      onLogoutPressed: () => AccountDialogHelper.confirmAndLogout(context),
+                      onDeleteAccountPressed: () => AccountDialogHelper.confirmAndDeleteAccount(
+                        context,
+                        onLoadingStart: () => setState(() => _isLoading = true),
+                        onLoadingEnd: () {
+                          if (mounted) setState(() => _isLoading = false);
+                        },
+                      ),
+                    ),
+                    // 달력 위젯 (일정이 있는 날짜에 마커 점 표시 + 월간 5줄 및 주간 1줄 전환 지원)
+                    MainCalendar(
+                      selectedDate: selectedDate,   // 선택된 날짜를 전달
+                      calendarFormat: _calendarFormat,
+                      onFormatChanged: (format) {
+                        setState(() {
+                          _calendarFormat = format;
+                          if (format == CalendarFormat.month) {
+                            _isTimelineView = false;   // 달력 스와이프로 월간을 펼치면 리스트 보기로 자연스럽게 복귀
+                          }
+                        });
+                      },
+                      // 날짜가 선택될 때마다 실행할 함수
+                      onDaySelected: (selectedDate, focusedDate) =>
+                        onDaySelected(selectedDate, focusedDate, context),
+                      // 달력 날짜를 길게 누를 때마다 실행할 함수 (새 일정 등록 바텀 시트 호출)
+                      onDayLongPressed: (longPressedDate, focusedDate) {
+                        HapticFeedback.vibrate();   // 안드로이드 및 iOS 표준 진동 피드백
+                        if (longPressedDate.month != selectedDate.month) {
+                          provider.getSchedulesForMonth(longPressedDate);
                         }
-                      });
-                    },
-                    onRefreshPressed: isGoogleUser ? _onRefreshGoogle : null,
-                    onDdayPressed: () {
-                      showModalBottomSheet(
-                        context: context,
-                        backgroundColor: Colors.transparent,
-                        isScrollControlled: true,
-                        builder: (_) => DdayListSheet(
-                          onSelectSchedule: (targetSchedule) async {
-                            final targetDate = RepeatDateHelper.normalizeDate(targetSchedule.date);
-                            if (targetDate.month != selectedDate.month ||
-                                targetDate.year != selectedDate.year) {
-                              await provider.getSchedulesForMonth(targetDate);
-                            }
-                            if (!mounted) return;
-                            onDaySelected(targetDate, targetDate, context);
-                            _scrollToSchedule(targetSchedule.id);
-                          },
-                        ),
-                      );
-                    },
-                    onSearchPressed: () {
-                      showModalBottomSheet(
-                        context: context,
-                        backgroundColor: Colors.transparent,
-                        isScrollControlled: true,
-                        builder: (_) => const ScheduleSearchSheet(),
-                      );
-                    },
-                    // 로그아웃 실행 후 안내 스낵바 표시 및 로그인 화면(AuthScreen)으로 복귀
-                    onLogoutPressed: () => AccountDialogHelper.confirmAndLogout(context),
-                    onDeleteAccountPressed: () => AccountDialogHelper.confirmAndDeleteAccount(
-                      context,
-                      onLoadingStart: () => setState(() => _isLoading = true),
-                      onLoadingEnd: () {
-                        if (mounted) setState(() => _isLoading = false);
+                        onDaySelected(longPressedDate, focusedDate, context);
+                        _openScheduleSheet(longPressedDate);
+                      },
+                      // 달력을 좌우로 넘겨 다른 달로 이동할 때도 해당 월 전체 일정 수신
+                      onPageChanged: (focusedDay) {
+                        provider.getSchedulesForMonth(focusedDay);
+                        // 주간 모드일 때는 주를 넘기는 즉시 해당 주로 선택 날짜도 함께 이동
+                        if (_calendarFormat == CalendarFormat.week) {
+                          onDaySelected(focusedDay, focusedDay, context);
+                        // 월간 모드일 때는 오늘이 속한 달이면 오늘 날짜, 다른 달이면 그 달의 1일로 자동 선택
+                        } else {
+                          final now = DateTime.now();
+                          final targetDay = (focusedDay.year == now.year &&
+                                  focusedDay.month == now.month)
+                              ? DateTime.utc(now.year, now.month, now.day)
+                              : DateTime.utc(focusedDay.year, focusedDay.month, 1);
+                          onDaySelected(targetDay, targetDay, context);
+                        }
+                      },
+                      // 달력 상단 연/월 타이틀 탭 시 빠른 연/월 점프
+                      onMonthJump: (pickedMonth) {
+                        final now = DateTime.now();
+                        final targetDay = (pickedMonth.year == now.year &&
+                                pickedMonth.month == now.month)
+                            ? DateTime.utc(now.year, now.month, now.day)
+                            : DateTime.utc(pickedMonth.year, pickedMonth.month, 1);
+
+                        provider.getSchedulesForMonth(targetDay);
+                        onDaySelected(targetDay, targetDay, context);
+                      },
+                      // 해당 날짜 캐시에 일정이 있으면 리스트 반환 (달력에 점 표시)
+                      eventLoader: (day) {
+                        final normalizedDate = RepeatDateHelper.normalizeDate(day);
+                        return provider.cache[normalizedDate] ?? [];
                       },
                     ),
-                  ),
-                  // 달력 위젯 (일정이 있는 날짜에 마커 점 표시 + 월간 5줄 및 주간 1줄 전환 지원)
-                  MainCalendar(
-                    selectedDate: selectedDate,   // 선택된 날짜를 전달
-                    calendarFormat: _calendarFormat,
-                    onFormatChanged: (format) {
-                      setState(() {
-                        _calendarFormat = format;
-                        if (format == CalendarFormat.month) {
-                          _isTimelineView = false;   // 달력 스와이프로 월간을 펼치면 리스트 보기로 자연스럽게 복귀
+                    const SizedBox(height: 8.0),
+                    // 선택 날짜와 해당되는 일정을 보여주는 위젯
+                    TodayBanner(
+                      selectedDate: selectedDate,
+                      count: filteredSchedules.length,   // 일정 개수 입력
+                      showCopyButton: !isWeekMode,
+                      onPrevPressed: () {
+                        final step = isWeekMode ? 7 : 1;
+                        final target = DateTime.utc(
+                          selectedDate.year,
+                          selectedDate.month,
+                          selectedDate.day - step,
+                        );
+                        if (target.month != selectedDate.month) {
+                          provider.getSchedulesForMonth(target);
                         }
-                      });
-                    },
-                    // 날짜가 선택될 때마다 실행할 함수
-                    onDaySelected: (selectedDate, focusedDate) =>
-                      onDaySelected(selectedDate, focusedDate, context),
-                    // 달력 날짜를 길게 누를 때마다 실행할 함수 (새 일정 등록 바텀 시트 호출)
-                    onDayLongPressed: (longPressedDate, focusedDate) {
-                      HapticFeedback.vibrate();   // 안드로이드 및 iOS 표준 진동 피드백
-                      if (longPressedDate.month != selectedDate.month) {
-                        provider.getSchedulesForMonth(longPressedDate);
-                      }
-                      onDaySelected(longPressedDate, focusedDate, context);
-                      _openScheduleSheet(longPressedDate);
-                    },
-                    // 달력을 좌우로 넘겨 다른 달로 이동할 때도 해당 월 전체 일정 수신
-                    onPageChanged: (focusedDay) {
-                      provider.getSchedulesForMonth(focusedDay);
-                      // 주간 모드일 때는 주를 넘기는 즉시 해당 주로 선택 날짜도 함께 이동
-                      if (_calendarFormat == CalendarFormat.week) {
-                        onDaySelected(focusedDay, focusedDay, context);
-                      // 월간 모드일 때는 오늘이 속한 달이면 오늘 날짜, 다른 달이면 그 달의 1일로 자동 선택
-                      } else {
-                        final now = DateTime.now();
-                        final targetDay = (focusedDay.year == now.year &&
-                                focusedDay.month == now.month)
-                            ? DateTime.utc(now.year, now.month, now.day)
-                            : DateTime.utc(focusedDay.year, focusedDay.month, 1);
-                        onDaySelected(targetDay, targetDay, context);
-                      }
-                    },
-                    // 달력 상단 연/월 타이틀 탭 시 빠른 연/월 점프
-                    onMonthJump: (pickedMonth) {
-                      final now = DateTime.now();
-                      final targetDay = (pickedMonth.year == now.year &&
-                              pickedMonth.month == now.month)
-                          ? DateTime.utc(now.year, now.month, now.day)
-                          : DateTime.utc(pickedMonth.year, pickedMonth.month, 1);
-
-                      provider.getSchedulesForMonth(targetDay);
-                      onDaySelected(targetDay, targetDay, context);
-                    },
-                    // 해당 날짜 캐시에 일정이 있으면 리스트 반환 (달력에 점 표시)
-                    eventLoader: (day) {
-                      final normalizedDate = RepeatDateHelper.normalizeDate(day);
-                      return provider.cache[normalizedDate] ?? [];
-                    },
-                  ),
-                  const SizedBox(height: 8.0),
-                  // 선택 날짜와 해당되는 일정을 보여주는 위젯
-                  TodayBanner(
-                    selectedDate: selectedDate,
-                    count: filteredSchedules.length,   // 일정 개수 입력
-                    showCopyButton: !isWeekMode,
-                    onPrevPressed: () {
-                      final step = isWeekMode ? 7 : 1;
-                      final target = DateTime.utc(
-                        selectedDate.year,
-                        selectedDate.month,
-                        selectedDate.day - step,
-                      );
-                      if (target.month != selectedDate.month) {
-                        provider.getSchedulesForMonth(target);
-                      }
-                      onDaySelected(target, target, context);
-                    },
-                    onNextPressed: () {
-                      final step = isWeekMode ? 7 : 1;
-                      final target = DateTime.utc(
-                        selectedDate.year,
-                        selectedDate.month,
-                        selectedDate.day + step,
-                      );
-                      if (target.month != selectedDate.month) {
-                        provider.getSchedulesForMonth(target);
-                      }
-                      onDaySelected(target, target, context);
-                    },
-                  ),
-                  const SizedBox(height: 8.0),
-                  // 카테고리 필터 위젯 (완료 일정이 있으면 맨 앞에 '완료 정리' 칩 자동 표시)
-                  CategoryFilterBar(
-                    selectedFilter: _selectedFilter,
-                    showGoogleFilter: isGoogleUser,
-                    onFilterChanged: (filter) {
-                      setState(() {
-                        _selectedFilter = filter;
-                      });
-                    },
-                    onClearCompletedPressed: schedules.any((s) => s.isDone)
-                        ? () => _onClearCompletedPressed(
-                            context,
-                            provider,
-                            selectedDate,
-                            schedules,
+                        onDaySelected(target, target, context);
+                      },
+                      onNextPressed: () {
+                        final step = isWeekMode ? 7 : 1;
+                        final target = DateTime.utc(
+                          selectedDate.year,
+                          selectedDate.month,
+                          selectedDate.day + step,
+                        );
+                        if (target.month != selectedDate.month) {
+                          provider.getSchedulesForMonth(target);
+                        }
+                        onDaySelected(target, target, context);
+                      },
+                    ),
+                    const SizedBox(height: 8.0),
+                    // 카테고리 필터 위젯 (완료 일정이 있으면 맨 앞에 '완료 정리' 칩 자동 표시)
+                    CategoryFilterBar(
+                      selectedFilter: _selectedFilter,
+                      showGoogleFilter: isGoogleUser,
+                      onFilterChanged: (filter) {
+                        setState(() {
+                          _selectedFilter = filter;
+                        });
+                      },
+                      onClearCompletedPressed: schedules.any((s) => s.isDone)
+                          ? () => _onClearCompletedPressed(
+                              context,
+                              provider,
+                              selectedDate,
+                              schedules,
+                              )
+                          : null,
+                    ),
+                    const SizedBox(height: 8.0),
+                    // 남은 공간을 모두 차지해서 보여주는 일정 위젯
+                    Expanded(
+                      child: isGoogleUser
+                          ? RefreshIndicator(
+                              color: accentColor,
+                              backgroundColor: Theme.of(context).cardColor,   // 라이트 및 다크 모드 카드 배경색 자동 적용
+                              onRefresh: _onRefreshGoogle,
+                              child: _buildScheduleList(provider, selectedDate, filteredSchedules),
                             )
-                        : null,
-                  ),
-                  const SizedBox(height: 8.0),
-                  // 남은 공간을 모두 차지해서 보여주는 일정 위젯
-                  Expanded(
-                    child: isGoogleUser
-                        ? RefreshIndicator(
-                            color: accentColor,
-                            backgroundColor: Theme.of(context).cardColor,   // 라이트 및 다크 모드 카드 배경색 자동 적용
-                            onRefresh: _onRefreshGoogle,
-                            child: _buildScheduleList(provider, selectedDate, filteredSchedules),
-                          )
-                        : _buildScheduleList(provider, selectedDate, filteredSchedules),
-                  ),
-                ],
+                          : _buildScheduleList(provider, selectedDate, filteredSchedules),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

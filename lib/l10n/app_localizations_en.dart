@@ -162,6 +162,40 @@ class AppLocalizationsEn extends AppLocalizations {
       'Failed to send reset email!\nPlease check your email address!';
 
   @override
+  String get appLockMenuOn => 'App Lock: On';
+
+  @override
+  String get appLockMenuOff => 'App Lock: Off';
+
+  @override
+  String get appLockEnableReason => 'Authenticate to enable app lock!';
+
+  @override
+  String get appLockDisableReason => 'Authenticate to disable app lock!';
+
+  @override
+  String get appLockAuthReason => 'Authenticate to access your schedules!';
+
+  @override
+  String get appLockEnabledInfo => 'App lock has been enabled!';
+
+  @override
+  String get appLockDisabledInfo => 'App lock has been disabled!';
+
+  @override
+  String get appLockNotAvailableTitle => 'Device Lock Not Set';
+
+  @override
+  String get appLockNotAvailableContent =>
+      'No biometrics or device passcode is set on this device!\nPlease set up a screen lock in device settings first!';
+
+  @override
+  String get appLockScreenTitle => 'App is Locked!';
+
+  @override
+  String get appLockUnlockButton => 'Unlock';
+
+  @override
   String get accountTooltip => 'Account';
 
   @override
@@ -253,6 +287,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get googleCalendarSynced => 'Google Calendar synced!';
 
   @override
+  String get statusAll => 'All Status';
+
+  @override
+  String get statusIncomplete => 'Incomplete';
+
+  @override
+  String get statusCompleted => 'Completed';
+
+  @override
   String get searchSchedulesTooltip => 'Search schedules';
 
   @override
@@ -264,7 +307,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get searchEnterKeyword => 'Enter a keyword to search!';
+  String get searchEnterKeyword =>
+      'Enter a keyword or select a filter chip above!';
 
   @override
   String get searchNoMatching => 'No matching schedules found!';
@@ -555,15 +599,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get completedCleared => 'Completed schedules cleared!';
-
-  @override
-  String get statusAll => 'All Status';
-
-  @override
-  String get statusIncomplete => 'Incomplete';
-
-  @override
-  String get statusCompleted => 'Completed';
 
   @override
   String get reminderLabel => 'Reminder';

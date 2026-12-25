@@ -159,6 +159,40 @@ class AppLocalizationsKo extends AppLocalizations {
   String get resetPasswordFailed => '재설정 메일 발송에 실패했습니다!\n이메일 주소를 확인해 주세요!';
 
   @override
+  String get appLockMenuOn => '앱 잠금: 켜짐';
+
+  @override
+  String get appLockMenuOff => '앱 잠금: 꺼짐';
+
+  @override
+  String get appLockEnableReason => '앱 잠금을 설정하려면 본인 인증을 진행해 주세요!';
+
+  @override
+  String get appLockDisableReason => '앱 잠금을 해제하려면 본인 인증을 진행해 주세요!';
+
+  @override
+  String get appLockAuthReason => '일정을 확인하려면 본인 인증을 진행해 주세요!';
+
+  @override
+  String get appLockEnabledInfo => '앱 잠금이 활성화되었습니다!';
+
+  @override
+  String get appLockDisabledInfo => '앱 잠금이 해제되었습니다!';
+
+  @override
+  String get appLockNotAvailableTitle => '기기 잠금 미설정';
+
+  @override
+  String get appLockNotAvailableContent =>
+      '이 기기에 지문, Face ID 또는 화면 잠금(PIN/패턴)이 설정되어 있지 않습니다!\n기기 설정에서 먼저 잠금 방식을 등록해 주세요!';
+
+  @override
+  String get appLockScreenTitle => '앱이 잠겨 있습니다!';
+
+  @override
+  String get appLockUnlockButton => '잠금 해제';
+
+  @override
   String get accountTooltip => '계정';
 
   @override
@@ -250,6 +284,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get googleCalendarSynced => 'Google 캘린더와 동기화되었습니다!';
 
   @override
+  String get statusAll => '전체 상태';
+
+  @override
+  String get statusIncomplete => '미완료';
+
+  @override
+  String get statusCompleted => '완료';
+
+  @override
   String get searchSchedulesTooltip => '일정 검색';
 
   @override
@@ -261,7 +304,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get searchEnterKeyword => '검색어를 입력해 주세요!';
+  String get searchEnterKeyword => '검색어를 입력하거나 위 필터 칩을 선택해 보세요!';
 
   @override
   String get searchNoMatching => '일치하는 일정이 없습니다!';
@@ -548,15 +591,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get completedCleared => '완료된 일정을 정리했습니다!';
-
-  @override
-  String get statusAll => '전체 상태';
-
-  @override
-  String get statusIncomplete => '미완료';
-
-  @override
-  String get statusCompleted => '완료';
 
   @override
   String get reminderLabel => '알림';

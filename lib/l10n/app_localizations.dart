@@ -386,6 +386,72 @@ abstract class AppLocalizations {
   /// **'Failed to send reset email!\nPlease check your email address!'**
   String get resetPasswordFailed;
 
+  /// No description provided for @appLockMenuOn.
+  ///
+  /// In en, this message translates to:
+  /// **'App Lock: On'**
+  String get appLockMenuOn;
+
+  /// No description provided for @appLockMenuOff.
+  ///
+  /// In en, this message translates to:
+  /// **'App Lock: Off'**
+  String get appLockMenuOff;
+
+  /// No description provided for @appLockEnableReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticate to enable app lock!'**
+  String get appLockEnableReason;
+
+  /// No description provided for @appLockDisableReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticate to disable app lock!'**
+  String get appLockDisableReason;
+
+  /// No description provided for @appLockAuthReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticate to access your schedules!'**
+  String get appLockAuthReason;
+
+  /// No description provided for @appLockEnabledInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock has been enabled!'**
+  String get appLockEnabledInfo;
+
+  /// No description provided for @appLockDisabledInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock has been disabled!'**
+  String get appLockDisabledInfo;
+
+  /// No description provided for @appLockNotAvailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Device Lock Not Set'**
+  String get appLockNotAvailableTitle;
+
+  /// No description provided for @appLockNotAvailableContent.
+  ///
+  /// In en, this message translates to:
+  /// **'No biometrics or device passcode is set on this device!\nPlease set up a screen lock in device settings first!'**
+  String get appLockNotAvailableContent;
+
+  /// No description provided for @appLockScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App is Locked!'**
+  String get appLockScreenTitle;
+
+  /// No description provided for @appLockUnlockButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get appLockUnlockButton;
+
   /// No description provided for @accountTooltip.
   ///
   /// In en, this message translates to:
@@ -554,6 +620,24 @@ abstract class AppLocalizations {
   /// **'Google Calendar synced!'**
   String get googleCalendarSynced;
 
+  /// No description provided for @statusAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All Status'**
+  String get statusAll;
+
+  /// No description provided for @statusIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Incomplete'**
+  String get statusIncomplete;
+
+  /// No description provided for @statusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get statusCompleted;
+
   /// No description provided for @searchSchedulesTooltip.
   ///
   /// In en, this message translates to:
@@ -575,7 +659,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchEnterKeyword.
   ///
   /// In en, this message translates to:
-  /// **'Enter a keyword to search!'**
+  /// **'Enter a keyword or select a filter chip above!'**
   String get searchEnterKeyword;
 
   /// No description provided for @searchNoMatching.
@@ -1105,24 +1189,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Completed schedules cleared!'**
   String get completedCleared;
-
-  /// No description provided for @statusAll.
-  ///
-  /// In en, this message translates to:
-  /// **'All Status'**
-  String get statusAll;
-
-  /// No description provided for @statusIncomplete.
-  ///
-  /// In en, this message translates to:
-  /// **'Incomplete'**
-  String get statusIncomplete;
-
-  /// No description provided for @statusCompleted.
-  ///
-  /// In en, this message translates to:
-  /// **'Completed'**
-  String get statusCompleted;
 
   /// No description provided for @reminderLabel.
   ///
