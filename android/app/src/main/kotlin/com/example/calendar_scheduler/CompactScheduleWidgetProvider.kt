@@ -31,6 +31,8 @@ class CompactScheduleWidgetProvider : HomeWidgetProvider() {
                 setTextColor(R.id.tv_compact_badge, Color.parseColor(if (isDark) "#A09AA8" else "#6B6475"))
                 setTextColor(R.id.tv_compact_next, Color.parseColor(if (isDark) "#F3F0F7" else "#22222A"))
 
+//                val dateText = widgetData.getString("compact_date", null)?.takeIf { it.isNotEmpty() }
+//                    ?: widgetData.getString("widget_date", "Today") ?: "Today"
                 val dateText = widgetData.getString("compact_date", "Today") ?: "Today"
                 val count = widgetData.getInt("widget_count", 0)
                 val countText = widgetData.getString("widget_count_text", "$count schedules") ?: "$count schedules"

@@ -37,6 +37,14 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
   Future<void> _checkInitialLock() async {
     final enabled = await AppLockService.instance.isLockEnabled();
     if (!enabled || !mounted) return;
+
+    final hasSecurity = await AppLockService.instance.hasDeviceSecurity();
+    if (!hasSecurity) {
+      await AppLockService.instance.setLockEnabled(false);
+      return;
+    }
+
+    if (!mounted) return;
     setState(() => _isLocked = true);
     WidgetsBinding.instance.addPostFrameCallback((_) => _triggerAuth());
   }
@@ -56,6 +64,16 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
     final enabled = await AppLockService.instance.isLockEnabled();
     if (!enabled || !mounted) return;
 
+    final hasSecurity = await AppLockService.instance.hasDeviceSecurity();
+    if (!hasSecurity) {
+      await AppLockService.instance.setLockEnabled(false);
+      if (mounted && _isLocked) {
+        setState(() => _isLocked = false);
+      }
+      return;
+    }
+
+    if (!mounted) return;
     setState(() => _isLocked = true);
     await _triggerAuth();
   }
@@ -72,6 +90,9 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
         signInTitle: l10n?.appLockUnlockButton ?? 'Unlock',
         cancelButton: l10n?.cancel ?? 'Cancel',
       );
+      if (result == AppLockAuthResult.notAvailable) {
+        await AppLockService.instance.setLockEnabled(false);
+      }
       if ((result == AppLockAuthResult.success ||
               result == AppLockAuthResult.notAvailable) &&
           mounted) {

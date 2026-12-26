@@ -25,6 +25,15 @@ class AppLockService {
     await prefs.setBool(_lockEnabledKey, enabled);
   }
 
+  // 기기에 생체인증 또는 화면 잠금(PIN/패턴/비밀번호)이 현재 설정되어 있는지 확인
+  Future<bool> hasDeviceSecurity() async {
+    try {
+      return await _auth.isDeviceSupported();
+    } catch (_) {
+      return false;
+    }
+  }
+
   // 생체인증(지문 및 Face ID) 우선 시도 + 기기 PIN/패턴 폴백 허용
   Future<AppLockAuthResult> authenticate(
     String localizedReason, {
