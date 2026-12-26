@@ -244,6 +244,28 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get widgetAllDay => '종일';
+
+  @override
+  String widgetMoreCount(int count) {
+    return '+ $count개 더보기';
+  }
+
+  @override
+  String widgetScheduleCount(int count) {
+    return '일정 $count개';
+  }
+
+  @override
+  String get widgetNoTodaySchedules => '오늘 등록된 일정이 없습니다!';
+
+  @override
+  String get widgetNoWeeklyLeft => '일정이 없습니다! (일-수)';
+
+  @override
+  String get widgetNoWeeklyRight => '일정이 없습니다! (목-토)';
+
+  @override
   String get selectYearMonthTitle => '연도 및 월 선택';
 
   @override

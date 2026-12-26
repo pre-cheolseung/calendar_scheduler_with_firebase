@@ -247,6 +247,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get widgetAllDay => 'All-day';
+
+  @override
+  String widgetMoreCount(int count) {
+    return '+ $count more';
+  }
+
+  @override
+  String widgetScheduleCount(int count) {
+    return '$count schedules';
+  }
+
+  @override
+  String get widgetNoTodaySchedules => 'No schedules today!';
+
+  @override
+  String get widgetNoWeeklyLeft => 'No schedules! (Sun-Wed)';
+
+  @override
+  String get widgetNoWeeklyRight => 'No schedules! (Thu-Sat)';
+
+  @override
   String get selectYearMonthTitle => 'Select Year & Month';
 
   @override

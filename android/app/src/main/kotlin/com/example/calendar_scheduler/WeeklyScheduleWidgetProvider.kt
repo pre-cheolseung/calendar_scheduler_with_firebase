@@ -35,11 +35,14 @@ class WeeklyScheduleWidgetProvider : HomeWidgetProvider() {
 
                 val rangeText = widgetData.getString("weekly_range", "This Week") ?: "This Week"
                 val count = widgetData.getInt("weekly_count", 0)
+                val countText = widgetData.getString("weekly_count_text", "$count schedules") ?: "$count schedules"
+                val emptyLeftText = widgetData.getString("weekly_empty_left", "No schedules! (Sun-Wed)") ?: "No schedules! (Sun-Wed)"
+                val emptyRightText = widgetData.getString("weekly_empty_right", "No schedules! (Thu-Sat)") ?: "No schedules! (Thu-Sat)"
                 val leftJson = widgetData.getString("weekly_left_json", "[]") ?: "[]"
                 val rightJson = widgetData.getString("weekly_right_json", "[]") ?: "[]"
 
                 setTextViewText(R.id.tv_weekly_range, rangeText)
-                setTextViewText(R.id.tv_weekly_count, "$count schedules")
+                setTextViewText(R.id.tv_weekly_count, countText)
 
                 val accentColor = Color.parseColor(if (isDark) "#B39DDB" else "#8B62D6")
                 val leftList = parseGroups(leftJson)
@@ -48,7 +51,7 @@ class WeeklyScheduleWidgetProvider : HomeWidgetProvider() {
                 setTextViewText(
                     R.id.tv_weekly_left,
                     if (leftList.isEmpty()) {
-                        "No schedules! (Sun-Wed)"
+                        emptyLeftText
                     } else {
                         WidgetStyleHelper.colorizeMoreLines(leftList.joinToString("\n\n"), accentColor)
                     }
@@ -56,7 +59,7 @@ class WeeklyScheduleWidgetProvider : HomeWidgetProvider() {
                 setTextViewText(
                     R.id.tv_weekly_right,
                     if (rightList.isEmpty()) {
-                        "No schedules! (Thu-Sat)"
+                        emptyRightText
                     } else {
                         WidgetStyleHelper.colorizeMoreLines(rightList.joinToString("\n\n"), accentColor)
                     }

@@ -107,6 +107,23 @@
     }
   },
 
+  "widgetAllDay": "All-day",
+  "widgetMoreCount": "+ {count} more",
+  "@widgetMoreCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "widgetScheduleCount": "{count} schedules",
+  "@widgetScheduleCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "widgetNoTodaySchedules": "No schedules today!",
+  "widgetNoWeeklyLeft": "No schedules! (Sun-Wed)",
+  "widgetNoWeeklyRight": "No schedules! (Thu-Sat)",
+
   "selectYearMonthTitle": "Select Year & Month",
   "today": "Today",
   "monthView": "Month",

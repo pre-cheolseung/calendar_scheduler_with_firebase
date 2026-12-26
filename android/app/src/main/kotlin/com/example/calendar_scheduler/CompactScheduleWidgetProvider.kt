@@ -31,17 +31,19 @@ class CompactScheduleWidgetProvider : HomeWidgetProvider() {
                 setTextColor(R.id.tv_compact_badge, Color.parseColor(if (isDark) "#A09AA8" else "#6B6475"))
                 setTextColor(R.id.tv_compact_next, Color.parseColor(if (isDark) "#F3F0F7" else "#22222A"))
 
-                val dateText = widgetData.getString("widget_date", "Today") ?: "Today"
+                val dateText = widgetData.getString("compact_date", "Today") ?: "Today"
                 val count = widgetData.getInt("widget_count", 0)
+                val countText = widgetData.getString("widget_count_text", "$count schedules") ?: "$count schedules"
+                val emptyText = widgetData.getString("widget_empty_text", "No schedules today!") ?: "No schedules today!"
                 val itemsJson = widgetData.getString("compact_items_json", "[]") ?: "[]"
 
                 setTextViewText(R.id.tv_compact_date, dateText)
-                setTextViewText(R.id.tv_compact_badge, "$count schedules")
+                setTextViewText(R.id.tv_compact_badge, countText)
 
                 val accentColor = Color.parseColor(if (isDark) "#B39DDB" else "#8B62D6")
                 val jsonArray = JSONArray(itemsJson)
                 if (jsonArray.length() == 0) {
-                    setTextViewText(R.id.tv_compact_next, "No schedules today!")
+                    setTextViewText(R.id.tv_compact_next, emptyText)
                 } else {
                     val lines = mutableListOf<String>()
                     for (i in 0 until jsonArray.length()) {

@@ -542,6 +542,42 @@ abstract class AppLocalizations {
   /// **'Default reminder set to {value}!'**
   String defaultReminderSaved(String value);
 
+  /// No description provided for @widgetAllDay.
+  ///
+  /// In en, this message translates to:
+  /// **'All-day'**
+  String get widgetAllDay;
+
+  /// No description provided for @widgetMoreCount.
+  ///
+  /// In en, this message translates to:
+  /// **'+ {count} more'**
+  String widgetMoreCount(int count);
+
+  /// No description provided for @widgetScheduleCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} schedules'**
+  String widgetScheduleCount(int count);
+
+  /// No description provided for @widgetNoTodaySchedules.
+  ///
+  /// In en, this message translates to:
+  /// **'No schedules today!'**
+  String get widgetNoTodaySchedules;
+
+  /// No description provided for @widgetNoWeeklyLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'No schedules! (Sun-Wed)'**
+  String get widgetNoWeeklyLeft;
+
+  /// No description provided for @widgetNoWeeklyRight.
+  ///
+  /// In en, this message translates to:
+  /// **'No schedules! (Thu-Sat)'**
+  String get widgetNoWeeklyRight;
+
   /// No description provided for @selectYearMonthTitle.
   ///
   /// In en, this message translates to:

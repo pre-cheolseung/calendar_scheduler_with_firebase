@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_today_name">Today\'s Schedule</string>
+    <string name="widget_today_desc">List of today\'s schedules with location!</string>
+    <string name="widget_compact_name">Compact Schedule</string>
+    <string name="widget_compact_desc">Quick view of today\'s schedules!</string>
+    <string name="widget_weekly_name">Weekly Schedule</string>
+    <string name="widget_weekly_desc">Weekly schedules split into Sun-Wed and Thu-Sat!</string>
+</resources>

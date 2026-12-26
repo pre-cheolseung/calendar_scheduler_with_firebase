@@ -82,6 +82,13 @@
   "defaultReminderTitle": "기본 알림 시간 설정",
   "defaultReminderSaved": "새 일정 기본 알림이 '{value}'(으)로 설정되었습니다!",
 
+  "widgetAllDay": "종일",
+  "widgetMoreCount": "+ {count}개 더보기",
+  "widgetScheduleCount": "일정 {count}개",
+  "widgetNoTodaySchedules": "오늘 등록된 일정이 없습니다!",
+  "widgetNoWeeklyLeft": "일정이 없습니다! (일-수)",
+  "widgetNoWeeklyRight": "일정이 없습니다! (목-토)",
+
   "selectYearMonthTitle": "연도 및 월 선택",
   "today": "오늘",
   "monthView": "월간",

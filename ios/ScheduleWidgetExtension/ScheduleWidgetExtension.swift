@@ -16,11 +16,16 @@ struct ScheduleEntry: TimelineEntry {
     let configuration: ConfigurationAppIntent
     let widgetDate: String   // 4x2 Today 위젯용 상단 날짜 (공휴일 포함)
     let widgetCount: Int
+    let widgetCountText: String
+    let widgetEmptyText: String
     let compactDate: String   // 2x1 Compact 위젯용 상단 날짜 (날짜만 표시)
     let compactItems: [String]
     let todayItems: [String]
     let weeklyRange: String
     let weeklyCount: Int
+    let weeklyCountText: String
+    let weeklyEmptyLeft: String
+    let weeklyEmptyRight: String
     let weeklyLeft: [String]
     let weeklyRight: [String]
 }
@@ -33,11 +38,16 @@ struct ScheduleProvider: AppIntentTimelineProvider {
             configuration: ConfigurationAppIntent(),
             widgetDate: "Dec 10 (Thu)",
             widgetCount: 2,
+            widgetCountText: "2 schedules",
+            widgetEmptyText: "No schedules today!",
             compactDate: "Dec 10 (Thu)",
             compactItems: ["09:00 Team Meeting", "+ 1 more"],
             todayItems: ["09:00  Team Meeting  📍 Gangnam", "14:00  Dentist"],
             weeklyRange: "Dec 6 - Dec 12",
             weeklyCount: 3,
+            weeklyCountText: "3 schedules",
+            weeklyEmptyLeft: "No schedules! (Sun-Wed)",
+            weeklyEmptyRight: "No schedules! (Thu-Sat)",
             weeklyLeft: ["▸ Sun 6\n  • 10:00 Brunch"],
             weeklyRight: ["▸ Thu 10\n  • 09:00 Team Meeting"]
         )
@@ -63,11 +73,16 @@ struct ScheduleProvider: AppIntentTimelineProvider {
         let resolvedCompactDate = rawCompactDate.isEmpty ? resolvedWidgetDate : rawCompactDate
 
         let widgetCount = defaults?.integer(forKey: "widget_count") ?? 0
+        let widgetCountText = defaults?.string(forKey: "widget_count_text") ?? "\(widgetCount) schedules"
+        let widgetEmptyText = defaults?.string(forKey: "widget_empty_text") ?? "No schedules today!"
         let compactItems = decodeStringArray(defaults?.string(forKey: "compact_items_json"))
         let todayItems = decodeStringArray(defaults?.string(forKey: "widget_items_json"))
 
         let weeklyRange = defaults?.string(forKey: "weekly_range") ?? "This Week"
         let weeklyCount = defaults?.integer(forKey: "weekly_count") ?? 0
+        let weeklyCountText = defaults?.string(forKey: "weekly_count_text") ?? "\(weeklyCount) schedules"
+        let weeklyEmptyLeft = defaults?.string(forKey: "weekly_empty_left") ?? "No schedules! (Sun-Wed)"
+        let weeklyEmptyRight = defaults?.string(forKey: "weekly_empty_right") ?? "No schedules! (Thu-Sat)"
         let weeklyLeft = decodeStringArray(defaults?.string(forKey: "weekly_left_json"))
         let weeklyRight = decodeStringArray(defaults?.string(forKey: "weekly_right_json"))
 
@@ -76,11 +91,16 @@ struct ScheduleProvider: AppIntentTimelineProvider {
             configuration: configuration,
             widgetDate: resolvedWidgetDate,
             widgetCount: widgetCount,
+            widgetCountText: widgetCountText,
+            widgetEmptyText: widgetEmptyText,
             compactDate: resolvedCompactDate,
             compactItems: compactItems,
             todayItems: todayItems,
             weeklyRange: weeklyRange.isEmpty ? "This Week" : weeklyRange,
             weeklyCount: weeklyCount,
+            weeklyCountText: weeklyCountText,
+            weeklyEmptyLeft: weeklyEmptyLeft,
+            weeklyEmptyRight: weeklyEmptyRight,
             weeklyLeft: weeklyLeft,
             weeklyRight: weeklyRight
         )
@@ -151,7 +171,7 @@ struct CompactScheduleWidgetView: View {
                 }
 
                 if entry.compactItems.isEmpty {
-                    Text("No schedules today!")
+                    Text(entry.widgetEmptyText)
                         .font(.system(size: 12))
                         .foregroundColor(primary)
                         .padding(.top, 2)
@@ -203,15 +223,14 @@ struct TodayScheduleWidgetView: View {
                         .foregroundColor(accent)
                         .lineLimit(1)
                     Spacer()
-                    Text("\(entry.widgetCount) schedules")
+                    Text(entry.widgetCountText)
                         .font(.system(size: 12))
                         .foregroundColor(subText)
                         .lineLimit(1)
                 }
 
                 if entry.todayItems.isEmpty {
-                    Text("No schedules today!")
-                        .font(.system(size: 13))
+                    Text(entry.widgetEmptyText)                        .font(.system(size: 13))
                         .foregroundColor(primary)
                         .padding(.top, 4)
                 } else {
@@ -239,7 +258,7 @@ struct TodayScheduleWidget: Widget {
             TodayScheduleWidgetView(entry: entry)
         }
         .configurationDisplayName("Today's Schedule")
-        .description("List of today's schedules with location.")
+        .description("List of today's schedules with location!")
         .supportedFamilies([.systemMedium])
         .contentMarginsDisabled()
     }
@@ -262,7 +281,7 @@ struct WeeklyScheduleWidgetView: View {
                         .foregroundColor(accent)
                         .lineLimit(1)
                     Spacer()
-                    Text("\(entry.weeklyCount) schedules")
+                    Text(entry.weeklyCountText)
                         .font(.system(size: 12))
                         .foregroundColor(subText)
                         .lineLimit(1)
@@ -271,7 +290,7 @@ struct WeeklyScheduleWidgetView: View {
                 HStack(alignment: .top, spacing: 8) {
                     weeklyColumnView(
                         groups: entry.weeklyLeft,
-                        emptyText: "No schedules! (Sun-Wed)",
+                        emptyText: entry.weeklyEmptyLeft,
                         primary: primary,
                         accent: accent
                     )
@@ -282,7 +301,7 @@ struct WeeklyScheduleWidgetView: View {
 
                     weeklyColumnView(
                         groups: entry.weeklyRight,
-                        emptyText: "No schedules! (Thu-Sat)",
+                        emptyText: entry.weeklyEmptyRight,
                         primary: primary,
                         accent: accent
                     )

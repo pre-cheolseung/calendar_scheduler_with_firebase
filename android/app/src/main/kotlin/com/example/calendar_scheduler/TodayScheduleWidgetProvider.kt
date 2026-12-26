@@ -33,15 +33,17 @@ class TodayScheduleWidgetProvider : HomeWidgetProvider() {
 
                 val dateText = widgetData.getString("widget_date", "Today") ?: "Today"
                 val count = widgetData.getInt("widget_count", 0)
+                val countText = widgetData.getString("widget_count_text", "$count schedules") ?: "$count schedules"
+                val emptyText = widgetData.getString("widget_empty_text", "No schedules today!") ?: "No schedules today!"
                 val itemsJson = widgetData.getString("widget_items_json", "[]") ?: "[]"
 
                 setTextViewText(R.id.tv_widget_date, dateText)
-                setTextViewText(R.id.tv_widget_count, "$count schedules")
+                setTextViewText(R.id.tv_widget_count, countText)
 
                 val accentColor = Color.parseColor(if (isDark) "#B39DDB" else "#8B62D6")
                 val jsonArray = JSONArray(itemsJson)
                 if (jsonArray.length() == 0) {
-                    setTextViewText(R.id.tv_widget_items, "No schedules today!")
+                    setTextViewText(R.id.tv_widget_items, emptyText)
                 } else {
                     val lines = mutableListOf<String>()
                     for (i in 0 until jsonArray.length()) {

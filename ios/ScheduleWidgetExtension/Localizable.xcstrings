@@ -1,0 +1,72 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Compact Schedule" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "간편 일정"
+          }
+        }
+      }
+    },
+    "List of today's schedules with location!" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘 일정 목록과 장소를 한눈에 확인합니다!"
+          }
+        }
+      }
+    },
+    "Quick view of today's schedules!" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘 일정을 한눈에 빠르게 확인하세요!"
+          }
+        }
+      }
+    },
+    "Today's Schedule" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘의 일정"
+          }
+        }
+      }
+    },
+    "Weekly Schedule" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주간 일정"
+          }
+        }
+      }
+    },
+    "Weekly schedules split into Sun-Wed and Thu-Sat!" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이번 주 일정을 일-수 / 목-토로 나누어 보여줍니다!"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.3"
+}

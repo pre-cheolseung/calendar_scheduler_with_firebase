@@ -57,7 +57,7 @@
         <!-- 홈 화면 위젯 설정 -->
         <receiver
             android:name=".TodayScheduleWidgetProvider"
-            android:label="Today's Schedule"
+            android:label="@string/widget_today_name"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -69,7 +69,7 @@
         <!-- 홈 화면 컴팩트 위젯 설정 -->
         <receiver
             android:name=".CompactScheduleWidgetProvider"
-            android:label="Compact Schedule"
+            android:label="@string/widget_compact_name"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -81,7 +81,7 @@
         <!-- 홈 화면 주간 위젯 설정 -->
         <receiver
             android:name=".WeeklyScheduleWidgetProvider"
-            android:label="Weekly Schedule"
+            android:label="@string/widget_weekly_name"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
