@@ -31,6 +31,8 @@ class CompactScheduleWidgetProvider : HomeWidgetProvider() {
                 setTextColor(R.id.tv_compact_badge, Color.parseColor(if (isDark) "#A09AA8" else "#6B6475"))
                 setTextColor(R.id.tv_compact_next, Color.parseColor(if (isDark) "#F3F0F7" else "#22222A"))
 
+                val dayType = widgetData.getString("today_day_type", "normal")
+                setTextColor(R.id.tv_compact_date, WidgetStyleHelper.getDayHeaderColor(dayType, isDark))
 //                val dateText = widgetData.getString("compact_date", null)?.takeIf { it.isNotEmpty() }
 //                    ?: widgetData.getString("widget_date", "Today") ?: "Today"
                 val dateText = widgetData.getString("compact_date", "Today") ?: "Today"
@@ -49,10 +51,12 @@ class CompactScheduleWidgetProvider : HomeWidgetProvider() {
                 } else {
                     val lines = mutableListOf<String>()
                     for (i in 0 until jsonArray.length()) {
-                        val item = jsonArray.getString(i)
-                        lines.add(if (item.trim().startsWith("+")) item else "• $item")
+//                        val item = jsonArray.getString(i)
+//                        // '+'로 시작하는 줄에는 앞에 불릿(•)을 붙이지 않음
+//                        lines.add(if (item.trim().startsWith("+")) item else "• $item")
+                        lines.add(jsonArray.getString(i))
                     }
-                    val formatted = WidgetStyleHelper.colorizeMoreLines(lines.joinToString("\n"), accentColor)
+                    val formatted = WidgetStyleHelper.colorizeWidgetLines(lines.joinToString("\n"), accentColor, isDark)
                     setTextViewText(R.id.tv_compact_next, formatted)
                 }
 

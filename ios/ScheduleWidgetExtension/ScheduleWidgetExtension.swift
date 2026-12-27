@@ -10,10 +10,22 @@ import SwiftUI
 
 private let appGroupId = "group.com.example.calendarScheduler"
 
+private func headerColor(dayType: String, isDark: Bool, accent: Color) -> Color {
+    switch dayType {
+    case "sunday":
+        return isDark ? Color(red: 1.0, green: 0.42, blue: 0.42) : Color(red: 1.0, green: 0.322, blue: 0.322)
+    case "saturday":
+        return isDark ? Color(red: 0.392, green: 0.710, blue: 0.965) : Color(red: 0.267, green: 0.541, blue: 1.0)
+    default:
+        return accent
+    }
+}
+
 // 위젯 타임라인 데이터 모델
 struct ScheduleEntry: TimelineEntry {
     let date: Date
     let configuration: ConfigurationAppIntent
+    let todayDayType: String
     let widgetDate: String   // 4x2 Today 위젯용 상단 날짜 (공휴일 포함)
     let widgetCount: Int
     let widgetCountText: String
@@ -36,6 +48,7 @@ struct ScheduleProvider: AppIntentTimelineProvider {
         ScheduleEntry(
             date: Date(),
             configuration: ConfigurationAppIntent(),
+            todayDayType: "normal",
             widgetDate: "Dec 10 (Thu)",
             widgetCount: 2,
             widgetCountText: "2 schedules",
@@ -65,6 +78,8 @@ struct ScheduleProvider: AppIntentTimelineProvider {
 
     private func loadEntry(for configuration: ConfigurationAppIntent) -> ScheduleEntry {
         let defaults = UserDefaults(suiteName: appGroupId)
+        
+        let todayDayType = defaults?.string(forKey: "today_day_type") ?? "normal"
 
         let rawWidgetDate = defaults?.string(forKey: "widget_date") ?? "Today"
         let resolvedWidgetDate = rawWidgetDate.isEmpty ? "Today" : rawWidgetDate
@@ -89,6 +104,7 @@ struct ScheduleProvider: AppIntentTimelineProvider {
         return ScheduleEntry(
             date: Date(),
             configuration: configuration,
+            todayDayType: todayDayType,
             widgetDate: resolvedWidgetDate,
             widgetCount: widgetCount,
             widgetCountText: widgetCountText,
@@ -161,10 +177,10 @@ struct CompactScheduleWidgetView: View {
                 HStack {
                     Text(entry.compactDate)   // 공휴일 제외한 간결한 날짜 표시
                         .font(.system(size: 12, weight: .bold))
-                        .foregroundColor(accent)
+                        .foregroundColor(headerColor(dayType: entry.todayDayType, isDark: isDark, accent: accent))
                         .lineLimit(1)
                     Spacer()
-                    Text("\(entry.widgetCount)")
+                    Text(entry.widgetCountText)
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundColor(subText)
                         .lineLimit(1)
@@ -179,7 +195,8 @@ struct CompactScheduleWidgetView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         ForEach(entry.compactItems, id: \.self) { item in
                             let isMore = item.trimmingCharacters(in: .whitespacesAndNewlines).hasPrefix("+")
-                            Text(isMore ? item : "• \(item)")
+//                            Text(isMore ? item : "• \(item)")
+                                Text(item)
                                 .font(.system(size: 12.5))
                                 .foregroundColor(isMore ? accent : primary)
                                 .lineLimit(1)
@@ -220,11 +237,11 @@ struct TodayScheduleWidgetView: View {
                 HStack {
                     Text(entry.widgetDate)   // 날짜 + 공휴일 배지 표시
                         .font(.system(size: 14, weight: .bold))
-                        .foregroundColor(accent)
+                        .foregroundColor(headerColor(dayType: entry.todayDayType, isDark: isDark, accent: accent))
                         .lineLimit(1)
                     Spacer()
                     Text(entry.widgetCountText)
-                        .font(.system(size: 12))
+                        .font(.system(size: 12, weight: .semibold))
                         .foregroundColor(subText)
                         .lineLimit(1)
                 }
@@ -237,7 +254,8 @@ struct TodayScheduleWidgetView: View {
                     VStack(alignment: .leading, spacing: 3) {
                         ForEach(entry.todayItems, id: \.self) { item in
                             let isMore = item.trimmingCharacters(in: .whitespacesAndNewlines).hasPrefix("+")
-                            Text(isMore ? item : "• \(item)")
+//                            Text(isMore ? item : "• \(item)")
+                            Text(item)
                                 .font(.system(size: 12.5))
                                 .foregroundColor(isMore ? accent : primary)
                                 .lineLimit(1)
@@ -282,7 +300,7 @@ struct WeeklyScheduleWidgetView: View {
                         .lineLimit(1)
                     Spacer()
                     Text(entry.weeklyCountText)
-                        .font(.system(size: 12))
+                        .font(.system(size: 12, weight: .semibold))
                         .foregroundColor(subText)
                         .lineLimit(1)
                 }
@@ -292,7 +310,8 @@ struct WeeklyScheduleWidgetView: View {
                         groups: entry.weeklyLeft,
                         emptyText: entry.weeklyEmptyLeft,
                         primary: primary,
-                        accent: accent
+                        accent: accent,
+                        isDark: isDark
                     )
 
                     Rectangle()
@@ -303,7 +322,8 @@ struct WeeklyScheduleWidgetView: View {
                         groups: entry.weeklyRight,
                         emptyText: entry.weeklyEmptyRight,
                         primary: primary,
-                        accent: accent
+                        accent: accent,
+                        isDark: isDark
                     )
                 }
                 Spacer(minLength: 0)
@@ -312,7 +332,7 @@ struct WeeklyScheduleWidgetView: View {
     }
 
     @ViewBuilder
-    private func weeklyColumnView(groups: [String], emptyText: String, primary: Color, accent: Color) -> some View {
+    private func weeklyColumnView(groups: [String], emptyText: String, primary: Color, accent: Color, isDark: Bool) -> some View {
         if groups.isEmpty {
             Text(emptyText)
                 .font(.system(size: 12))
@@ -324,11 +344,27 @@ struct WeeklyScheduleWidgetView: View {
                     let lines = group.components(separatedBy: "\n")
                     VStack(alignment: .leading, spacing: 2) {
                         ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
-                            let isMore = line.trimmingCharacters(in: .whitespaces).hasPrefix("+")
-                            Text(line)
-                                .font(.system(size: 12))   // Android 12dp와 동일한 가독성으로 통일
-                                .foregroundColor(isMore ? accent : primary)
-                                .lineLimit(1)
+                            let trimmed = line.trimmingCharacters(in: .whitespaces)
+                            let isMore = trimmed.hasPrefix("+")
+                            if trimmed.hasPrefix("▸") {
+                                let rest = String(trimmed.dropFirst())
+                                let dateColor: Color = {
+                                    if trimmed.contains("일 ") || trimmed.contains("Sun ") {
+                                        return isDark ? Color(red: 1.0, green: 0.42, blue: 0.42) : Color(red: 1.0, green: 0.322, blue: 0.322)
+                                    } else if trimmed.contains("토 ") || trimmed.contains("Sat ") {
+                                        return isDark ? Color(red: 0.392, green: 0.710, blue: 0.965) : Color(red: 0.267, green: 0.541, blue: 1.0)
+                                    }
+                                    return primary
+                                }()
+                                (Text("▸").foregroundColor(accent) + Text(rest).foregroundColor(dateColor))
+                                    .font(.system(size: 12))
+                                    .lineLimit(1)
+                            } else {
+                                Text(line)
+                                    .font(.system(size: 12))
+                                    .foregroundColor(isMore ? accent : primary)
+                                    .lineLimit(1)
+                            }
                         }
                     }
                 }

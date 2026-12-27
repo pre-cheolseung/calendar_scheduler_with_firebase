@@ -53,7 +53,7 @@ class WeeklyScheduleWidgetProvider : HomeWidgetProvider() {
                     if (leftList.isEmpty()) {
                         emptyLeftText
                     } else {
-                        WidgetStyleHelper.colorizeMoreLines(leftList.joinToString("\n\n"), accentColor)
+                        WidgetStyleHelper.colorizeWidgetLines(leftList.joinToString("\n\n"), accentColor, isDark)
                     }
                 )
                 setTextViewText(
@@ -61,7 +61,7 @@ class WeeklyScheduleWidgetProvider : HomeWidgetProvider() {
                     if (rightList.isEmpty()) {
                         emptyRightText
                     } else {
-                        WidgetStyleHelper.colorizeMoreLines(rightList.joinToString("\n\n"), accentColor)
+                        WidgetStyleHelper.colorizeWidgetLines(rightList.joinToString("\n\n"), accentColor, isDark)
                     }
                 )
 

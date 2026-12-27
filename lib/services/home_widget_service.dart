@@ -72,10 +72,10 @@ class HomeWidgetService {
     return '${trimmed.substring(0, maxChars)}…';
   }
 
-  // 장소가 있을 때만 ' 📍 장소' 문자열을 가로로 붙여주는 헬퍼 (Today 4x2 전용)
+  // 장소가 있을 때만 ' (장소)' 문자열을 붙여주는 헬퍼 (Today 4x2 전용)
   String _formatLineWithLocation(String baseText, String? location) {
     if (location != null && location.trim().isNotEmpty) {
-      return '$baseText  📍 ${_truncateText(location, maxChars: 10)}';
+      return '$baseText (${_truncateText(location, maxChars: 10)})';
     }
     return baseText;
   }
@@ -140,6 +140,15 @@ class HomeWidgetService {
         ? DateFormat('M월 d일 (E)', 'ko_KR').format(now)
         : DateFormat('MMM d (E)', 'en_US').format(now);
     final holidayName = HolidayService.instance.getHolidayName(now);
+    final hasHoliday = holidayName != null && holidayName.trim().isNotEmpty;
+    final String todayDayType;
+    if (hasHoliday || now.weekday == DateTime.sunday) {
+      todayDayType = 'sunday';
+    } else if (now.weekday == DateTime.saturday) {
+      todayDayType = 'saturday';
+    } else {
+      todayDayType = 'normal';
+    }
     final detailDateText = holidayName != null && holidayName.trim().isNotEmpty
         ? '$baseDateText · ${_truncateText(holidayName, maxChars: 10)}'
         : baseDateText;
@@ -157,7 +166,7 @@ class HomeWidgetService {
     // 4x2 오늘 일정 위젯용 (최대 6개, 시간 + 제목 + 장소 📍 + 초과 시 '+ N more' 표시)
     final detailItems = sorted.take(6).map((s) {
       final timeLabel = _formatScheduleTimeLabel(s, now, l10n);
-      final shortTitle = _truncateText(s.content, maxChars: 13);
+      final shortTitle = _truncateText(s.content, maxChars: 15);
       return _formatLineWithLocation('$timeLabel  ·  $shortTitle', s.location);
     }).toList();
 
@@ -175,6 +184,7 @@ class HomeWidgetService {
       compactItems.add('  ${l10n.widgetMoreCount(sorted.length - 3)}');
     }
 
+    await HomeWidget.saveWidgetData<String>('today_day_type', todayDayType);
     await HomeWidget.saveWidgetData<String>('widget_date', detailDateText);   // Today 4x2 전용 (날짜 + 공휴일)
     await HomeWidget.saveWidgetData<String>('compact_date', baseDateText);   // Compact 2x1 전용 (날짜만)
     await HomeWidget.saveWidgetData<int>('widget_count', sorted.length);
@@ -269,7 +279,7 @@ class HomeWidgetService {
         if (usedLines + cost <= maxLinesPerColumn) {
           final timeLabel = _formatScheduleTimeLabel(s, day, l10n);
           groupLines.add(
-            '  • $timeLabel · ${_truncateText(s.content, maxChars: 11)}',
+            '   $timeLabel · ${_truncateText(s.content, maxChars: 11)}',
           );
           shownInDay++;
           usedLines++;
@@ -279,7 +289,7 @@ class HomeWidgetService {
       }
 
       if (daySchedules.length > shownInDay) {
-        groupLines.add('    ${l10n.widgetMoreCount(daySchedules.length - shownInDay)}');
+        groupLines.add('     ${l10n.widgetMoreCount(daySchedules.length - shownInDay)}');
         usedLines++;
       }
 
