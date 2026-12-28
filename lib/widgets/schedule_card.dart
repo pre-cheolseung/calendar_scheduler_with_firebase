@@ -230,18 +230,38 @@ class _Time extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final textStyle = TextStyle(
       color: color,   // 전달받은 tagColor 사용
+      fontFeatures: const [FontFeature.tabularFigures()],   // iOS에서 '0' 등 숫자 폭 균일화
       fontSize: 16.0,
       fontWeight: FontWeight.w600,
       decoration: isDone ? TextDecoration.lineThrough : null,
       decorationColor: color,
     );
 
-    if (isAllDay) {
-      return SizedBox(
-        width: 48.0,   // 일반 시간(09:00)과 가로 너비를 동일하게 맞춰 제목 시작선 정렬 유지
+    // 날짜 관계 계산 (종일 일정 및 연속 일정 중간일 판별용)
+    bool isMiddleDay = false;
+    int dayDiff = 0;
+    DateTime? sDay;
+
+    if (displayDate != null && startDate != null && endDate != null) {
+      final current = DateTime.utc(displayDate!.year, displayDate!.month, displayDate!.day);
+      sDay = DateTime.utc(startDate!.year, startDate!.month, startDate!.day);
+      final eDay = DateTime.utc(endDate!.year, endDate!.month, endDate!.day);
+      dayDiff = eDay.difference(sDay).inDays;
+
+      if (dayDiff > 0 && current != sDay && current != eDay) {
+        isMiddleDay = true;
+      }
+    }
+
+    // 종일 일정이거나 2박 3일 이상의 중간 날짜인 경우 한 줄 중앙 배치
+    if (isAllDay || isMiddleDay) {
+      return ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 54.0),   // 일반 시간과 시작선 정렬 유지 + 글자 잘림 방지
         child: Center(
           child: Text(
-            l10n.allDayLabel,
+            isAllDay ? l10n.allDayLabel : l10n.multiDayOngoingLabel,
+            maxLines: 1,
+            softWrap: false,
             style: textStyle.copyWith(
               fontSize: 13.5,
               fontWeight: FontWeight.w700,
@@ -258,52 +278,56 @@ class _Time extends StatelessWidget {
         '${endTime.toString().padLeft(2, '0')}:${endMinute.toString().padLeft(2, '0')}';
 
     String topText = startStr;
-    String bottomText = endStr;
+    String bottomText = '~ $endStr';
     double topFontSize = 16.0;
 
-    if (displayDate != null && startDate != null && endDate != null) {
+    // 연속 일정
+    if (dayDiff > 0 && sDay != null) {
       final current = DateTime.utc(displayDate!.year, displayDate!.month, displayDate!.day);
-      final sDay = DateTime.utc(startDate!.year, startDate!.month, startDate!.day);
-      final eDay = DateTime.utc(endDate!.year, endDate!.month, endDate!.day);
-      final dayDiff = eDay.difference(sDay).inDays;
-
-      if (dayDiff > 0) {
-        if (current == sDay) {
-          // 시작일: 23:00 / +1일 02:00
-          bottomText = l10n.multiDayNextDayTime(dayDiff, endStr);
-        } else if (current == eDay) {
-          // 종료일: 전일 23:00 / ~ 02:00
-          topText = dayDiff == 1
-              ? l10n.multiDayPrevDayTime(startStr)
-              : '${sDay.month}/${sDay.day}';
-          topFontSize = 12.5;
-          bottomText = '~ $endStr';
-        } else {
-          // 2박 3일 이상의 중간 날짜
-          topText = l10n.multiDayOngoingLabel;
-          topFontSize = 13.0;
-          bottomText = '${sDay.month}/${sDay.day}~${eDay.month}/${eDay.day}';
-        }
+      if (current == sDay) {
+        // 시작일: 23:00 / +1일
+        bottomText = l10n.multiDayNextDayTime(dayDiff);
+      } else {
+        // 종료일: 전일 / ~ 02:00
+        topText = dayDiff == 1
+            ? l10n.multiDayPrevDayTime
+            : '${sDay.month}/${sDay.day}';
+        topFontSize = 13.5;
       }
     }
 
-    // 시간을 위에서 아래로 배치
-    return SizedBox(
-      width: 48.0,
+    // 시간을 위에서 아래로 배치 (고정 width 대신 minWidth를 주어 iOS에서도 잘리지 않음)
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minWidth: 54.0),
       child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,   // 카드 세로 중앙 정렬
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            topText,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: textStyle.copyWith(fontSize: topFontSize),
+          // 첫 줄 높이를 20px로 고정해 폰트 크기(16.0 vs 13.5)가 달라도 둘째 줄 시작선 일치
+          SizedBox(
+            height: 20.0,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                topText,
+                maxLines: 1,
+                softWrap: false,
+                style: textStyle.copyWith(
+                  fontSize: topFontSize,
+                  height: 1.15,
+                ),
+              ),
+            ),
           ),
+          const SizedBox(height: 2.0),
           Text(
             bottomText,
             maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: textStyle.copyWith(fontSize: 10.0),
+            softWrap: false,
+            style: textStyle.copyWith(
+              fontSize: 10.5,
+              height: 1.15,
+            ),
           ),
         ],
       ),

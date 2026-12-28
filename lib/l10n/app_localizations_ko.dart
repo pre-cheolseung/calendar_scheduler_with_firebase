@@ -455,20 +455,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get allDayToggle => '종일 일정';
 
   @override
-  String multiDayNextDayTime(int days, String time) {
-    return '+$days일 $time';
+  String multiDayNextDayTime(int days) {
+    return '+$days일';
   }
 
   @override
-  String multiDayPrevDayTime(String time) {
-    return '전일 $time';
-  }
+  String get multiDayPrevDayTime => '전일';
 
   @override
-  String get multiDayPrevShort => '전일';
-
-  @override
-  String get multiDayOngoingLabel => '연속';
+  String get multiDayOngoingLabel => '진행중';
 
   @override
   String get contentLabel => '일정 내용';

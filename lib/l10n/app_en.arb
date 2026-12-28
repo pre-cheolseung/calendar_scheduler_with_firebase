@@ -224,21 +224,14 @@
   "minuteUnit": "m",
   "allDayLabel": "All-day",
   "allDayToggle": "All-day event",
-  "multiDayNextDayTime": "+{days}d {time}",
+  "multiDayNextDayTime": "+{days}d",
   "@multiDayNextDayTime": {
     "placeholders": {
-      "days": { "type": "int" },
-      "time": { "type": "String" }
+      "days": { "type": "int" }
     }
   },
-  "multiDayPrevDayTime": "Prev {time}",
-  "@multiDayPrevDayTime": {
-    "placeholders": {
-      "time": { "type": "String" }
-    }
-  },
-  "multiDayPrevShort": "Prev",
-  "multiDayOngoingLabel": "Multi",
+  "multiDayPrevDayTime": "Prev day",
+  "multiDayOngoingLabel": "Ongoing",
   "contentLabel": "Content",
   "enterContentError": "Please enter the content!",
   "endTimeAfterStartError": "End time must be after start time!",

@@ -459,20 +459,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allDayToggle => 'All-day event';
 
   @override
-  String multiDayNextDayTime(int days, String time) {
-    return '+${days}d $time';
+  String multiDayNextDayTime(int days) {
+    return '+${days}d';
   }
 
   @override
-  String multiDayPrevDayTime(String time) {
-    return 'Prev $time';
-  }
+  String get multiDayPrevDayTime => 'Prev day';
 
   @override
-  String get multiDayPrevShort => 'Prev';
-
-  @override
-  String get multiDayOngoingLabel => 'Multi';
+  String get multiDayOngoingLabel => 'Ongoing';
 
   @override
   String get contentLabel => 'Content';

@@ -929,25 +929,19 @@ abstract class AppLocalizations {
   /// No description provided for @multiDayNextDayTime.
   ///
   /// In en, this message translates to:
-  /// **'+{days}d {time}'**
-  String multiDayNextDayTime(int days, String time);
+  /// **'+{days}d'**
+  String multiDayNextDayTime(int days);
 
   /// No description provided for @multiDayPrevDayTime.
   ///
   /// In en, this message translates to:
-  /// **'Prev {time}'**
-  String multiDayPrevDayTime(String time);
-
-  /// No description provided for @multiDayPrevShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Prev'**
-  String get multiDayPrevShort;
+  /// **'Prev day'**
+  String get multiDayPrevDayTime;
 
   /// No description provided for @multiDayOngoingLabel.
   ///
   /// In en, this message translates to:
-  /// **'Multi'**
+  /// **'Ongoing'**
   String get multiDayOngoingLabel;
 
   /// No description provided for @contentLabel.
