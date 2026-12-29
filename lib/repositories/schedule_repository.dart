@@ -41,6 +41,15 @@ class ScheduleRepository {
         .toList();
   }
 
+  // 현재 사용자의 모든 일정을 실시간 스트림(snapshots)으로 구독
+  Stream<List<ScheduleModel>> watchAllSchedules() {
+    return _userScheduleCollection.snapshots().map((snapshot) {
+      return snapshot.docs
+          .map((doc) => ScheduleModel.fromJson(json: doc.data()))
+          .toList();
+    });
+  }
+
   // 새 일정 생성 후 발급된 ID 반환
   Future<String> createSchedule({
     required ScheduleModel schedule,
@@ -51,6 +60,21 @@ class ScheduleRepository {
 
     await docRef.set(newSchedule.toJson());
     return docRef.id;
+  }
+
+  // 문서 ID를 유지한 채 일정 내용 업데이트
+  Future<void> updateSchedule({
+    required ScheduleModel schedule,
+  }) async {
+    await _userScheduleCollection.doc(schedule.id).set(schedule.toJson());
+  }
+
+  // 완료 여부 필드만 부분 업데이트
+  Future<void> toggleScheduleDone({
+    required String id,
+    required bool isDone,
+  }) async {
+    await _userScheduleCollection.doc(id).update({'isDone': isDone});
   }
 
   // 일정 삭제
