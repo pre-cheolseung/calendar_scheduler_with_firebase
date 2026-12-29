@@ -206,6 +206,48 @@ class NotificationService {
     }
   }
 
+  // 실시간 동기화(snapshots)로 받은 전체 로컬 일정을 기준으로 현재 기기의 예약 알림을 일괄 동기화
+  Future<void> syncLocalReminders(List<ScheduleModel> allSchedules) async {
+    final pending = await _plugin.pendingNotificationRequests();
+    final validLocalIds = <String>{};
+
+    // 알림이 설정되어 있고 미완료 상태이며 미래 시간인 일정은 예약 또는 최신화
+    for (final schedule in allSchedules) {
+      if (schedule.id.startsWith('google_')) continue;
+      if (schedule.isDone || schedule.reminderMinutes == null) continue;
+
+      final startDateTime = DateTime(
+        schedule.date.year,
+        schedule.date.month,
+        schedule.date.day,
+        schedule.startTime,
+        schedule.startMinute,
+      );
+      final notifyTime =
+          startDateTime.subtract(Duration(minutes: schedule.reminderMinutes!));
+
+      if (notifyTime.isAfter(DateTime.now())) {
+        validLocalIds.add(schedule.id);
+        await scheduleReminder(schedule);
+      }
+    }
+
+    // 기기에 예약되어 있던 기존 로컬 알림 중 삭제, 완료, 알림해제된 항목 취소
+    for (final req in pending) {
+      if (req.id == _dailyBriefingId) continue;
+      final payload = req.payload;
+      if (payload == null) continue;
+
+      final scheduleId = payload.split('|').first;
+      // 구글 일정 알림 제외
+      if (scheduleId.startsWith('google_')) continue;
+
+      if (!validLocalIds.contains(scheduleId)) {
+        await _plugin.cancel(id: req.id);
+      }
+    }
+  }
+
   // 로그아웃 및 회원탈퇴 시 모든 예약 알림 일괄 취소
   Future<void> cancelAll() async {
     await _plugin.cancelAll();

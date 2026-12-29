@@ -42,7 +42,7 @@ class ScheduleProvider extends ChangeNotifier {
   Future<void> initTodaySchedule() async {
     selectedDate = RepeatDateHelper.normalizeDate(DateTime.now());   // 로그인 시점의 오늘 날짜로 확정
     await getSchedules(date: selectedDate);   // 오늘 일정 최우선 로딩
-    startRealtimeSync();   // 안드로이드 <-> iOS 간 실시간 동기화 시작
+    startRealtimeSync();   // 안드로이드 <-> iOS 간 실시간 동기화
   }
 
   // 날짜별 일정을 호출
@@ -826,7 +826,7 @@ class ScheduleProvider extends ChangeNotifier {
     notifyListeners();   // 화면 리빌드 (build 함수 재실행)
   }
 
-  // 안드로이드 <-> iOS 간 실시간 동기화 시작
+  // 안드로이드 <-> iOS 간 실시간 동기화
   void startRealtimeSync() {
     _scheduleSubscription?.cancel();
     _scheduleSubscription = scheduleRepository.watchAllSchedules().listen(
@@ -865,6 +865,7 @@ class ScheduleProvider extends ChangeNotifier {
         cache = newCache;
         _syncHomeWidget();   // 홈 위젯 동기화
         notifyListeners();   // 화면 리빌드 (build 함수 재실행)
+        NotificationService.instance.syncLocalReminders(validSchedules);   // 다른 기기 로컬 알림 자동 동기화
       },
       onError: (e) {
         // 네트워크 일시 끊김 등 스트림 에러 방어
