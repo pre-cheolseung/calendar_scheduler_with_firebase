@@ -15,6 +15,41 @@ class GoogleCalendarRepository {
     required this.authRepository,
   });
 
+  int? _cachedDefaultReminderMinutes;   // 구글 캘린더 기본 알림 시간 캐시
+  bool _hasFetchedDefaultReminder = false;
+
+  // 사용자의 구글 기본 캘린더 기본 알림 시간(분) 조회 및 캐싱
+  Future<int?> _getDefaultReminderMinutes(Map<String, String> headers) async {
+    if (_hasFetchedDefaultReminder) return _cachedDefaultReminderMinutes;
+
+    try {
+      final uri = Uri.https(
+        'www.googleapis.com',
+        '/calendar/v3/users/me/calendarList/primary',
+      );
+      final response = await http.get(uri, headers: headers);
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body) as Map<String, dynamic>;
+        final defaults = data['defaultReminders'] as List<dynamic>?;
+        if (defaults != null && defaults.isNotEmpty) {
+          // 팝업(popup) 알림 우선, 없으면 첫 번째 기본 알림 사용
+          final popup = defaults.whereType<Map<String, dynamic>>().firstWhere(
+                (r) => r['method'] == 'popup',
+                orElse: () => defaults.first as Map<String, dynamic>,
+              );
+          _cachedDefaultReminderMinutes = popup['minutes'] as int?;
+        } else {
+          _cachedDefaultReminderMinutes = null;
+        }
+        _hasFetchedDefaultReminder = true;
+      }
+    } catch (_) {
+      // 조회 실패 시 다음 호출 때 재시도할 수 있도록 _hasFetchedDefaultReminder는 false 유지
+    }
+
+    return _cachedDefaultReminderMinutes;
+  }
+
   // 특정 기간(start ~ end)의 구글 캘린더 일정을 날짜별로 묶어서 반환
   Future<Map<DateTime, List<ScheduleModel>>> getEventsForRange({
     required DateTime start,
@@ -136,7 +171,8 @@ class GoogleCalendarRepository {
             final first = overrides.first as Map<String, dynamic>;
             googleReminderMinutes = first['minutes'] as int?;
           } else if (remindersMap['useDefault'] == true) {
-            googleReminderMinutes = 10;   // 구글 캘린더 기본 알림 (10분 전)
+            // 구글 캘린더 기본 알림 (10분 전)
+            googleReminderMinutes = await _getDefaultReminderMinutes(headers) ?? 10;
           }
         }
       }

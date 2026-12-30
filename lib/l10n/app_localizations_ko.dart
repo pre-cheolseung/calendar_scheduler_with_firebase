@@ -633,6 +633,21 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String reminderCustomMinutes(int minutes) {
+    return '$minutes분 전';
+  }
+
+  @override
+  String reminderCustomHours(int hours) {
+    return '$hours시간 전';
+  }
+
+  @override
+  String reminderCustomDays(int days) {
+    return '$days일 전';
+  }
+
+  @override
   String reminderStartsInMinutes(int minutes, String start, String end) {
     return '$minutes분 후 시작 ($start - $end)';
   }

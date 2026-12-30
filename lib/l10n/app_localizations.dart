@@ -1262,6 +1262,24 @@ abstract class AppLocalizations {
   /// **'Starting now ({start} - {end})'**
   String reminderStartingNow(String start, String end);
 
+  /// No description provided for @reminderCustomMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes}m before'**
+  String reminderCustomMinutes(int minutes);
+
+  /// No description provided for @reminderCustomHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h before'**
+  String reminderCustomHours(int hours);
+
+  /// No description provided for @reminderCustomDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}d before'**
+  String reminderCustomDays(int days);
+
   /// No description provided for @reminderStartsInMinutes.
   ///
   /// In en, this message translates to:

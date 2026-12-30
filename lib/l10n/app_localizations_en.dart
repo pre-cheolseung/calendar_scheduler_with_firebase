@@ -641,6 +641,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String reminderCustomMinutes(int minutes) {
+    return '${minutes}m before';
+  }
+
+  @override
+  String reminderCustomHours(int hours) {
+    return '${hours}h before';
+  }
+
+  @override
+  String reminderCustomDays(int days) {
+    return '${days}d before';
+  }
+
+  @override
   String reminderStartsInMinutes(int minutes, String start, String end) {
     return 'Starts in $minutes min ($start - $end)';
   }

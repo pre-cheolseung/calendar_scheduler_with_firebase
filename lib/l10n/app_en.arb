@@ -316,6 +316,24 @@
       "end": { "type": "String" }
     }
   },
+  "reminderCustomMinutes": "{minutes}m before",
+  "@reminderCustomMinutes": {
+    "placeholders": {
+      "minutes": { "type": "int" }
+    }
+  },
+  "reminderCustomHours": "{hours}h before",
+  "@reminderCustomHours": {
+    "placeholders": {
+      "hours": { "type": "int" }
+    }
+  },
+  "reminderCustomDays": "{days}d before",
+  "@reminderCustomDays": {
+    "placeholders": {
+      "days": { "type": "int" }
+    }
+  },
   "reminderStartsInMinutes": "Starts in {minutes} min ({start} - {end})",
   "@reminderStartsInMinutes": {
     "placeholders": {
