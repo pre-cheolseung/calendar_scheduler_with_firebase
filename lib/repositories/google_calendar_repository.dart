@@ -11,12 +11,12 @@ import 'package:http/http.dart' as http;
 class GoogleCalendarRepository {
   final AuthRepository authRepository;
 
+  int? _cachedDefaultReminderMinutes;   // 구글 캘린더 기본 알림 시간 캐시
+  bool _hasFetchedDefaultReminder = false;
+
   GoogleCalendarRepository({
     required this.authRepository,
   });
-
-  int? _cachedDefaultReminderMinutes;   // 구글 캘린더 기본 알림 시간 캐시
-  bool _hasFetchedDefaultReminder = false;
 
   // 사용자의 구글 기본 캘린더 기본 알림 시간(분) 조회 및 캐싱
   Future<int?> _getDefaultReminderMinutes(Map<String, String> headers) async {

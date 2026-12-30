@@ -83,8 +83,7 @@ class ScheduleProvider extends ChangeNotifier {
       _upsertScheduleToCache(s);
     }
 
-    _syncHomeWidget();   // 홈 위젯 동기화
-    notifyListeners();   // 화면 리빌드 (build 함수 재실행)
+    _syncAndNotify();   // 홈 위젯 및 브리핑 알림 동기화 + 화면 리빌드 일괄 호출 (build 함수 재실행)
   }
 
   // 특정 월(1일 ~ 말일)의 모든 일정을 한 번에 호출
@@ -93,78 +92,78 @@ class ScheduleProvider extends ChangeNotifier {
     bool forceRefresh = false,
   }) async {
     final monthKey = '${month.year}-${month.month}';
+    final alreadyLoaded = _loadedMonths.contains(monthKey);
+    _loadedMonths.add(monthKey);
 
     // 이미 불러온 달이면 서버에 다시 요청하지 않고 즉시 종료
-    if (!forceRefresh && _loadedMonths.contains(monthKey)) return;
-    _loadedMonths.add(monthKey);
+    // if (!forceRefresh && _loadedMonths.contains(monthKey)) return;
+    // _loadedMonths.add(monthKey);
 
     final firstDay = DateTime.utc(month.year, month.month, 1);
     final lastDay = DateTime.utc(month.year, month.month + 1, 0);
 
-    // 방금 이미 불러온 selectedDate는 제외하고 나머지 날짜만 수집
-    final List<DateTime> daysToFetch = [];
-    for (int day = 1; day <= lastDay.day; day++) {
-      final date = DateTime.utc(firstDay.year, firstDay.month, day);
-      if (date != selectedDate) {
-        daysToFetch.add(date);
+    // 로컬 일정은 처음 방문한 달이거나 forceRefresh일 때만 서버 청크 조회
+    if (!alreadyLoaded || forceRefresh) {
+      // 방금 이미 불러온 selectedDate는 제외하고 나머지 날짜만 수집
+      final List<DateTime> daysToFetch = [];
+      for (int day = 1; day <= lastDay.day; day++) {
+        final date = DateTime.utc(firstDay.year, firstDay.month, day);
+        if (date != selectedDate) {
+          daysToFetch.add(date);
+        }
+      }
+
+      const chunkSize = 10;   // 10일씩 묶어서 병렬 조회 (로컬 서버 부하 방지) + 묶음마다 마커 점진적 표시
+
+      for (int i = 0; i < daysToFetch.length; i += chunkSize) {
+        final chunk = daysToFetch.sublist(
+          i,
+          i + chunkSize > daysToFetch.length ? daysToFetch.length : i + chunkSize,
+        );
+
+        bool hasNewEvents = false;
+
+        await Future.wait(
+          chunk.map((date) async {
+            // API 요청
+            final resp = await scheduleRepository.getSchedules(date: date);
+            // 삭제 진행 중인 일정이 서버 응답에 섞여 와도 화면에 다시 나타나지 않게 차단
+            final filtered = resp.where((e) => !_deletingIds.contains(e.id)).toList();
+            // 이미 캐시에 합쳐둔 구글 캘린더 일정이 있다면 함께 유지
+            final existingGoogle = (cache[date] ?? [])
+                .where((e) => e.id.startsWith('google_'))
+                .toList();
+            // 시작 시간순(같으면 종료 시간순)으로 정렬
+            final sorted = RepeatDateHelper.sortSchedules([
+              ...filtered,
+              ...existingGoogle,
+            ]);
+            cache[date] = sorted;
+            if (sorted.isNotEmpty) hasNewEvents = true;
+          }),
+        );
+
+        // 새로 발견된 일정이 있을 때만 화면 마커 갱신 (불필요한 리빌드 방지)
+        if (hasNewEvents) _syncAndNotify();   // 홈 위젯 및 브리핑 알림 동기화 + 화면 리빌드 일괄 호출 (build 함수 재실행)
+      }
+
+      // 이번 달에 조회된 다일 일정이 다음 날(익일~종료일) 캐시에도 모두 표시되도록 전파
+      final multiDayItems = cache.values
+          .expand((list) => list)
+          .where((s) => s.isMultiDay)
+          .toList();
+      for (final item in multiDayItems) {
+        _upsertScheduleToCache(item);
       }
     }
 
-    const chunkSize = 10;   // 10일씩 묶어서 병렬 조회 (로컬 서버 부하 방지) + 묶음마다 마커 점진적 표시
-
-    for (int i = 0; i < daysToFetch.length; i += chunkSize) {
-      final chunk = daysToFetch.sublist(
-        i,
-        i + chunkSize > daysToFetch.length ? daysToFetch.length : i + chunkSize,
-      );
-
-      bool hasNewEvents = false;
-
-      await Future.wait(
-        chunk.map((date) async {
-          // API 요청
-          final resp = await scheduleRepository.getSchedules(date: date);
-          // 삭제 진행 중인 일정이 서버 응답에 섞여 와도 화면에 다시 나타나지 않게 차단
-          final filtered = resp.where((e) => !_deletingIds.contains(e.id)).toList();
-          // 이미 캐시에 합쳐둔 구글 캘린더 일정이 있다면 함께 유지
-          final existingGoogle = (cache[date] ?? [])
-              .where((e) => e.id.startsWith('google_'))
-              .toList();
-          final sorted = RepeatDateHelper.sortSchedules([
-            ...filtered,
-            ...existingGoogle,
-          ]);   // 시작 시간순(같으면 종료 시간순)으로 정렬
-          cache[date] = sorted;
-          if (sorted.isNotEmpty) hasNewEvents = true;
-        }),
-      );
-
-      // 새로 발견된 일정이 있을 때만 화면 마커 갱신 (불필요한 리빌드 방지)
-      if (hasNewEvents) {
-        _syncHomeWidget();   // 홈 위젯 동기화
-        notifyListeners();   // 화면 리빌드 (build 함수 재실행)
-      }
-    }
-
-    // 이번 달에 조회된 다일 일정이 다음 날(익일~종료일) 캐시에도 모두 표시되도록 전파
-    final multiDayItems = cache.values
-        .expand((list) => list)
-        .where((s) => s.isMultiDay)
-        .toList();
-    for (final item in multiDayItems) {
-      _upsertScheduleToCache(item);
-    }
-
-    // 특정 월의 구글 캘린더 일정을 조회하여 기존 캐시에 병합 (병합된 데이터가 있으면 true 반환)
-    final hasGoogleUpdates = await _googleSyncHelper.fetchAndMergeMonth(
-      firstDay: firstDay,
-      lastDay: lastDay,
+    // 월을 넘길 때마다 해당 월의 구글 캘린더 일정은 항상 최신으로 조회 및 병합
+    final hasGoogleUpdates = await _googleSyncHelper.refreshMonth(
+      month: month,
       cache: cache,
+      isAuto: false,   // 달력을 넘길 때는 쿨타임 없이 즉시 동기화
     );
-    if (hasGoogleUpdates) {
-      _syncHomeWidget();   // 홈 위젯 동기화
-      notifyListeners();   // 화면 리빌드 (build 함수 재실행)
-    }
+    if (hasGoogleUpdates) _syncAndNotify();   // 홈 위젯 및 브리핑 알림 동기화 + 화면 리빌드 일괄 호출 (build 함수 재실행)
   }
 
   // 구글 캘린더 일정만 단독으로 새로고침 (자동 새로고침 10초 쿨타임 포함)
@@ -177,10 +176,7 @@ class ScheduleProvider extends ChangeNotifier {
       cache: cache,
       isAuto: isAuto,
     );
-    if (updated) {
-      _syncHomeWidget();   // 홈 위젯 동기화
-      notifyListeners();   // 화면 리빌드 (build 함수 재실행)
-    }
+    if (updated) _syncAndNotify();   // 홈 위젯 및 브리핑 알림 동기화 + 화면 리빌드 일괄 호출 (build 함수 재실행)
     return updated;
   }
 
@@ -189,9 +185,7 @@ class ScheduleProvider extends ChangeNotifier {
     // Cache 키와 100% 일치하도록 DateTime.utc로 날짜 정규화
     final targetDate = RepeatDateHelper.normalizeDate(schedule.date);
     // debugPrint('Requested schedule creation to the server: ${schedule.toJson()}');
-
-    final uuid = Uuid();
-    final tempId = uuid.v4();   // 유일한 ID 값 생성
+    final tempId = const Uuid().v4();   // 유일한 ID 값 생성
     final newSchedule = schedule.copyWith(
       id: tempId,   // 임시 ID 지정
       date: targetDate,   // 정규화된 날짜 적용
@@ -210,28 +204,18 @@ class ScheduleProvider extends ChangeNotifier {
         );
         _upsertScheduleToCache(createdGoogle);
         await NotificationService.instance.scheduleReminder(createdGoogle);
-        _syncHomeWidget();   // 홈 위젯 동기화
-        notifyListeners();   // 화면 리빌드 (build 함수 재실행)
+        _syncAndNotify();   // 홈 위젯 및 브리핑 알림 동기화 + 화면 리빌드 일괄 호출 (build 함수 재실행)
       }
       return;
     }
 
     // 로컬 일정 긍정적 응답 구간 (서버에서 응답을 받기 전에 캐시를 먼저 업데이트)
     _upsertScheduleToCache(newSchedule);
-
-    cache.update(
-      targetDate,
-      (value) => RepeatDateHelper.sortSchedules([...value, newSchedule]),   // 시작 시간순(같으면 종료 시간순)으로 정렬
-      ifAbsent: () => [newSchedule],
-    );
-
-    _syncHomeWidget();   // 홈 위젯 동기화
-    notifyListeners();   // 화면 리빌드 (build 함수 재실행)
+    _syncAndNotify();   // 홈 위젯 및 브리핑 알림 동기화 + 화면 리빌드 일괄 호출 (build 함수 재실행)
 
     try {
-      final savedSchedule =
-        // API 요청
-        await scheduleRepository.createSchedule(
+      // API 요청
+      final savedSchedule = await scheduleRepository.createSchedule(
           schedule: schedule.copyWith(date: targetDate),
         );
       // debugPrint('Server response complete! Issued ID: $savedSchedule');
@@ -240,17 +224,15 @@ class ScheduleProvider extends ChangeNotifier {
 
       // 서버 응답 기반으로 캐시 업데이트
       _upsertScheduleToCache(finalSchedule, replaceId: tempId);
-
       // 실제 발급된 ID로 로컬 푸시 알림 예약 추가
       await NotificationService.instance.scheduleReminder(finalSchedule);
-    } catch (e) {
+    } catch (_) {
       // 생성 실패 시 캐시 롤백
       // debugPrint('createSchedule Error: $e');
       _removeScheduleFromCache(newSchedule);
     }
 
-    _syncHomeWidget();   // 홈 위젯 동기화
-    notifyListeners();   // 화면 리빌드 (build 함수 재실행)
+    _syncAndNotify();   // 홈 위젯 및 브리핑 알림 동기화 + 화면 리빌드 일괄 호출 (build 함수 재실행)
   }
 
   // 반복 일정을 일괄 생성 (일괄 캐시 반영 + 5개씩 병렬 전송)
@@ -276,9 +258,9 @@ class ScheduleProvider extends ChangeNotifier {
 
     // 다일 및 야간 일정인 경우 원본의 일수 차이(1박 = 1일) 계산
     final baseStart = RepeatDateHelper.normalizeDate(baseSchedule.date);
-    final durationDays =
-        baseSchedule.effectiveEndDate.difference(baseStart).inDays;
-    final uuid = Uuid();
+    final durationDays = baseSchedule.effectiveEndDate.difference(baseStart).inDays;
+    final uuid = const Uuid();
+
     // 각 날짜별 임시 일정 생성 (tempId 매핑)
     final items = dates.map((date) {
       final normalizedDate = RepeatDateHelper.normalizeDate(date);
@@ -289,7 +271,7 @@ class ScheduleProvider extends ChangeNotifier {
               normalizedDate.day + durationDays,
             )
           : null;
-      final tempId = uuid.v4();
+      final tempId = uuid.v4();   // 유일한 ID 값 생성
       final tempSchedule = baseSchedule.copyWith(
         id: tempId,
         date: normalizedDate,
@@ -305,8 +287,7 @@ class ScheduleProvider extends ChangeNotifier {
       _upsertScheduleToCache(item.tempSchedule);
     }
 
-    _syncHomeWidget();   // 홈 위젯 동기화
-    notifyListeners();   // 화면 리빌드 (build 함수 재실행)
+    _syncAndNotify();   // 홈 위젯 및 브리핑 알림 동기화 + 화면 리빌드 일괄 호출 (build 함수 재실행)
 
     const chunkSize = 5;   // 서버 부하를 막기 위해 5개씩 묶어서 병렬(Future.wait) 전송
 
@@ -328,10 +309,9 @@ class ScheduleProvider extends ChangeNotifier {
 
             // 발급받은 진짜 ID로 교체 (다일 일정이면 익일 캐시까지 동시 교체)
             _upsertScheduleToCache(finalSchedule, replaceId: item.tempId);
-
             // 각 반복 날짜별 개별 알림 예약 추가
             await NotificationService.instance.scheduleReminder(finalSchedule);
-          } catch (e) {
+          } catch (_) {
             // 실패한 항목만 롤백 (다일 일정이면 익일 캐시까지 동시 제거)
             _removeScheduleFromCache(item.tempSchedule);
           }
@@ -347,11 +327,7 @@ class ScheduleProvider extends ChangeNotifier {
     required DateTime targetDate,
   }) async {
     final isGoogleEvent = source.id.startsWith('google_');
-    final normalizedTarget = DateTime.utc(
-      targetDate.year,
-      targetDate.month,
-      targetDate.day,
-    );
+    final normalizedTarget = RepeatDateHelper.normalizeDate(targetDate);
 
     DateTime? targetEndDate;
     if (source.repeatType != RepeatType.none) {
@@ -395,11 +371,7 @@ class ScheduleProvider extends ChangeNotifier {
     required DateTime targetDate,
   }) async {
     final normalizedSource = RepeatDateHelper.normalizeDate(sourceDate);
-    final normalizedTarget = DateTime.utc(
-      targetDate.year,
-      targetDate.month,
-      targetDate.day,
-    );
+    final normalizedTarget = RepeatDateHelper.normalizeDate(targetDate);
 
     final sourceSchedules = List<ScheduleModel>.from(
       cache[normalizedSource] ?? [],
@@ -426,11 +398,7 @@ class ScheduleProvider extends ChangeNotifier {
       if (isDuplicate) continue;
 
       final isGoogle = item.id.startsWith('google_');
-      if (isGoogle) {
-        hasGoogleEvent = true;
-      } else {
-        hasLocalEvent = true;
-      }
+      isGoogle ? hasGoogleEvent = true : hasLocalEvent = true;
 
       final copied = item.copyWith(
         id: isGoogle ? 'google_new' : 'new_model',
@@ -461,32 +429,28 @@ class ScheduleProvider extends ChangeNotifier {
   }) async {
     // 새 날짜를 각각 UTC 자정 기준으로 정규화
     final newDate = RepeatDateHelper.normalizeDate(newSchedule.date);
-    final updatedSchedule = newSchedule.copyWith(
-      id: oldSchedule.id,
-      date: newDate,
-    );
-
-    // final uuid = Uuid();
-    // final tempId = uuid.v4();
-    // final tempSchedule = newSchedule.copyWith(id: tempId);
+    final tempId = const Uuid().v4();
+    final tempSchedule = newSchedule.copyWith(id: tempId);
 
     // Google 일정 분기 처리
     if (oldSchedule.id.startsWith('google_')) {
+      final updatedGoogle = newSchedule.copyWith(
+        id: oldSchedule.id,
+        date: newDate,
+      );
       _removeScheduleFromCache(oldSchedule);
-      _upsertScheduleToCache(updatedSchedule);
-      _syncHomeWidget();   // 홈 위젯 동기화
-      notifyListeners();   // 화면 리빌드 (build 함수 재실행)
+      _upsertScheduleToCache(updatedGoogle);
+      _syncAndNotify();   // 홈 위젯 및 브리핑 알림 동기화 + 화면 리빌드 일괄 호출 (build 함수 재실행)
 
-      final ok = await _googleSyncHelper.updateEvent(updatedSchedule);
+      final ok = await _googleSyncHelper.updateEvent(updatedGoogle);
       if (ok) {
         await NotificationService.instance.cancelReminder(oldSchedule.id);   // 서버 삭제 후 알림 삭제
-        await NotificationService.instance.scheduleReminder(updatedSchedule);
+        await NotificationService.instance.scheduleReminder(updatedGoogle);
       // Google 서버 수정 실패 시 앱 화면 캐시를 원래 일정(oldSchedule)으로 복원
       } else {
-        _removeScheduleFromCache(updatedSchedule);
+        _removeScheduleFromCache(updatedGoogle);
         _upsertScheduleToCache(oldSchedule);
-        _syncHomeWidget();   // 홈 위젯 동기화
-        notifyListeners();   // 화면 리빌드 (build 함수 재실행)
+        _syncAndNotify();   // 홈 위젯 및 브리핑 알림 동기화 + 화면 리빌드 일괄 호출 (build 함수 재실행)
         throw Exception('google_update_failed');
       }
       return;
@@ -494,25 +458,32 @@ class ScheduleProvider extends ChangeNotifier {
 
     // 긍정적 응답 구간: 기존 일정이 차지하던 날짜 구간(다일 포함) 제거 후 새 구간에 반영
     _removeScheduleFromCache(oldSchedule);
-    _upsertScheduleToCache(updatedSchedule);
-    _syncHomeWidget();   // 홈 위젯 동기화
-    notifyListeners();   // 화면 리빌드 (build 함수 재실행)
+    _upsertScheduleToCache(tempSchedule);
+    _syncAndNotify();   // 홈 위젯 및 브리핑 알림 동기화 + 화면 리빌드 일괄 호출 (build 함수 재실행)
 
     // API 요청
     try {
-      // 동일 문서 ID로 Firestore 덮어쓰기
-      await scheduleRepository.updateSchedule(schedule: updatedSchedule);
+      final savedId = await scheduleRepository.createSchedule(
+        schedule: newSchedule.copyWith(date: newDate),
+      );
+      await scheduleRepository.deleteSchedule(id: oldSchedule.id);
 
+      final finalSchedule = newSchedule.copyWith(
+        id: savedId,
+        date: newDate,
+      );
+
+      _upsertScheduleToCache(finalSchedule, replaceId: tempId);
       // 기존 알림 취소 후 새 시간 및 설정으로 재예약
       await NotificationService.instance.cancelReminder(oldSchedule.id);   // 서버 삭제 후 알림 삭제
-      await NotificationService.instance.scheduleReminder(updatedSchedule);
-    } catch (e) {
+      await NotificationService.instance.scheduleReminder(finalSchedule);
+    } catch (_) {
       // 실패 시 새 날짜 구간 제거 후 원래 날짜 구간으로 복원
-      _removeScheduleFromCache(updatedSchedule);
+      _removeScheduleFromCache(tempSchedule);
       _upsertScheduleToCache(oldSchedule);
-      _syncHomeWidget();   // 홈 위젯 동기화
-      notifyListeners();   // 화면 리빌드 (build 함수 재실행)
     }
+
+    _syncAndNotify();   // 홈 위젯 및 브리핑 알림 동기화 + 화면 리빌드 일괄 호출 (build 함수 재실행)
   }
 
   // 캐시에 있는 동일한 시간 및 내용의 반복 일정을 모두 일괄 수정
@@ -520,22 +491,20 @@ class ScheduleProvider extends ChangeNotifier {
     required ScheduleModel oldSchedule,
     required ScheduleModel newTemplate,
   }) async {
-    final List<ScheduleModel> targetsToUpdate = [];
-    final Set<String> seenIds = {};
+    final targetsToUpdate = _collectMatchingSchedules(oldSchedule);
+    if (targetsToUpdate.isEmpty) return;
 
     // 삭제할 모든 반복 일정 수집 (다일 일정 중복 수집 방지)
-    for (final schedules in cache.values) {
-      for (final item in schedules) {
-        if (item.startTime == oldSchedule.startTime &&
-            item.endTime == oldSchedule.endTime &&
-            item.content == oldSchedule.content &&
-            seenIds.add(item.id)) {
-          targetsToUpdate.add(item);
-        }
-      }
-    }
-
-    if (targetsToUpdate.isEmpty) return;
+    // for (final schedules in cache.values) {
+    //   for (final item in schedules) {
+    //     if (item.startTime == oldSchedule.startTime &&
+    //         item.endTime == oldSchedule.endTime &&
+    //         item.content == oldSchedule.content &&
+    //         seenIds.add(item.id)) {
+    //       targetsToUpdate.add(item);
+    //     }
+    //   }
+    // }
 
     // 날짜가 바뀌었는지 계산 (하루 뒤로 미뤘으면 모든 반복 일정도 +1일 이동)
     final oldNormalized = RepeatDateHelper.normalizeDate(oldSchedule.date);
@@ -562,12 +531,12 @@ class ScheduleProvider extends ChangeNotifier {
 
   // 일정 완료 여부(isDone) 토글 (문서 ID 유지 + 부분 업데이트)
   Future<void> toggleScheduleDone(ScheduleModel schedule) async {
+    final targetDate = RepeatDateHelper.normalizeDate(schedule.date);
     final toggledSchedule = schedule.copyWith(isDone: !schedule.isDone);
 
     // 긍정적 응답 구간: 캐시에서 즉시 상태 반전 + 미완료(상단) 및 완료(하단) 시간순 재정렬
     _upsertScheduleToCache(toggledSchedule);
-    _syncHomeWidget();   // 홈 위젯 동기화
-    notifyListeners();   // 화면 리빌드 (build 함수 재실행)
+    _syncAndNotify();   // 홈 위젯 및 브리핑 알림 동기화 + 화면 리빌드 일괄 호출 (build 함수 재실행)
 
     // 구글 캘린더에서 가져온 외부 일정은 로컬 상태 및 알림만 반영
     if (schedule.id.startsWith('google_')) {
@@ -583,25 +552,33 @@ class ScheduleProvider extends ChangeNotifier {
       return;
     }
 
+    final tempId = const Uuid().v4();
+    final tempSchedule = toggledSchedule.copyWith(id: tempId);
+    _upsertScheduleToCache(tempSchedule, replaceId: schedule.id);
+
     try {
-      // API 요청
-      await scheduleRepository.toggleScheduleDone(
-        id: schedule.id,
-        isDone: toggledSchedule.isDone,
+      final savedId = await scheduleRepository.createSchedule(
+        schedule: toggledSchedule.copyWith(date: targetDate),
+      );
+      await scheduleRepository.deleteSchedule(id: schedule.id);
+
+      final finalSchedule = toggledSchedule.copyWith(
+        id: savedId,
+        date: targetDate,
       );
 
-      if (toggledSchedule.isDone) {
-        await NotificationService.instance.cancelReminder(schedule.id);   // 서버 삭제 후 알림 삭제
-      } else {
-        await NotificationService.instance.cancelReminder(schedule.id);   // 서버 삭제 후 알림 삭제
-        await NotificationService.instance.scheduleReminder(toggledSchedule);
+      _upsertScheduleToCache(finalSchedule, replaceId: tempId);
+
+      await NotificationService.instance.cancelReminder(schedule.id);   // 서버 삭제 후 알림 삭제
+      if (!finalSchedule.isDone) {
+        await NotificationService.instance.scheduleReminder(finalSchedule);
       }
-    } catch (e) {
+    } catch (_) {
       // 실패 시 원래 상태로 롤백
-      _upsertScheduleToCache(schedule);
-      _syncHomeWidget();   // 홈 위젯 동기화
-      notifyListeners();   // 화면 리빌드 (build 함수 재실행)
+      _upsertScheduleToCache(schedule, replaceId: tempId);
     }
+
+    _syncAndNotify();   // 홈 위젯 및 브리핑 알림 동기화 + 화면 리빌드 일괄 호출 (build 함수 재실행)
   }
 
   // 단일 일정을 삭제 (_deletingIds 등록 후 완료되면 해제)
@@ -628,8 +605,7 @@ class ScheduleProvider extends ChangeNotifier {
       );
     }
 
-    _syncHomeWidget();   // 홈 위젯 동기화
-    notifyListeners();   // 화면 리빌드 (build 함수 재실행)
+    _syncAndNotify();   // 홈 위젯 및 브리핑 알림 동기화 + 화면 리빌드 일괄 호출 (build 함수 재실행)
 
     try {
       await NotificationService.instance.cancelReminder(id);   // API 호출 전 알림부터 즉시 취소
@@ -639,7 +615,7 @@ class ScheduleProvider extends ChangeNotifier {
       } else {
         await scheduleRepository.deleteSchedule(id: id);   // API 요청
       }
-    } catch (e) {
+    } catch (_) {
       if (targetSchedule != null) {
         // 실패 시 원래 상태로 롤백
         _upsertScheduleToCache(targetSchedule);
@@ -648,40 +624,21 @@ class ScheduleProvider extends ChangeNotifier {
       _deletingIds.remove(id);   // 서버 처리 완료 후 목록에서 해제
     }
 
-    _syncHomeWidget();   // 홈 위젯 동기화
-    notifyListeners();   // 화면 리빌드 (build 함수 재실행)
+    _syncAndNotify();   // 홈 위젯 및 브리핑 알림 동기화 + 화면 리빌드 일괄 호출 (build 함수 재실행)
   }
 
   // 캐시에 있는 동일한 시간 및 내용의 반복 일정을 모두 삭제
   Future<void> deleteMatchingSchedules(ScheduleModel target) async {
-    final List<ScheduleModel> targetsToDelete = [];
-    final Set<String> seenIds = {};
-
-    // 삭제할 모든 반복 일정 수집 (다일 일정 중복 수집 방지)
-    for (final schedules in cache.values) {
-      for (final item in schedules) {
-        if (item.startTime == target.startTime &&
-            item.endTime == target.endTime &&
-            item.content == target.content &&
-            seenIds.add(item.id)) {
-          targetsToDelete.add(item);
-        }
-      }
-    }
-
+    final targetsToDelete = _collectMatchingSchedules(target);
     if (targetsToDelete.isEmpty) return;
 
     // 긍정적 응답 구간 (화면 에러 방지를 위해 모든 날짜의 캐시에서 한 번에 먼저 제거)
-    final targetIds = targetsToDelete.map((e) => e.id).toSet();
-    _deletingIds.addAll(targetIds);   // 모든 반복 일정 ID를 삭제 중 목록에 등록
-
+    _deletingIds.addAll(targetsToDelete.map((e) => e.id));   // 모든 반복 일정 ID를 삭제 중 목록에 등록
     // 캐시에서 한 번에 즉시 제거 (다일 일정의 모든 날짜 포함)
     for (final item in targetsToDelete) {
       _removeScheduleFromCache(item);
     }
-
-    _syncHomeWidget();   // 홈 위젯 동기화
-    notifyListeners();   // 화면 리빌드 (build 함수 재실행) + 방금 스와이프한 카드도 즉시 제거
+    _syncAndNotify();   // 홈 위젯 및 브리핑 알림 동기화 + 화면 리빌드 일괄 호출 (build 함수 재실행)
 
     const chunkSize = 5;   // 5개씩 묶어서 병렬로 서버 삭제 (실패한 항목만 원래 날짜로 복구)
 
@@ -698,7 +655,7 @@ class ScheduleProvider extends ChangeNotifier {
           try {
             await scheduleRepository.deleteSchedule(id: item.id);   // API 요청
             await NotificationService.instance.cancelReminder(item.id);   // 서버 삭제 후 알림 삭제
-          } catch (e) {
+          } catch (_) {
             _upsertScheduleToCache(item);
           } finally {
             _deletingIds.remove(item.id);
@@ -707,8 +664,7 @@ class ScheduleProvider extends ChangeNotifier {
       );
     }
 
-    _syncHomeWidget();   // 홈 위젯 동기화
-    notifyListeners();   // 화면 리빌드 (build 함수 재실행)
+    _syncAndNotify();   // 홈 위젯 및 브리핑 알림 동기화 + 화면 리빌드 일괄 호출 (build 함수 재실행)
   }
 
   // 완료 일정 일괄 삭제 
@@ -717,8 +673,7 @@ class ScheduleProvider extends ChangeNotifier {
     required bool includeGoogle,
   }) async {
     final normalized = RepeatDateHelper.normalizeDate(date);
-    final list = List<ScheduleModel>.from(cache[normalized] ?? []);
-    final targets = list.where((s) {
+    final targets = (cache[normalized] ?? []).where((s) {
       if (!s.isDone) return false;
       if (!includeGoogle && s.id.startsWith('google_')) return false;
       return true;
@@ -778,9 +733,7 @@ class ScheduleProvider extends ChangeNotifier {
 
   // 현재 선택된 날짜를 매개변수로 입력받은 날짜로 변경
   void changeSelectedDate({required DateTime date}) {
-    // Cache 키와 100% 일치하도록 DateTime.utc로 정규화
-    selectedDate = DateTime.utc(date.year, date.month, date.day);   // 현재 선택된 날짜를 매개변수로 입력받은 날짜로 변경
-
+    selectedDate = RepeatDateHelper.normalizeDate(date);
     notifyListeners();   // 화면 리빌드 (build 함수 재실행)
   }
 
@@ -863,13 +816,10 @@ class ScheduleProvider extends ChangeNotifier {
         }
 
         cache = newCache;
-        _syncHomeWidget();   // 홈 위젯 동기화
-        notifyListeners();   // 화면 리빌드 (build 함수 재실행)
+        _syncAndNotify();   // 홈 위젯 및 브리핑 알림 동기화 + 화면 리빌드 일괄 호출 (build 함수 재실행)
         NotificationService.instance.syncLocalReminders(validSchedules);   // 다른 기기 로컬 알림 자동 동기화
       },
-      onError: (e) {
-        // 네트워크 일시 끊김 등 스트림 에러 방어
-      },
+      onError: (_) {},
     );
   }
 
@@ -884,6 +834,24 @@ class ScheduleProvider extends ChangeNotifier {
   void dispose() {
     _scheduleSubscription?.cancel();
     super.dispose();
+  }
+
+  // 동일한 시간 및 내용의 반복 일정 수집 (다일 일정 중복 수집 방지)
+  List<ScheduleModel> _collectMatchingSchedules(ScheduleModel target) {
+    final List<ScheduleModel> matched = [];
+    final Set<String> seenIds = {};
+
+    for (final schedules in cache.values) {
+      for (final item in schedules) {
+        if (item.startTime == target.startTime &&
+            item.endTime == target.endTime &&
+            item.content == target.content &&
+            seenIds.add(item.id)) {
+          matched.add(item);
+        }
+      }
+    }
+    return matched;
   }
 
   // 시작일(date)부터 종료일(effectiveEndDate)까지 걸친 모든 날짜 캐시에 일정 반영
@@ -922,13 +890,13 @@ class ScheduleProvider extends ChangeNotifier {
     }
   }
 
-  // 오늘 날짜 일정을 바탕화면 홈 위젯 및 브리핑 알림에 동기화
-  void _syncHomeWidget() {
-    final now = DateTime.now();
-    final today = DateTime.utc(now.year, now.month, now.day);
+  // 홈 위젯 및 브리핑 알림 동기화 + 화면 리빌드 일괄 호출 (build 함수 재실행)
+  void _syncAndNotify() {
+    final today = RepeatDateHelper.normalizeDate(DateTime.now());
     final todaySchedules = cache[today] ?? [];
     HomeWidgetService.instance.updateTodaySchedules(todaySchedules);
     HomeWidgetService.instance.updateWeeklySchedules(cache);
     NotificationService.instance.updateDailyBriefing(todaySchedules);
+    notifyListeners();
   }
 }
