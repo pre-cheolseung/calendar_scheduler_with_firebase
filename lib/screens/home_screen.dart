@@ -218,8 +218,14 @@ class _HomeScreenState extends State<HomeScreen> {
                         // 주간 모드일 때는 주를 넘기는 즉시 해당 주로 선택 날짜도 함께 이동
                         if (_calendarFormat == CalendarFormat.week) {
                           onDaySelected(focusedDay, focusedDay, context);
-                        // 월간 모드일 때는 오늘이 속한 달이면 오늘 날짜, 다른 달이면 그 달의 1일로 자동 선택
+                        // 월간 모드일 때:
                         } else {
+                          // 이미 onDaySelected로 해당 월의 특정 날짜(지난달/다음달 흐린 날짜)를 눌러 넘어온 경우 그 날짜 유지
+                          if (provider.selectedDate.year == focusedDay.year &&
+                              provider.selectedDate.month == focusedDay.month) {
+                            return;
+                          }
+                          // 좌우 스와이프나 화살표 버튼으로 월을 넘긴 경우: 오늘이 속한 달이면 오늘, 다른 달이면 1일 자동 선택
                           final now = DateTime.now();
                           final targetDay = (focusedDay.year == now.year &&
                                   focusedDay.month == now.month)
