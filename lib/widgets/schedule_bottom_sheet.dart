@@ -61,6 +61,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
   final TextEditingController _locationController = TextEditingController();   // 장소 (선택 사항)
   final TextEditingController _memoController = TextEditingController();   // 상세 메모 (선택 사항)
   final TextEditingController _contentController = TextEditingController();   // 자주 쓰는 일정 템플릿
+  bool _hasContent = false;   // 일정 내용 입력 여부 (저장 버튼 표시 조건)
   bool _isAllDay = false;   // 종일 일정 상태 변수
   bool _isDday = false;   // D-Day 배지 표시 상태 변수
   bool _isLoading = false;   // 저장 중 로딩 상태 변수
@@ -104,6 +105,7 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
       endMinute = existing.endMinute;
       _repeatType = existing.repeatType;
       content = existing.content;
+      _hasContent = existing.content.trim().isNotEmpty;   // 수정 모드 진입 시 버튼 표시
       _checklist = List.of(existing.checklist);
       // 수정 모드일 경우 기존 장소 및 메모를 불러오고, 새 일정이면 빈 칸('')으로 시작
       _locationController.text = existing.location ?? '';
@@ -355,6 +357,13 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                   isTime: false,
                                   // 기존 내용을 미리 입력
                                   initialValue: content,
+                                  onChanged: (String val) {
+                                    final hasText = val.trim().isNotEmpty;
+                                    // 값이 바뀔 때마다 매번 setState하지 않고, 상태가 달라질 때만 리빌드
+                                    if (_hasContent != hasText) {
+                                      setState(() => _hasContent = hasText);
+                                    }
+                                  },
                                   // 저장이 실행되면 content 변수에 텍스트 필드 값 저장
                                   onSaved: (String? val) => content = val,
                                   validator: contentValidator,   // 검증 함수
@@ -389,6 +398,8 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                                         _inlineErrorMessage = null;
                                         _isAllDay = false;   // 템플릿 적용 시 시간 일정으로 전환
                                         content = template.content;
+                                        // 템플릿 적용 시 버튼 표시
+                                        _hasContent = template.content.trim().isNotEmpty;
                                         _templateApplyCount++;   // 템플릿을 눌렀을 때만 키 값을 변경
                                         startTime = template.startTime;
                                         startMinute = template.startMinute;
@@ -674,89 +685,119 @@ class _ScheduleBottomSheetState extends State<ScheduleBottomSheet> {
                             ),
                           ),
                         ),
-                        // 키보드가 올라오면 bottomInset만큼 위로 같이 뜨고, 닫히면 최하단에 고정
-                        Divider(
-                          color: isDark ? const Color(0xFF2E2E38) : Colors.grey.shade200,
-                          height: 1,
-                        ),
-                        const SizedBox(height: 10.0),
-                        // 새 일정: [저장] 버튼
-                        // 수정 모드: 넓은 [수정] 버튼 + 정사각형 [복제] 버튼
-                        Row(
-                          children: [
-                            Expanded(
-                              // 저장 및 수정 버튼 (로딩 중 중복 클릭 방지)
-                              child: ElevatedButton.icon(
-                                // 함수에 context 전달
-                                onPressed: _isLoading ? null : () => onSavePressed(context),
-                                style: ElevatedButton.styleFrom(
-                                  // 버튼 배경색
-                                  backgroundColor: accentColor,
-                                  // 버튼 글자색
-                                  foregroundColor: isDark ? const Color(0xFF121216) : Colors.white,
-                                  elevation: 0,   // 그림자를 빼서 플랫하고 모던한 느낌
-                                  padding: const EdgeInsets.symmetric(vertical: 14.0),
-                                  // 입력창과 동일한 12.0 둥근 모서리
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12.0),
-                                  ),
+                        AnimatedSize(
+                          duration: const Duration(milliseconds: 220),
+                          curve: Curves.easeOutCubic,
+                          alignment: Alignment.topCenter,
+                          child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 200),
+                            transitionBuilder: (child, animation) {
+                              return FadeTransition(
+                                opacity: animation,
+                                child: SlideTransition(
+                                  position: Tween<Offset>(
+                                    begin: const Offset(0, 0.25),
+                                    end: Offset.zero,
+                                  ).animate(animation),
+                                  child: child,
                                 ),
-                                icon: const Icon(
-                                  Icons.check_rounded,
-                                  size: 19.0,
-                                ),
-                                // 버튼 텍스트 분기 ('Update' vs 'Save')
-                                label: Text(
-                                  widget.existingSchedule != null ? l10n.update : l10n.save,
-                                  style: const TextStyle(
-                                    fontSize: 16.0,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            if (widget.existingSchedule != null) ...[
-                              const SizedBox(width: 10.0),
-                              Tooltip(
-                                message: l10n.duplicateScheduleTooltip,
-                                child: InkWell(
-                                  onTap: _isLoading ? null : () => _onDuplicatePressed(context),
-                                  borderRadius: BorderRadius.circular(12.0),
-                                  child: Container(
-                                    height: 48.0,
-                                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                                    alignment: Alignment.center,
-                                    decoration: BoxDecoration(
-                                      color: isDark ? darkFieldFillColor : surfaceColor,
-                                      borderRadius: BorderRadius.circular(12.0),
-                                      border: Border.all(
-                                        color: isDark ? const Color(0xFF3A3A46) : Colors.grey.shade300,
+                              );
+                            },
+                            child: _hasContent
+                                ? Column(
+                                    key: const ValueKey('save_button_area'),
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      // 키보드가 올라오면 bottomInset만큼 위로 같이 뜨고, 닫히면 최하단에 고정
+                                      Divider(
+                                        color: isDark ? const Color(0xFF2E2E38) : Colors.grey.shade200,
+                                        height: 1,
                                       ),
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(
-                                          Icons.event_repeat_rounded,
-                                          color: accentColor,
-                                          size: 18.0,
-                                        ),
-                                        const SizedBox(width: 5.0),
-                                        Text(
-                                          l10n.duplicateSchedule,
-                                          style: TextStyle(
-                                            color: accentColor,
-                                            fontSize: 15.0,
-                                            fontWeight: FontWeight.w700,
+                                      const SizedBox(height: 10.0),
+                                      // 새 일정: [저장] 버튼
+                                      // 수정 모드: 넓은 [수정] 버튼 + 정사각형 [복제] 버튼
+                                      Row(
+                                        children: [
+                                          Expanded(
+                                            // 저장 및 수정 버튼 (로딩 중 중복 클릭 방지)
+                                            child: ElevatedButton.icon(
+                                              // 함수에 context 전달
+                                              onPressed: _isLoading ? null : () => onSavePressed(context),
+                                              style: ElevatedButton.styleFrom(
+                                                // 버튼 배경색
+                                                backgroundColor: accentColor,
+                                                // 버튼 글자색
+                                                foregroundColor: isDark
+                                                    ? const Color(0xFF121216)
+                                                    : Colors.white,
+                                                elevation: 0,   // 그림자를 빼서 플랫하고 모던한 느낌
+                                                padding: const EdgeInsets.symmetric(vertical: 14.0),
+                                                // 입력창과 동일한 12.0 둥근 모서리
+                                                shape: RoundedRectangleBorder(
+                                                  borderRadius: BorderRadius.circular(12.0),
+                                                ),
+                                              ),
+                                              icon: const Icon(
+                                                Icons.check_rounded,
+                                                size: 19.0,
+                                              ),
+                                              // 버튼 텍스트 분기 ('Update' vs 'Save')
+                                              label: Text(
+                                                widget.existingSchedule != null ? l10n.update : l10n.save,
+                                                style: const TextStyle(
+                                                  fontSize: 16.0,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                            ),
                                           ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ],
+                                          if (widget.existingSchedule != null) ...[
+                                            const SizedBox(width: 10.0),
+                                            Tooltip(
+                                              message: l10n.duplicateScheduleTooltip,
+                                              child: InkWell(
+                                                onTap: _isLoading ? null : () => _onDuplicatePressed(context),
+                                                borderRadius: BorderRadius.circular(12.0),
+                                                child: Container(
+                                                  height: 48.0,
+                                                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                                                  alignment: Alignment.center,
+                                                  decoration: BoxDecoration(
+                                                    color: isDark ? darkFieldFillColor : surfaceColor,
+                                                    borderRadius: BorderRadius.circular(12.0),
+                                                    border: Border.all(
+                                                      color: isDark ? const Color(0xFF3A3A46) : Colors.grey.shade300,
+                                                    ),
+                                                  ),
+                                                  child: Row(
+                                                    mainAxisSize: MainAxisSize.min,
+                                                    children: [
+                                                      Icon(
+                                                        Icons.event_repeat_rounded,
+                                                        color: accentColor,
+                                                        size: 18.0,
+                                                      ),
+                                                      const SizedBox(width: 5.0),
+                                                      Text(
+                                                        l10n.duplicateSchedule,
+                                                        style: TextStyle(
+                                                          color: accentColor,
+                                                          fontSize: 15.0,
+                                                          fontWeight: FontWeight.w700,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ],
+                                      ),
+                                    ],
+                                  )
+                                : const SizedBox.shrink(key: ValueKey('empty_button_area')),
+                          ),
                         ),
                       ],
                     ),

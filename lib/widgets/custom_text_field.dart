@@ -11,6 +11,7 @@ class CustomTextField extends StatelessWidget {
   final bool isTime;   // 시간을 선택하는 텍스트 필드인지 여부
   final FormFieldSetter<String> onSaved;   // 폼 저장 시 실행할 함수
   final FormFieldValidator<String> validator;   // 폼 검증 시 실행할 함수
+  final ValueChanged<String>? onChanged;   // 실시간 입력 감지 함수
   final String? initialValue;   // 수정 시 기존 값을 불러오기 위한 초깃값
 
   const CustomTextField({
@@ -21,6 +22,7 @@ class CustomTextField extends StatelessWidget {
     required this.isTime,
     required this.onSaved,
     required this.validator,
+    this.onChanged,
     this.initialValue,
   });
 
@@ -53,6 +55,7 @@ class CustomTextField extends StatelessWidget {
           autofocus: autofocus,   // 바텀 시트가 열릴 때 키보드가 바로 올라오게 만드는 속성
           onSaved: onSaved,   // 폼 저장 시 실행할 함수
           validator: validator,   // 폼 검증 시 실행할 함수
+          onChanged: onChanged,   // 실시간 입력 감지 함수
           initialValue: initialValue,
           cursorColor: accentColor,   // 커서도 테마 포인트 컬러로 통일
           // Content(여러 줄)일 때 글자가 상단부터 시작하도록 정렬
