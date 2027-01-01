@@ -70,6 +70,14 @@ class MainCalendar extends StatelessWidget {
                     : StartingDayOfWeek.sunday,
                 rowHeight: 58.0,   // 숫자와 점 사이 공간 확보
                 calendarFormat: calendarFormat,   // 현재 월간 및 주간 모드 적용
+                // 2주(twoWeeks) 단계를 제거해 월간 <-> 주간 즉시 전환 (Default: month - twoWeeks - week)
+                availableCalendarFormats: const {
+                  CalendarFormat.month: 'Month',
+                  CalendarFormat.week: 'Week',
+                },
+                // 월간 <-> 주간 높이 전환 애니메이션 설정
+                formatAnimationDuration: const Duration(milliseconds: 500),
+                formatAnimationCurve: Curves.easeInOutCubic,
                 onFormatChanged: onFormatChanged,   // 상하 스와이프 전환 연결
                 availableGestures: AvailableGestures.all,
                 onDaySelected: onDaySelected,

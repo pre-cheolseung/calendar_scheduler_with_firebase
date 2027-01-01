@@ -98,6 +98,7 @@ An app for saving and viewing schedules by date and time.
     - Multicolor markers for calendar date cells (up to 4 category color dots per schedule)
   - Week-level views available (clicking a date scrolls to the top for that date)
   - Timeline view available
+  - Swipe up to switch to a week-by-week calendar, swipe down to switch to a month-by-month calendar
   - Check how many events are scheduled for the given date
   - Filter by category (color tags and Google Calendar)
   - Important schedule D-Day countdown badge
@@ -109,7 +110,7 @@ An app for saving and viewing schedules by date and time.
   - Real-time inquiry
   - Automatic refresh every 3 minutes
   - App return auto-refresh
-  - Pull to refresh
+  - Swipe down on the schedule list to refresh
   - Manual button synchronization
 - The previous schedule is moved to the bottom
 - It is possible to postpone the unfinished schedule to tomorrow
@@ -168,6 +169,7 @@ An app for saving and viewing schedules by date and time.
     - 달력 날짜 셀에 다중 컬러 마커 (일정별 카테고리 색상 점 최대 4개)
   - 주 단위 조회 가능 (날짜를 누르면 해당 날짜가 가장 위로 스크롤)
   - 타임라인 조회 가능
+  - 달력을 위로 스와이프하면 주 단위, 아래로 스와이프하면 월 단위로 전환
   - 해당 날짜에 몇 개의 일정이 있는지 확인
   - 카테고리 필터링 (색상 태그 및 구글 일정)
   - 중요 일정 D-Day 카운트다운 배지
@@ -179,7 +181,7 @@ An app for saving and viewing schedules by date and time.
   - 실시간 조회
   - 3분 간격 자동 새로고침
   - 앱 복귀 자동 새로고침
-  - 당겨서 새로고침
+  - 스케줄 리스트를 아래로 스와이프 해서 새로고침
   - 수동 버튼 동기화
 - 지난 시간 일정은 하단으로 이동
 - 미완료 일정을 내일로 미루는 것 가능

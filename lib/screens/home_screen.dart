@@ -188,99 +188,122 @@ class _HomeScreenState extends State<HomeScreen> {
                         },
                       ),
                     ),
-                    // 달력 위젯 (일정이 있는 날짜에 마커 점 표시 + 월간 5줄 및 주간 1줄 전환 지원)
-                    MainCalendar(
-                      selectedDate: selectedDate,   // 선택된 날짜를 전달
-                      calendarFormat: _calendarFormat,
-                      onFormatChanged: (format) {
-                        setState(() {
-                          _calendarFormat = format;
-                          if (format == CalendarFormat.month) {
-                            _isTimelineView = false;   // 달력 스와이프로 월간을 펼치면 리스트 보기로 자연스럽게 복귀
-                          }
-                        });
-                      },
-                      // 날짜가 선택될 때마다 실행할 함수
-                      onDaySelected: (selectedDate, focusedDate) =>
-                        onDaySelected(selectedDate, focusedDate, context),
-                      // 달력 날짜를 길게 누를 때마다 실행할 함수 (새 일정 등록 바텀 시트 호출)
-                      onDayLongPressed: (longPressedDate, focusedDate) {
-                        HapticFeedback.vibrate();   // 안드로이드 및 iOS 표준 진동 피드백
-                        if (longPressedDate.month != selectedDate.month) {
-                          provider.getSchedulesForMonth(longPressedDate);
+                    GestureDetector(
+                      behavior: HitTestBehavior.translucent,
+                      onVerticalDragEnd: (details) {
+                        final velocity = details.primaryVelocity ?? 0;
+                        // 위로 빠르게 스와이프 (월간 -> 주간)
+                        if (velocity < -250 && _calendarFormat == CalendarFormat.month) {
+                          setState(() {
+                            _calendarFormat = CalendarFormat.week;
+                          });
                         }
-                        onDaySelected(longPressedDate, focusedDate, context);
-                        _openScheduleSheet(longPressedDate);
-                      },
-                      // 달력을 좌우로 넘겨 다른 달로 이동할 때도 해당 월 전체 일정 수신
-                      onPageChanged: (focusedDay) {
-                        provider.getSchedulesForMonth(focusedDay);
-                        // 주간 모드일 때는 주를 넘기는 즉시 해당 주로 선택 날짜도 함께 이동
-                        if (_calendarFormat == CalendarFormat.week) {
-                          onDaySelected(focusedDay, focusedDay, context);
-                        // 월간 모드일 때:
-                        } else {
-                          // 이미 onDaySelected로 해당 월의 특정 날짜(지난달/다음달 흐린 날짜)를 눌러 넘어온 경우 그 날짜 유지
-                          if (provider.selectedDate.year == focusedDay.year &&
-                              provider.selectedDate.month == focusedDay.month) {
-                            return;
-                          }
-                          // 좌우 스와이프나 화살표 버튼으로 월을 넘긴 경우: 오늘이 속한 달이면 오늘, 다른 달이면 1일 자동 선택
-                          final now = DateTime.now();
-                          final targetDay = (focusedDay.year == now.year &&
-                                  focusedDay.month == now.month)
-                              ? DateTime.utc(now.year, now.month, now.day)
-                              : DateTime.utc(focusedDay.year, focusedDay.month, 1);
-                          onDaySelected(targetDay, targetDay, context);
+                        // 아래로 빠르게 스와이프 (주간 -> 월간)
+                        else if (velocity > 250 && _calendarFormat == CalendarFormat.week) {
+                          setState(() {
+                            _calendarFormat = CalendarFormat.month;
+                            _isTimelineView = false;
+                          });
                         }
                       },
-                      // 달력 상단 연/월 타이틀 탭 시 빠른 연/월 점프
-                      onMonthJump: (pickedMonth) {
-                        final now = DateTime.now();
-                        final targetDay = (pickedMonth.year == now.year &&
-                                pickedMonth.month == now.month)
-                            ? DateTime.utc(now.year, now.month, now.day)
-                            : DateTime.utc(pickedMonth.year, pickedMonth.month, 1);
+                      child: Column(
+                        children: [
+                          // 달력 위젯 (일정이 있는 날짜에 마커 점 표시 + 월간 5줄 및 주간 1줄 전환 지원)
+                          MainCalendar(
+                            selectedDate: selectedDate,   // 선택된 날짜를 전달
+                            calendarFormat: _calendarFormat,
+                            onFormatChanged: (format) {
+                              setState(() {
+                                _calendarFormat = format;
+                                if (format == CalendarFormat.month) {
+                                  _isTimelineView = false;   // 달력 스와이프로 월간을 펼치면 리스트 보기로 자연스럽게 복귀
+                                }
+                              });
+                            },
+                            // 날짜가 선택될 때마다 실행할 함수
+                            onDaySelected: (selectedDate, focusedDate) =>
+                              onDaySelected(selectedDate, focusedDate, context),
+                            // 달력 날짜를 길게 누를 때마다 실행할 함수 (새 일정 등록 바텀 시트 호출)
+                            onDayLongPressed: (longPressedDate, focusedDate) {
+                              HapticFeedback.vibrate();   // 안드로이드 및 iOS 표준 진동 피드백
+                              if (longPressedDate.month != selectedDate.month) {
+                                provider.getSchedulesForMonth(longPressedDate);
+                              }
+                              onDaySelected(longPressedDate, focusedDate, context);
+                              _openScheduleSheet(longPressedDate);
+                            },
+                            // 달력을 좌우로 넘겨 다른 달로 이동할 때도 해당 월 전체 일정 수신
+                            onPageChanged: (focusedDay) {
+                              provider.getSchedulesForMonth(focusedDay);
+                              // 주간 모드일 때는 주를 넘기는 즉시 해당 주로 선택 날짜도 함께 이동
+                              if (_calendarFormat == CalendarFormat.week) {
+                                onDaySelected(focusedDay, focusedDay, context);
+                              // 월간 모드일 때:
+                              } else {
+                                // 이미 onDaySelected로 해당 월의 특정 날짜(지난달/다음달 흐린 날짜)를 눌러 넘어온 경우 그 날짜 유지
+                                if (provider.selectedDate.year == focusedDay.year &&
+                                    provider.selectedDate.month == focusedDay.month) {
+                                  return;
+                                }
+                                // 좌우 스와이프나 화살표 버튼으로 월을 넘긴 경우: 오늘이 속한 달이면 오늘, 다른 달이면 1일 자동 선택
+                                final now = DateTime.now();
+                                final targetDay = (focusedDay.year == now.year &&
+                                        focusedDay.month == now.month)
+                                    ? DateTime.utc(now.year, now.month, now.day)
+                                    : DateTime.utc(focusedDay.year, focusedDay.month, 1);
+                                onDaySelected(targetDay, targetDay, context);
+                              }
+                            },
+                            // 달력 상단 연/월 타이틀 탭 시 빠른 연/월 점프
+                            onMonthJump: (pickedMonth) {
+                              final now = DateTime.now();
+                              final targetDay = (pickedMonth.year == now.year &&
+                                      pickedMonth.month == now.month)
+                                  ? DateTime.utc(now.year, now.month, now.day)
+                                  : DateTime.utc(pickedMonth.year, pickedMonth.month, 1);
 
-                        provider.getSchedulesForMonth(targetDay);
-                        onDaySelected(targetDay, targetDay, context);
-                      },
-                      // 해당 날짜 캐시에 일정이 있으면 리스트 반환 (달력에 점 표시)
-                      eventLoader: (day) {
-                        final normalizedDate = RepeatDateHelper.normalizeDate(day);
-                        return provider.cache[normalizedDate] ?? [];
-                      },
-                    ),
-                    const SizedBox(height: 8.0),
-                    // 선택 날짜와 해당되는 일정을 보여주는 위젯
-                    TodayBanner(
-                      selectedDate: selectedDate,
-                      count: filteredSchedules.length,   // 일정 개수 입력
-                      showCopyButton: !isWeekMode,
-                      onPrevPressed: () {
-                        final step = isWeekMode ? 7 : 1;
-                        final target = DateTime.utc(
-                          selectedDate.year,
-                          selectedDate.month,
-                          selectedDate.day - step,
-                        );
-                        if (target.month != selectedDate.month) {
-                          provider.getSchedulesForMonth(target);
-                        }
-                        onDaySelected(target, target, context);
-                      },
-                      onNextPressed: () {
-                        final step = isWeekMode ? 7 : 1;
-                        final target = DateTime.utc(
-                          selectedDate.year,
-                          selectedDate.month,
-                          selectedDate.day + step,
-                        );
-                        if (target.month != selectedDate.month) {
-                          provider.getSchedulesForMonth(target);
-                        }
-                        onDaySelected(target, target, context);
-                      },
+                              provider.getSchedulesForMonth(targetDay);
+                              onDaySelected(targetDay, targetDay, context);
+                            },
+                            // 해당 날짜 캐시에 일정이 있으면 리스트 반환 (달력에 점 표시)
+                            eventLoader: (day) {
+                              final normalizedDate = RepeatDateHelper.normalizeDate(day);
+                              return provider.cache[normalizedDate] ?? [];
+                            },
+                          ),
+                          const SizedBox(height: 8.0),
+                          // 선택 날짜와 해당되는 일정을 보여주는 위젯
+                          TodayBanner(
+                            selectedDate: selectedDate,
+                            count: filteredSchedules.length,   // 일정 개수 입력
+                            showCopyButton: !isWeekMode,
+                            onPrevPressed: () {
+                              final step = isWeekMode ? 7 : 1;
+                              final target = DateTime.utc(
+                                selectedDate.year,
+                                selectedDate.month,
+                                selectedDate.day - step,
+                              );
+                              if (target.month != selectedDate.month) {
+                                provider.getSchedulesForMonth(target);
+                              }
+                              onDaySelected(target, target, context);
+                            },
+                            onNextPressed: () {
+                              final step = isWeekMode ? 7 : 1;
+                              final target = DateTime.utc(
+                                selectedDate.year,
+                                selectedDate.month,
+                                selectedDate.day + step,
+                              );
+                              if (target.month != selectedDate.month) {
+                                provider.getSchedulesForMonth(target);
+                              }
+                              onDaySelected(target, target, context);
+                            },
+                          ),
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 8.0),
                     // 카테고리 필터 위젯 (완료 일정이 있으면 맨 앞에 '완료 정리' 칩 자동 표시)
