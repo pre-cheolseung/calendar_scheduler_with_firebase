@@ -6,6 +6,7 @@ import 'package:calendar_scheduler/providers/locale_provider.dart';
 import 'package:calendar_scheduler/providers/schedule_provider.dart';
 import 'package:calendar_scheduler/providers/theme_provider.dart';
 import 'package:calendar_scheduler/services/app_lock_service.dart';
+import 'package:calendar_scheduler/services/map_service.dart';
 import 'package:calendar_scheduler/services/notification_service.dart';
 import 'package:calendar_scheduler/utils/repeat_date_helper.dart';
 import 'package:calendar_scheduler/widgets/app_dialog.dart';
@@ -276,6 +277,8 @@ class HomeTopBar extends StatelessWidget {
                   await _onBriefingMenuPressed(context);
                 case 'default_reminder':
                   await _onDefaultReminderMenuPressed(context);
+                case 'default_map':
+                  await _onDefaultMapMenuPressed(context);
                 case 'backup':
                   await _onBackupMenuPressed(context);
                 case 'restore':
@@ -377,6 +380,24 @@ class HomeTopBar extends StatelessWidget {
                         icon: Icons.alarm_outlined,
                         iconColor: accentColor,
                         label: l10n.defaultReminderMenu(label),
+                      );
+                    },
+                  ),
+                ),
+                const PopupMenuDivider(height: 1),
+                // 기본 지도 앱
+                PopupMenuItem<String>(
+                  value: 'default_map',
+                  height: 44.0,
+                  padding: const EdgeInsets.symmetric(horizontal: 14.0),
+                  child: FutureBuilder<PreferredMapApp?>(
+                    future: MapService.instance.getPreferredMap(),
+                    builder: (context, snapshot) {
+                      final label = MapService.instance.getDisplayName(l10n, snapshot.data);
+                      return _buildMenuRow(
+                        icon: Icons.map_outlined,
+                        iconColor: accentColor,
+                        label: l10n.defaultMapMenu(label),
                       );
                     },
                   ),
@@ -704,6 +725,89 @@ class HomeTopBar extends StatelessWidget {
     AppSnackBar.showSuccess(
       context,
       l10n.defaultReminderSaved(_reminderLabel(l10n, newMinutes)),
+    );
+  }
+
+    // 기본 지도 앱 설정 함수
+  Future<void> _onDefaultMapMenuPressed(BuildContext context) async {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accentColor = isDark ? darkPrimaryColor : primaryColor;
+    final l10n = AppLocalizations.of(context)!;
+    final current = await MapService.instance.getPreferredMap();
+    if (!context.mounted) return;
+
+    // 'ask'는 미설정(매번 선택) 상태를 의미
+    final options = <String, String>{
+      'ask': l10n.mapAskEveryTime,
+      PreferredMapApp.naver.name: l10n.mapNaver,
+      PreferredMapApp.kakao.name: l10n.mapKakao,
+      PreferredMapApp.google.name: l10n.mapGoogle,
+    };
+    final currentKey = current?.name ?? 'ask';
+
+    final pickedKey = await showDialog<String>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        backgroundColor: Theme.of(context).cardColor,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16.0),
+        ),
+        title: Text(
+          l10n.defaultMapDialogTitle,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.92)
+                : Colors.black87,
+            fontWeight: FontWeight.bold,
+            fontSize: 17.0,
+          ),
+        ),
+        children: options.entries.map((entry) {
+          final isSelected = currentKey == entry.key;
+          return SimpleDialogOption(
+            onPressed: () => Navigator.of(ctx).pop(entry.key),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 20.0,
+              vertical: 12.0,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  entry.value,
+                  style: TextStyle(
+                    color: isSelected
+                        ? accentColor
+                        : (isDark ? Colors.white70 : Colors.black87),
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                    fontSize: 15.0,
+                  ),
+                ),
+                if (isSelected)
+                  Icon(
+                    Icons.check_rounded,
+                    color: accentColor,
+                    size: 20.0,
+                  ),
+              ],
+            ),
+          );
+        }).toList(),
+      ),
+    );
+
+    if (pickedKey == null || !context.mounted) return;
+
+    final PreferredMapApp? selectedApp = pickedKey == 'ask'
+        ? null
+        : PreferredMapApp.values.firstWhere((e) => e.name == pickedKey);
+
+    await MapService.instance.setPreferredMap(selectedApp);
+    if (!context.mounted) return;
+    AppSnackBar.showSuccess(
+      context,
+      l10n.defaultMapSaved(options[pickedKey]!),
     );
   }
 

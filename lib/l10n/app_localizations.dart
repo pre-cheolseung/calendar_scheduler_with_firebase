@@ -1382,6 +1382,54 @@ abstract class AppLocalizations {
   /// **'Notifications are currently disabled!\nWould you like to open Settings to enable notifications?'**
   String get notificationPermissionContent;
 
+  /// No description provided for @defaultMapMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Default Map ({mapName})'**
+  String defaultMapMenu(String mapName);
+
+  /// No description provided for @defaultMapDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Default Map App'**
+  String get defaultMapDialogTitle;
+
+  /// No description provided for @mapAskEveryTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask every time'**
+  String get mapAskEveryTime;
+
+  /// No description provided for @mapNaver.
+  ///
+  /// In en, this message translates to:
+  /// **'Naver Map'**
+  String get mapNaver;
+
+  /// No description provided for @mapKakao.
+  ///
+  /// In en, this message translates to:
+  /// **'Kakao Map'**
+  String get mapKakao;
+
+  /// No description provided for @mapGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Maps'**
+  String get mapGoogle;
+
+  /// No description provided for @alwaysUseSelectedMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Always open with this map'**
+  String get alwaysUseSelectedMap;
+
+  /// No description provided for @defaultMapSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Default map set to {mapName}!'**
+  String defaultMapSaved(String mapName);
+
   /// No description provided for @backupSchedules.
   ///
   /// In en, this message translates to:

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:calendar_scheduler/consts/colors.dart';
 import 'package:calendar_scheduler/l10n/app_localizations.dart';
+import 'package:calendar_scheduler/services/map_service.dart';
 import 'package:calendar_scheduler/widgets/app_snack_bar.dart';
 
 import 'package:url_launcher/url_launcher.dart';
@@ -546,96 +547,137 @@ class _Content extends StatelessWidget {
     );
   }
 
+  // 지도 앱 설정
   Future<void> _openMapForLocation(BuildContext context, String query) async {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accentColor = isDark ? darkPrimaryColor : primaryColor;
     final l10n = AppLocalizations.of(context)!;
-    
-    final options = <({String name, Color color, Uri uri})>[
-      (
-        name: 'Naver Map (네이버 지도)',
-        color: const Color(0xFF03C75A),
-        uri: Uri(
-          scheme: 'https',
-          host: ['m', 'map', 'naver', 'com'].join('.'),
-          path: '/search2/search.naver',
-          queryParameters: {'query': query},
-        ),
-      ),
-      (
-        name: 'Kakao Map (카카오맵)',
-        color: const Color(0xFFFEE500),
-        uri: Uri(
-          scheme: 'https',
-          host: ['m', 'map', 'kakao', 'com'].join('.'),
-          path: '/actions/searchView',
-          queryParameters: {'q': query},
-        ),
-      ),
-      (
-        name: 'Google Maps',
-        color: const Color(0xFF4285F4),
-        uri: Uri(
-          scheme: 'https',
-          host: ['www', 'google', 'com'].join('.'),
-          path: '/maps/search/',
-          queryParameters: {'api': '1', 'query': query},
-        ),
-      ),
-    ];
 
-    final selectedUri = await showDialog<Uri>(
-      context: context,
-      builder: (ctx) => SimpleDialog(
-        backgroundColor: Theme.of(context).cardColor,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16.0),
-        ),
-        title: Text(
-          l10n.selectMapTitle,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: isDark ? Colors.white.withValues(alpha: 0.92) : Colors.black87,
-            fontWeight: FontWeight.bold,
-            fontSize: 17.0,
+    // 저장된 기본 지도 앱 조회
+    PreferredMapApp? targetMap = await MapService.instance.getPreferredMap();
+    if (!context.mounted) return;
+
+    // 미설정 상태일 때만 다이얼로그 표시
+    if (targetMap == null) {
+      bool rememberChoice = true;   // 기본 체크 상태 (원치 않으면 false로 변경)
+
+      final result = await showDialog<({PreferredMapApp app, bool remember})>(
+        context: context,
+        builder: (ctx) => StatefulBuilder(
+          builder: (ctx, setDialogState) => SimpleDialog(
+            backgroundColor: Theme.of(context).cardColor,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16.0),
+            ),
+            title: Text(
+              l10n.selectMapTitle,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: isDark
+                    ? Colors.white.withValues(alpha: 0.92)
+                    : Colors.black87,
+                fontWeight: FontWeight.bold,
+                fontSize: 17.0,
+              ),
+            ),
+            children: [
+              // 지도 앱 목록
+              ...PreferredMapApp.values.map((app) {
+                return SimpleDialogOption(
+                  onPressed: () => Navigator.of(ctx).pop(
+                    (app: app, remember: rememberChoice),
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20.0,
+                    vertical: 12.0,
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        height: 10.0,
+                        width: 10.0,
+                        decoration: BoxDecoration(
+                          color: MapService.instance.getBrandColor(app),
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 12.0),
+                      Text(
+                        MapService.instance.getDisplayName(l10n, app),
+                        style: TextStyle(
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.9)
+                              : Colors.black87,
+                          fontSize: 15.0,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }),
+              const Divider(height: 16.0, indent: 16.0, endIndent: 16.0),
+              // '다음부터 이 지도로 계속 열기' 체크박스 행
+              InkWell(
+                onTap: () => setDialogState(() {
+                  rememberChoice = !rememberChoice;
+                }),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16.0,
+                    vertical: 6.0,
+                  ),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 24.0,
+                        height: 24.0,
+                        child: Checkbox(
+                          value: rememberChoice,
+                          activeColor: accentColor,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(4.0),
+                          ),
+                          onChanged: (val) => setDialogState(() {
+                            rememberChoice = val ?? false;
+                          }),
+                        ),
+                      ),
+                      const SizedBox(width: 8.0),
+                      Expanded(
+                        child: Text(
+                          l10n.alwaysUseSelectedMap,
+                          style: TextStyle(
+                            color: isDark ? darkSubTextColor : subTextColor,
+                            fontSize: 13.0,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
-        children: options.map((opt) {
-          return SimpleDialogOption(
-            onPressed: () => Navigator.of(ctx).pop(opt.uri),
-            padding: const EdgeInsets.symmetric(
-              horizontal: 20.0,
-              vertical: 12.0,
-            ),
-            child: Row(
-              children: [
-                Container(
-                  height: 10.0,
-                  width: 10.0,
-                  decoration: BoxDecoration(
-                    color: opt.color,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: 12.0),
-                Text(
-                  opt.name,
-                  style: TextStyle(
-                    color: isDark ? Colors.white.withValues(alpha: 0.9) : Colors.black87,
-                    fontSize: 15.0,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          );
-        }).toList(),
-      ),
-    );
+      );
 
-    if (selectedUri == null || !context.mounted) return;
+      // 다이얼로그 바깥 터치로 취소한 경우 종료
+      if (result == null || !context.mounted) return;
 
+      targetMap = result.app;
+
+      // 체크박스가 선택된 경우에만 기본 지도로 저장
+      if (result.remember) {
+        await MapService.instance.setPreferredMap(targetMap);
+      }
+    }
+
+    // 선택된 지도로 이동
+    final targetUri = MapService.instance.buildMapUri(targetMap, query);
     final launched = await launchUrl(
-      selectedUri,
+      targetUri,
       mode: LaunchMode.externalApplication,
     );
     if (!launched && context.mounted) {

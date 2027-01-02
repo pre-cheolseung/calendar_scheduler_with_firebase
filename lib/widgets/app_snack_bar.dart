@@ -22,7 +22,7 @@ class AppSnackBar {
       message: message,
       icon: Icons.check_circle_outline_rounded,
       iconColor: const Color(0xFF8CE0A8),   // 다크 퍼플 배경 위에서 산뜻한 파스텔 민트
-      duration: const Duration(seconds: 1),
+      duration: const Duration(seconds: 3),
     );
   }
 

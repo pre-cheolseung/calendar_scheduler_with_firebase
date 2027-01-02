@@ -710,6 +710,34 @@ class AppLocalizationsKo extends AppLocalizations {
       '현재 알림 권한이 꺼져 있습니다!\n알림을 받으려면 설정에서 권한을 허용해 주세요!';
 
   @override
+  String defaultMapMenu(String mapName) {
+    return '기본 지도 ($mapName)';
+  }
+
+  @override
+  String get defaultMapDialogTitle => '기본 지도 앱';
+
+  @override
+  String get mapAskEveryTime => '매번 선택';
+
+  @override
+  String get mapNaver => '네이버 지도';
+
+  @override
+  String get mapKakao => '카카오 맵';
+
+  @override
+  String get mapGoogle => 'Google Maps';
+
+  @override
+  String get alwaysUseSelectedMap => '다음부터 이 지도로 계속 열기';
+
+  @override
+  String defaultMapSaved(String mapName) {
+    return '기본 지도가 $mapName(으)로 설정되었습니다!';
+  }
+
+  @override
   String get backupSchedules => '일정 백업 (JSON 내보내기)';
 
   @override

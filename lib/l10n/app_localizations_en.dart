@@ -720,6 +720,34 @@ class AppLocalizationsEn extends AppLocalizations {
       'Notifications are currently disabled!\nWould you like to open Settings to enable notifications?';
 
   @override
+  String defaultMapMenu(String mapName) {
+    return 'Default Map ($mapName)';
+  }
+
+  @override
+  String get defaultMapDialogTitle => 'Default Map App';
+
+  @override
+  String get mapAskEveryTime => 'Ask every time';
+
+  @override
+  String get mapNaver => 'Naver Map';
+
+  @override
+  String get mapKakao => 'Kakao Map';
+
+  @override
+  String get mapGoogle => 'Google Maps';
+
+  @override
+  String get alwaysUseSelectedMap => 'Always open with this map';
+
+  @override
+  String defaultMapSaved(String mapName) {
+    return 'Default map set to $mapName!';
+  }
+
+  @override
   String get backupSchedules => 'Backup Schedules (Export JSON)';
 
   @override

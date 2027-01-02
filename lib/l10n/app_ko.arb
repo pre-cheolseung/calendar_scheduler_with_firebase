@@ -235,6 +235,15 @@
   "notificationPermissionTitle": "알림 권한 안내",
   "notificationPermissionContent": "현재 알림 권한이 꺼져 있습니다!\n알림을 받으려면 설정에서 권한을 허용해 주세요!",
 
+  "defaultMapMenu": "기본 지도 ({mapName})",
+  "defaultMapDialogTitle": "기본 지도 앱",
+  "mapAskEveryTime": "매번 선택",
+  "mapNaver": "네이버 지도",
+  "mapKakao": "카카오 맵",
+  "mapGoogle": "Google Maps",
+  "alwaysUseSelectedMap": "다음부터 이 지도로 계속 열기",
+  "defaultMapSaved": "기본 지도가 {mapName}(으)로 설정되었습니다!",
+
   "backupSchedules": "일정 백업 (JSON 내보내기)",
   "restoreSchedules": "일정 복원 (JSON 불러오기)",
   "backupSuccess": "{count}개의 일정을 백업 파일로 내보냈습니다!",
